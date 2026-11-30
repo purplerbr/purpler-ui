@@ -2199,3 +2199,35 @@ test('at 360px the product carousel scrolls inside its focusable row, not the pa
     await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   ).toBeLessThanOrEqual(0);
 });
+
+test('without JavaScript at 360px the product carousel shows every card and scrolls with the keyboard', async ({
+  page,
+  browser,
+}, info) => {
+  await openStory(page, 'organisms-productshowcase--carousel', 'scheme:light');
+  const html = (await page.content()).replaceAll(/<script\b[\s\S]*?<\/script>/g, '');
+  const origin = new URL(page.url()).origin;
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 360, height: 800 },
+  });
+  const noJs = await context.newPage();
+  await noJs.route(`${origin}/no-js.html`, (route) =>
+    route.fulfill({ contentType: 'text/html', body: html })
+  );
+  await noJs.goto(`${origin}/no-js.html`);
+  const row = noJs.getByRole('list', { name: 'Confira nossos lançamentos ♥' });
+
+  await expect(row.getByRole('article')).toHaveCount(await row.getByRole('listitem').count());
+  await expect(row.locator('a[href="#ursinho"]')).toBeInViewport();
+  await row.focus();
+  await noJs.keyboard.press('ArrowRight');
+  await expect.poll(() => row.evaluate((list) => list.scrollLeft)).toBeGreaterThan(0);
+  expect(
+    await noJs.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  ).toBeLessThanOrEqual(0);
+  await noJs.screenshot({
+    path: `test-results/screens/${info.project.name}/product-carousel-no-js-360.png`,
+  });
+  await context.close();
+});

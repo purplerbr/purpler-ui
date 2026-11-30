@@ -1,5 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -103,6 +104,54 @@ describe('ProductShowcase', () => {
     expect(html).toContain(TITLE);
     for (const item of PRODUCTS) expect(html).toContain(`href="${item.href}"`);
   });
+
+  it.each(PRODUCT_SHOWCASE_VARIANTS)(
+    '%s renders on the server without window or document, with the prices in BRL',
+    (variant) => {
+      vi.stubGlobal('window', undefined);
+      vi.stubGlobal('document', undefined);
+      try {
+        const html = renderToString(
+          <ProductShowcase title={TITLE} products={PRODUCTS} variant={variant} />
+        );
+
+        expect(html.match(/<article/g)).toHaveLength(4);
+        expect(html).toContain('<s class="text-small text-muted-foreground">R$ 19,90</s>');
+        expect(html).toContain('R$ 14,90</span>');
+        expect(html.includes('tabindex="0"')).toBe(variant === 'carousel');
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    }
+  );
+
+  it.each(PRODUCT_SHOWCASE_VARIANTS)(
+    '%s hydrates the server HTML without errors',
+    async (variant) => {
+      const element = (
+        <ProductShowcase
+          title={TITLE}
+          products={PRODUCTS}
+          variant={variant}
+          onAddToCart={vi.fn()}
+        />
+      );
+      const container = document.createElement('div');
+      container.innerHTML = renderToString(element);
+      document.body.append(container);
+      const onRecoverableError = vi.fn();
+      const consoleError = vi.spyOn(console, 'error');
+
+      const root = await act(() => hydrateRoot(container, element, { onRecoverableError }));
+
+      expect(onRecoverableError).not.toHaveBeenCalled();
+      expect(consoleError).not.toHaveBeenCalled();
+      act(() => {
+        root.unmount();
+      });
+      container.remove();
+    }
+  );
 
   it.each(PRODUCT_SHOWCASE_VARIANTS)('%s has no accessibility violations', async (variant) => {
     const { container } = render(
