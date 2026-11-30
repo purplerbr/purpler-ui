@@ -87,6 +87,8 @@ const STOREFRONT_STORIES = [
   'organisms-storefrontheader--all-variants',
   'organisms-storefrontfooter--all-variants',
   'organisms-storebanner--all-variants',
+  'organisms-productcard--all-variants',
+  'organisms-productshowcase--all-variants',
 ] as const;
 const SCHEMES = ['light', 'dark'] as const;
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -2164,4 +2166,36 @@ test('without JavaScript at 360px the banner carousel hides its controls and scr
     await noJs.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   ).toBeLessThanOrEqual(0);
   await context.close();
+});
+
+test('a product card takes one Tab stop for its name, one for its button, and a click anywhere opens it', async ({
+  page,
+  browserName,
+}) => {
+  await openStory(page, 'organisms-productcard--default', 'scheme:light');
+  const link = page.getByRole('link', { name: 'Matriz Ursinho com Balões' });
+  const button = page.getByRole('button', { name: 'Adicionar ao carrinho' });
+
+  await page.keyboard.press(tabKey(browserName));
+  await expect(link).toBeFocused();
+  await page.keyboard.press(tabKey(browserName));
+  await expect(button).toBeFocused();
+  // The stretched name link covers the photo, so the click lands on the link, as for a user.
+  await page.getByRole('article').locator('img').click({ force: true });
+  await expect(page).toHaveURL(/#ursinho$/);
+});
+
+test('at 360px the product carousel scrolls inside its focusable row, not the page', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openStory(page, 'organisms-productshowcase--carousel', 'scheme:light');
+  const row = page.getByRole('list', { name: 'Confira nossos lançamentos ♥' });
+
+  await row.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => row.evaluate((list) => list.scrollLeft)).toBeGreaterThan(0);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  ).toBeLessThanOrEqual(0);
 });
