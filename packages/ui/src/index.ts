@@ -204,6 +204,39 @@ export {
   singleImageUploaderVariants,
 } from './organisms/SingleImageUploader';
 export type { SingleImageUploaderProps } from './organisms/SingleImageUploader';
+export {
+  STOREFRONT_FOOTER_VARIANTS,
+  StorefrontFooter,
+  storefrontFooterInnerVariants,
+  storefrontFooterLinkVariants,
+  storefrontFooterVariants,
+} from './organisms/StorefrontFooter';
+export type {
+  StorefrontFooterColumn,
+  StorefrontFooterProps,
+  StorefrontFooterVariant,
+} from './organisms/StorefrontFooter';
+export {
+  STOREFRONT_HEADER_VARIANTS,
+  StorefrontHeader,
+  renderStorefrontAnchor,
+  storefrontActionsVariants,
+  storefrontHeaderBarVariants,
+  storefrontHeaderVariants,
+  storefrontHomeLinkVariants,
+  storefrontMenuPanelVariants,
+  storefrontSearchVariants,
+  storefrontStripLinkVariants,
+  storefrontSubmenuVariants,
+} from './organisms/StorefrontHeader';
+export type {
+  StorefrontHeaderProps,
+  StorefrontHeaderVariant,
+  StorefrontLink,
+  StorefrontLinkProps,
+  StorefrontMenuItem,
+  StorefrontRenderLink,
+} from './organisms/StorefrontHeader';
 export { AuthLayout, authLayoutVariants } from './templates/AuthLayout';
 export type { AuthLayoutProps } from './templates/AuthLayout';
 export {

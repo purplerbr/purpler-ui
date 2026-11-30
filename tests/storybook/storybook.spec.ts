@@ -83,6 +83,10 @@ const DASHBOARD_STORIES = [
   'organisms-barchart--all-zeros',
   'organisms-barchart--few-points',
 ] as const;
+const STOREFRONT_STORIES = [
+  'organisms-storefrontheader--all-variants',
+  'organisms-storefrontfooter--all-variants',
+] as const;
 const SCHEMES = ['light', 'dark'] as const;
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -135,6 +139,7 @@ for (const width of AXE_WIDTHS) {
       ...LOADING_STORIES,
       ...TABLE_STORIES,
       ...DASHBOARD_STORIES,
+      ...STOREFRONT_STORIES,
     ]) {
       test(`${id} in ${scheme} at ${String(width)}px renders with the brand fonts and no WCAG violations`, async ({
         page,
@@ -1105,6 +1110,7 @@ for (const id of [
   'organisms-fileuploader--all-variants',
   'organisms-singleimageuploader--all-variants',
   'organisms-barchart--all-variants',
+  ...STOREFRONT_STORIES,
 ]) {
   test(`${id} at a true 360px, without the story padding, has no page horizontal scroll`, async ({
     page,
@@ -2048,4 +2054,63 @@ test('the file uploader takes files, shows the progress, retries, reorders and r
   await page.screenshot({
     path: `test-results/screens/${info.project.name}/file-uploader-flow.png`,
   });
+});
+
+for (const preset of ['floresta', 'grafite', 'mostarda']) {
+  for (const scheme of SCHEMES) {
+    test(`the storefront sections under store preset ${preset} in ${scheme} have no WCAG violations`, async ({
+      page,
+    }) => {
+      for (const id of STOREFRONT_STORIES) {
+        await openStory(page, id, `scheme:${scheme};store:${preset}`);
+        await expectNoAxeViolations(page);
+      }
+    });
+  }
+}
+
+test('a storefront menu group opens with Enter, closes on Esc and returns the focus', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openStory(page, 'organisms-storefrontheader--default', 'scheme:light');
+  const group = page.getByRole('navigation', { name: 'Principal' }).getByText('Loja');
+  const category = page.getByRole('link', { name: 'Florais e delicados' });
+
+  await group.focus();
+  await page.keyboard.press('Enter');
+  await expect(category).toBeVisible();
+  await category.focus();
+  await page.keyboard.press('Escape');
+  await expect(category).toBeHidden();
+  await expect(group).toBeFocused();
+});
+
+test('without JavaScript at 360px the storefront menu opens and shows the categories', async ({
+  page,
+  browser,
+}) => {
+  await openStory(page, 'organisms-storefrontheader--default', 'scheme:light');
+  const html = (await page.content()).replaceAll(/<script\b[\s\S]*?<\/script>/g, '');
+  const origin = new URL(page.url()).origin;
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 360, height: 800 },
+  });
+  const noJs = await context.newPage();
+  await noJs.route(`${origin}/no-js.html`, (route) =>
+    route.fulfill({ contentType: 'text/html', body: html })
+  );
+  await noJs.goto(`${origin}/no-js.html`);
+  const banner = noJs.getByRole('banner');
+  const category = banner.getByRole('link', { name: 'Matrizes infantis' });
+
+  await expect(banner.getByRole('searchbox', { name: 'Pesquisar produtos' })).toBeVisible();
+  await expect(category).toBeHidden();
+  await banner.locator('summary', { hasText: 'Menu' }).click();
+  await expect(category).toBeVisible();
+  expect(
+    await noJs.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  ).toBeLessThanOrEqual(0);
+  await context.close();
 });

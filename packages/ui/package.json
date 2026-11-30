@@ -156,6 +156,14 @@
       "types": "./dist/organisms/SingleImageUploader/index.d.ts",
       "import": "./dist/organisms/SingleImageUploader/index.js"
     },
+    "./storefront-footer": {
+      "types": "./dist/organisms/StorefrontFooter/index.d.ts",
+      "import": "./dist/organisms/StorefrontFooter/index.js"
+    },
+    "./storefront-header": {
+      "types": "./dist/organisms/StorefrontHeader/index.d.ts",
+      "import": "./dist/organisms/StorefrontHeader/index.js"
+    },
     "./auth-layout": {
       "types": "./dist/templates/AuthLayout/index.d.ts",
       "import": "./dist/templates/AuthLayout/index.js"
