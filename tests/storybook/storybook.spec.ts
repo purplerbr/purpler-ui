@@ -87,6 +87,8 @@ const STOREFRONT_STORIES = [
   'organisms-storefrontheader--all-variants',
   'organisms-storefrontfooter--all-variants',
   'organisms-storebanner--all-variants',
+  'organisms-productcard--all-variants',
+  'organisms-productshowcase--all-variants',
 ] as const;
 const SCHEMES = ['light', 'dark'] as const;
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -2163,5 +2165,69 @@ test('without JavaScript at 360px the banner carousel hides its controls and scr
   expect(
     await noJs.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   ).toBeLessThanOrEqual(0);
+  await context.close();
+});
+
+test('a product card takes one Tab stop for its name, one for its button, and a click anywhere opens it', async ({
+  page,
+  browserName,
+}) => {
+  await openStory(page, 'organisms-productcard--default', 'scheme:light');
+  const link = page.getByRole('link', { name: 'Matriz Ursinho com Balões' });
+  const button = page.getByRole('button', { name: 'Adicionar ao carrinho' });
+
+  await page.keyboard.press(tabKey(browserName));
+  await expect(link).toBeFocused();
+  await page.keyboard.press(tabKey(browserName));
+  await expect(button).toBeFocused();
+  // The stretched name link covers the photo, so the click lands on the link, as for a user.
+  await page.getByRole('article').locator('img').click({ force: true });
+  await expect(page).toHaveURL(/#ursinho$/);
+});
+
+test('at 360px the product carousel scrolls inside its focusable row, not the page', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openStory(page, 'organisms-productshowcase--carousel', 'scheme:light');
+  const row = page.getByRole('list', { name: 'Confira nossos lançamentos ♥' });
+
+  await row.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => row.evaluate((list) => list.scrollLeft)).toBeGreaterThan(0);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  ).toBeLessThanOrEqual(0);
+});
+
+test('without JavaScript at 360px the product carousel shows every card and scrolls with the keyboard', async ({
+  page,
+  browser,
+}, info) => {
+  await openStory(page, 'organisms-productshowcase--carousel', 'scheme:light');
+  const html = (await page.content()).replaceAll(/<script\b[\s\S]*?<\/script>/g, '');
+  const origin = new URL(page.url()).origin;
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 360, height: 800 },
+  });
+  const noJs = await context.newPage();
+  await noJs.route(`${origin}/no-js.html`, (route) =>
+    route.fulfill({ contentType: 'text/html', body: html })
+  );
+  await noJs.goto(`${origin}/no-js.html`);
+  const row = noJs.getByRole('list', { name: 'Confira nossos lançamentos ♥' });
+
+  await expect(row.getByRole('article')).toHaveCount(await row.getByRole('listitem').count());
+  await expect(row.locator('a[href="#ursinho"]')).toBeInViewport();
+  await row.focus();
+  await noJs.keyboard.press('ArrowRight');
+  await expect.poll(() => row.evaluate((list) => list.scrollLeft)).toBeGreaterThan(0);
+  expect(
+    await noJs.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  ).toBeLessThanOrEqual(0);
+  await noJs.screenshot({
+    path: `test-results/screens/${info.project.name}/product-carousel-no-js-360.png`,
+  });
   await context.close();
 });

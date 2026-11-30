@@ -152,6 +152,14 @@
       "types": "./dist/organisms/PricingTable/index.d.ts",
       "import": "./dist/organisms/PricingTable/index.js"
     },
+    "./product-card": {
+      "types": "./dist/organisms/ProductCard/index.d.ts",
+      "import": "./dist/organisms/ProductCard/index.js"
+    },
+    "./product-showcase": {
+      "types": "./dist/organisms/ProductShowcase/index.d.ts",
+      "import": "./dist/organisms/ProductShowcase/index.js"
+    },
     "./single-image-uploader": {
       "types": "./dist/organisms/SingleImageUploader/index.d.ts",
       "import": "./dist/organisms/SingleImageUploader/index.js"

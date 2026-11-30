@@ -1,0 +1,78 @@
+import { palette } from '@purplerbr/tokens';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { fn } from 'storybook/test';
+import { ProductCard, type ProductCardProduct } from './ProductCard';
+
+// Stand-in photo drawn from the palette; a fictional product, since this Storybook is public.
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${palette.brand[100].hex}"/><stop offset="1" stop-color="${palette.brand[400].hex}"/></linearGradient></defs><rect width="4" height="4" fill="url(#g)"/></svg>`;
+
+const PRODUCT: ProductCardProduct = {
+  name: 'Matriz Ursinho com Balões',
+  priceCents: 1490,
+  compareAtPriceCents: 1990,
+  imageSrc: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+  href: '#ursinho',
+};
+
+const meta = {
+  title: 'Organisms/ProductCard',
+  component: ProductCard,
+  tags: ['autodocs'],
+  args: { product: PRODUCT, layout: 'vertical', onAddToCart: fn() },
+  argTypes: {
+    layout: {
+      control: 'select',
+      options: ['vertical', 'horizontal'],
+      description: 'Foto em cima ou ao lado',
+    },
+    product: {
+      control: 'object',
+      description:
+        '`{ name, priceCents, compareAtPriceCents?, imageSrc, imageSrcSet?, href }`, em centavos',
+    },
+    onAddToCart: { control: false, description: 'Mostra “Adicionar ao carrinho”' },
+    headingLevel: { control: 'select', options: [2, 3, 4, 5, 6] },
+    renderLink: { control: false, description: 'Renderiza o link do nome (ex.: `Link`)' },
+  },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Card de produto da loja: foto, nome, preço e o botão de adicionar ao carrinho. O nome é o link e cobre o card todo, então o card ocupa uma parada do Tab; o botão fica por cima e é descrito pelo nome do produto. O preço chega em centavos e sai com `formatMoney`; com `compareAtPriceCents` maior, o card mostra o selo “Oferta!” e lê “De … por …”.',
+      },
+    },
+  },
+  decorators: [
+    (Story) => (
+      <div className="max-w-xs">
+        <Story />
+      </div>
+    ),
+  ],
+} satisfies Meta<typeof ProductCard>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+export const Horizontal: Story = { args: { layout: 'horizontal' } };
+
+export const FullPrice: Story = {
+  args: { product: { ...PRODUCT, compareAtPriceCents: 1490 } },
+};
+
+export const AllVariants: Story = {
+  parameters: { controls: { disable: true } },
+  render: (args) => (
+    <div className="grid gap-6">
+      <ProductCard {...args} layout="vertical" />
+      <ProductCard {...args} layout="horizontal" />
+      <ProductCard
+        {...args}
+        layout="vertical"
+        product={{ ...PRODUCT, name: 'Matriz Casal de Passarinhos', compareAtPriceCents: 1490 }}
+      />
+    </div>
+  ),
+};

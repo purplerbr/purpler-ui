@@ -1,0 +1,107 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import { axe } from 'vitest-axe';
+import { ProductCard, type ProductCardProduct } from './ProductCard';
+
+const NBSP = '\u00a0';
+const FULL_PRICE: ProductCardProduct = {
+  name: 'Matriz Ursinho com Balões',
+  priceCents: 1490,
+  imageSrc: '/products/ursinho/640.webp',
+  imageSrcSet: '/products/ursinho/320.webp 320w, /products/ursinho/640.webp 640w',
+  href: '/produto/matriz-ursinho-com-baloes',
+};
+
+const PRODUCT: ProductCardProduct = { ...FULL_PRICE, compareAtPriceCents: 1990 };
+
+describe('ProductCard', () => {
+  it('links the name to the product and reads the offer as “De … por …”', () => {
+    render(<ProductCard product={PRODUCT} />);
+    const card = screen.getByRole('article', { name: PRODUCT.name });
+
+    expect(within(card).getByRole('heading', { level: 3, name: PRODUCT.name })).toBeInTheDocument();
+    expect(within(card).getByRole('link', { name: PRODUCT.name })).toHaveAttribute(
+      'href',
+      PRODUCT.href
+    );
+    expect(within(card).getByText('Oferta!')).toBeInTheDocument();
+    expect(card.querySelector('p')?.textContent).toBe(`DeR$${NBSP}19,90porR$${NBSP}14,90`);
+    expect(within(card).getByText('R$ 19,90').tagName).toBe('S');
+  });
+
+  it('shows only the price, without the offer, when there is no higher compare-at price', () => {
+    const { rerender } = render(<ProductCard product={FULL_PRICE} />);
+    const price = () => screen.getByRole('article').querySelector('p')?.textContent;
+
+    expect(price()).toBe(`R$${NBSP}14,90`);
+    expect(screen.queryByText('Oferta!')).not.toBeInTheDocument();
+
+    rerender(<ProductCard product={{ ...PRODUCT, compareAtPriceCents: 1490 }} />);
+    expect(price()).toBe(`R$${NBSP}14,90`);
+  });
+
+  it('gives the photo the pipeline widths and leaves its name to the link', () => {
+    render(<ProductCard product={PRODUCT} />);
+    const img = screen.getByRole('article').querySelector('img');
+
+    expect(img).toHaveAttribute('src', PRODUCT.imageSrc);
+    expect(img).toHaveAttribute('srcset', PRODUCT.imageSrcSet);
+    expect(img).toHaveAttribute('sizes', '(min-width: 48rem) 25vw, 50vw');
+    expect(img).toHaveAttribute('alt', '');
+    expect(img).toHaveAttribute('loading', 'lazy');
+  });
+
+  it('adds to the cart with the keyboard, describing the button by the product', async () => {
+    const user = userEvent.setup();
+    const onAddToCart = vi.fn();
+    render(<ProductCard product={PRODUCT} onAddToCart={onAddToCart} />);
+    const button = screen.getByRole('button', { name: 'Adicionar ao carrinho' });
+
+    expect(button).toHaveAccessibleDescription(PRODUCT.name);
+    await user.tab();
+    expect(screen.getByRole('link', { name: PRODUCT.name })).toHaveFocus();
+    await user.tab();
+    expect(button).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(onAddToCart).toHaveBeenCalledWith(PRODUCT);
+  });
+
+  it('leaves out the button without a handler and takes the labels and level from props', () => {
+    render(
+      <ProductCard
+        product={PRODUCT}
+        layout="horizontal"
+        headingLevel={4}
+        saleLabel="Promoção"
+        wasLabel="Antes"
+        nowLabel="agora"
+      />
+    );
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 4 })).toBeInTheDocument();
+    expect(screen.getByText('Promoção')).toBeInTheDocument();
+    expect(screen.getByRole('article').querySelector('p')?.textContent).toContain('Antes');
+    expect(screen.getByRole('article').querySelector('img')).toHaveAttribute('sizes', '7rem');
+  });
+
+  it('renders on the server with the formatted prices', () => {
+    const html = renderToString(<ProductCard product={PRODUCT} onAddToCart={vi.fn()} />);
+
+    expect(html).toContain(`R$${NBSP}14,90`);
+    expect(html).toContain('Adicionar ao carrinho');
+  });
+
+  it.each(['vertical', 'horizontal'] as const)(
+    '%s has no accessibility violations',
+    async (layout) => {
+      const { container } = render(
+        <ProductCard product={PRODUCT} layout={layout} onAddToCart={vi.fn()} />
+      );
+
+      expect(await axe(container)).toHaveNoViolations();
+    }
+  );
+});

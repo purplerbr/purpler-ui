@@ -1,0 +1,108 @@
+import { palette } from '@purplerbr/tokens';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { fn } from 'storybook/test';
+import type { ProductCardProduct } from '../ProductCard/ProductCard';
+import { ProductShowcase } from './ProductShowcase';
+import { PRODUCT_SHOWCASE_VARIANTS } from './ProductShowcase.variants';
+
+// Stand-in photos drawn from the palette; a fictional store, since this Storybook is public.
+function photo(from: string, to: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="4" height="4" fill="url(#g)"/></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+const PRODUCTS: readonly ProductCardProduct[] = [
+  {
+    name: 'Matriz Ursinho com Balões',
+    priceCents: 1490,
+    compareAtPriceCents: 1990,
+    imageSrc: photo(palette.brand[100].hex, palette.brand[400].hex),
+    href: '#ursinho',
+  },
+  {
+    name: 'Matriz Guirlanda de Natal com Laço',
+    priceCents: 1990,
+    compareAtPriceCents: 2490,
+    imageSrc: photo(palette.success[100].hex, palette.success[500].hex),
+    href: '#guirlanda',
+  },
+  {
+    name: 'Monograma Floral de A a Z (26 letras)',
+    priceCents: 4990,
+    compareAtPriceCents: 6990,
+    imageSrc: photo(palette.accent[100].hex, palette.accent[400].hex),
+    href: '#monograma',
+  },
+  {
+    name: 'Matriz Casal de Passarinhos',
+    priceCents: 1290,
+    imageSrc: photo(palette.info[100].hex, palette.info[400].hex),
+    href: '#passarinhos',
+  },
+];
+
+const meta = {
+  title: 'Organisms/ProductShowcase',
+  component: ProductShowcase,
+  tags: ['autodocs'],
+  args: {
+    variant: 'grid',
+    title: 'Confira nossos lançamentos ♥',
+    products: PRODUCTS,
+    onAddToCart: fn(),
+  },
+  argTypes: {
+    variant: {
+      control: 'select',
+      options: PRODUCT_SHOWCASE_VARIANTS,
+      description: 'Estilo escolhido pelo lojista',
+    },
+    title: { control: 'text', description: 'Título da vitrine, definido pelo lojista' },
+    products: {
+      control: 'object',
+      description:
+        '`{ name, priceCents, compareAtPriceCents?, imageSrc, imageSrcSet?, href }`, em centavos',
+    },
+    onAddToCart: { control: false, description: 'Mostra “Adicionar ao carrinho” em cada card' },
+    renderLink: { control: false, description: 'Renderiza os links (ex.: `Link`)' },
+  },
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        component:
+          'Vitrine de produtos em destaque na página inicial da loja, com três estilos: `grid` (4 por linha no desktop e 2 no celular), `carousel` (uma linha que rola com scroll-snap, sem JavaScript) e `compact` (cards horizontais em 2 colunas). Os preços chegam em centavos e saem formatados com `formatMoney`. O selo “Oferta!” e o preço riscado aparecem só quando `compareAtPriceCents` é maior que o preço.',
+      },
+    },
+  },
+} satisfies Meta<typeof ProductShowcase>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+export const Carousel: Story = {
+  args: {
+    variant: 'carousel',
+    products: [...PRODUCTS, ...PRODUCTS.map((p) => ({ ...p, href: `${p.href}-2` }))],
+  },
+};
+
+export const Compact: Story = { args: { variant: 'compact' } };
+
+export const AllVariants: Story = {
+  parameters: { controls: { disable: true } },
+  render: (args) => (
+    <div className="grid gap-8">
+      {PRODUCT_SHOWCASE_VARIANTS.map((variant) => (
+        <ProductShowcase
+          key={variant}
+          {...args}
+          variant={variant}
+          title={`${args.title} (${variant})`}
+        />
+      ))}
+    </div>
+  ),
+};

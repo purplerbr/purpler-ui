@@ -198,6 +198,24 @@ export type {
   PricingTableRow,
 } from './organisms/PricingTable';
 export {
+  ProductCard,
+  productCardImageVariants,
+  productCardLinkVariants,
+  productCardVariants,
+} from './organisms/ProductCard';
+export type {
+  ProductCardProduct,
+  ProductCardProps,
+  ProductCardVariants,
+} from './organisms/ProductCard';
+export {
+  PRODUCT_SHOWCASE_VARIANTS,
+  ProductShowcase,
+  productShowcaseListVariants,
+  productShowcaseVariants,
+} from './organisms/ProductShowcase';
+export type { ProductShowcaseProps, ProductShowcaseVariant } from './organisms/ProductShowcase';
+export {
   SingleImageUploader,
   singleImageUploaderImageVariants,
   singleImageUploaderPreviewVariants,
