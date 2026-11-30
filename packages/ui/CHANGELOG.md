@@ -1,5 +1,13 @@
 # @purplerbr/ui
 
+## 0.18.0
+
+### Minor Changes
+
+- ea7af77: Add `ProductCard` (`@purplerbr/ui/product-card`) and `ProductShowcase` (`@purplerbr/ui/product-showcase`), the featured products of the store home. `ProductShowcase` takes the merchant's `title` and `products` (`{ name, priceCents, compareAtPriceCents?, imageSrc, imageSrcSet?, href }`, in integer cents) in three styles listed in `PRODUCT_SHOWCASE_VARIANTS` (`grid`, `carousel`, `compact`; default `grid`). The carousel is a CSS scroll-snap row that works without JS. Each `ProductCard` (`layout`: `vertical` or `horizontal`) shows the photo, the name as a link that covers the card, the price formatted with `formatMoney` and, when `compareAtPriceCents` is higher, the "Oferta!" badge and the struck price, read as "De … por …". The "Adicionar ao carrinho" button shows only with `onAddToCart`, because the cart lives in the app.
+- eed53d8: Add `StoreBanner` (`@purplerbr/ui/store-banner`), the banners of the store home, in three styles listed in `STORE_BANNER_VARIANTS` (`single`, `carousel`, `grid`; default `single`). Each banner is `{ desktopSrc, mobileSrc, desktopSrcSet?, mobileSrcSet?, alt, href? }`, rendered as a `<picture>` (desktop 3:1 from 48rem, mobile 4:3); the first one loads with high priority and the others lazily. The carousel scrolls with CSS scroll-snap and works without JS; its arrows and dots need JS and hide without it. Links go through `renderLink`. Also add `formatMoney(cents)`, which formats integer cents as BRL in pt-BR and throws on anything else.
+- b04eac1: Add `StorefrontHeader` (`@purplerbr/ui/storefront-header`) and `StorefrontFooter` (`@purplerbr/ui/storefront-footer`), the header and footer of the store home, each with three styles listed in `STOREFRONT_HEADER_VARIANTS` (`classic`, `centered`, `minimal`; default `classic`) and `STOREFRONT_FOOTER_VARIANTS` (`columns`, `centered`, `minimal`; default `columns`). They take only data: store name and logo, the menu (links and groups such as "Loja" with the categories), the search page, account and cart links, the cart count, social links and the footer columns. Colors come from the store theme. Menus open on native `<details>`, the search is a GET form, and links go through `renderLink` (default `renderStorefrontAnchor`), so the server render works without JS; with JS, Esc closes an open group and following a link closes the menu.
+
 ## 0.17.0
 
 ### Minor Changes
