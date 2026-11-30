@@ -1,5 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -142,6 +143,41 @@ describe('StoreBanner', () => {
       expect(html).toContain('/banners/natal/desktop/1280.webp 1280w');
     }
   );
+
+  it.each(STORE_BANNER_VARIANTS)(
+    '%s renders on the server without window or document',
+    (variant) => {
+      vi.stubGlobal('window', undefined);
+      vi.stubGlobal('document', undefined);
+      try {
+        const html = renderToString(<StoreBanner variant={variant} banners={BANNERS} />);
+
+        expect(html.match(/<img/g)).toHaveLength({ single: 1, carousel: 4, grid: 3 }[variant]);
+        expect(html.match(/fetchPriority="high"/g)).toHaveLength(1);
+        expect(html.includes('aria-label="Próximo banner"')).toBe(variant === 'carousel');
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    }
+  );
+
+  it.each(STORE_BANNER_VARIANTS)('%s hydrates the server HTML without errors', async (variant) => {
+    const element = <StoreBanner variant={variant} banners={BANNERS} />;
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(element);
+    document.body.append(container);
+    const onRecoverableError = vi.fn();
+    const consoleError = vi.spyOn(console, 'error');
+
+    const root = await act(() => hydrateRoot(container, element, { onRecoverableError }));
+
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(consoleError).not.toHaveBeenCalled();
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
+  });
 
   it.each(STORE_BANNER_VARIANTS)('%s has no accessibility violations', async (variant) => {
     const { container } = render(<StoreBanner variant={variant} banners={BANNERS} />);

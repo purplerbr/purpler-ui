@@ -17,5 +17,6 @@ describe('formatMoney', () => {
     expect(() => formatMoney(79.99)).toThrow(RangeError);
     expect(() => formatMoney(Number.NaN)).toThrow(RangeError);
     expect(() => formatMoney(Number.POSITIVE_INFINITY)).toThrow(RangeError);
+    expect(() => formatMoney(Number.MAX_SAFE_INTEGER + 1)).toThrow(RangeError);
   });
 });
