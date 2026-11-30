@@ -105,6 +105,41 @@ describe('BarChart', () => {
     expect(xLabels(container)).toEqual(['01/11', '06/11', '11/11', '16/11', '21/11', '26/11']);
   });
 
+  it('scales a single point to the tick above it', () => {
+    const { container } = render(<BarChart caption="Pedidos" data={days([7])} />);
+
+    expect(yTicks(container)).toEqual(['0', '2', '4', '6', '8']);
+    expect(xLabels(container)).toEqual(['01/11']);
+    expect(container.querySelector('rect')?.getAttribute('height')).toBe('87.5');
+  });
+
+  it('formats large values in pt-BR on a 5 step', () => {
+    const { container } = render(<BarChart caption="Vendas" data={days([1_234_567, 0])} />);
+
+    expect(yTicks(container)).toEqual(['0', '500.000', '1.000.000', '1.500.000']);
+  });
+
+  it('keeps a step of one for small whole numbers and drops float noise from fractions', () => {
+    const whole = render(<BarChart caption="Pedidos" data={days([2])} />);
+    expect(yTicks(whole.container)).toEqual(['0', '1', '2']);
+    whole.unmount();
+
+    const { container } = render(<BarChart caption="Taxa" data={days([0.3])} />);
+    expect(yTicks(container)).toEqual(['0', '0,1', '0,2', '0,3']);
+  });
+
+  it('hides every other x label on a narrow container and sizes the plot', () => {
+    const { container } = render(
+      <BarChart caption="Pedidos" size="sm" data={days(Array.from({ length: 30 }, () => 1))} />
+    );
+
+    const hidden = [...container.querySelectorAll('[data-slot="bar-chart-x-axis"] span')]
+      .filter((label) => label.classList.contains('@max-sm:hidden'))
+      .map((label) => label.textContent);
+    expect(hidden).toEqual(['06/11', '16/11', '26/11']);
+    expect(screen.getByRole('img', { name: 'Pedidos' })).toHaveClass('h-40');
+  });
+
   it('renders nothing broken without data', () => {
     render(<BarChart caption="Pedidos" data={[]} />);
 
