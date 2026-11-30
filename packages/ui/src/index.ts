@@ -116,6 +116,8 @@ export {
 export type { SheetContentProps, SheetContentVariants, SheetProps } from './molecules/Sheet';
 export { Toaster, toast, toastButtonVariants, toastVariants } from './molecules/Toaster';
 export type { ToasterProps } from './molecules/Toaster';
+export { BarChart, barChartPlotVariants, barChartVariants } from './organisms/BarChart';
+export type { BarChartDatum, BarChartProps, BarChartVariants } from './organisms/BarChart';
 export {
   CONSENT_BANNER_HEIGHT,
   ConsentBanner,

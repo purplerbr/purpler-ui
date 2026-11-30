@@ -78,6 +78,10 @@ const DASHBOARD_STORIES = [
   'organisms-imageuploader--all-variants',
   'organisms-fileuploader--all-variants',
   'organisms-singleimageuploader--all-variants',
+  'organisms-barchart--all-variants',
+  'organisms-barchart--ninety-days',
+  'organisms-barchart--all-zeros',
+  'organisms-barchart--few-points',
 ] as const;
 const SCHEMES = ['light', 'dark'] as const;
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -1100,6 +1104,7 @@ for (const id of [
   'organisms-imageuploader--all-variants',
   'organisms-fileuploader--all-variants',
   'organisms-singleimageuploader--all-variants',
+  'organisms-barchart--all-variants',
 ]) {
   test(`${id} at a true 360px, without the story padding, has no page horizontal scroll`, async ({
     page,
