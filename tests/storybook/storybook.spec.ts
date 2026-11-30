@@ -86,6 +86,7 @@ const DASHBOARD_STORIES = [
 const STOREFRONT_STORIES = [
   'organisms-storefrontheader--all-variants',
   'organisms-storefrontfooter--all-variants',
+  'organisms-storebanner--all-variants',
 ] as const;
 const SCHEMES = ['light', 'dark'] as const;
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -2109,6 +2110,56 @@ test('without JavaScript at 360px the storefront menu opens and shows the catego
   await expect(category).toBeHidden();
   await banner.locator('summary', { hasText: 'Menu' }).click();
   await expect(category).toBeVisible();
+  expect(
+    await noJs.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  ).toBeLessThanOrEqual(0);
+  await context.close();
+});
+
+test('the banner carousel moves with the arrows and the dots and marks the current one', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openStory(page, 'organisms-storebanner--carousel', 'scheme:light');
+  const previous = page.getByRole('button', { name: 'Banner anterior' });
+  const last = page.getByRole('button', { name: 'Banner 4 de 4' });
+
+  await expect(previous).toBeDisabled();
+  await page.getByRole('button', { name: 'Próximo banner' }).click();
+  await expect(page.getByRole('button', { name: 'Banner 2 de 4' })).toHaveAttribute(
+    'aria-current',
+    'true'
+  );
+  await expect(previous).toBeEnabled();
+  await last.click();
+  await expect(last).toHaveAttribute('aria-current', 'true');
+  await expect(page.getByRole('img', { name: /Monogramas/ })).toBeInViewport();
+});
+
+test('without JavaScript at 360px the banner carousel hides its controls and scrolls with the keyboard', async ({
+  page,
+  browser,
+}) => {
+  await openStory(page, 'organisms-storebanner--carousel', 'scheme:light');
+  const html = (await page.content()).replaceAll(/<script\b[\s\S]*?<\/script>/g, '');
+  const origin = new URL(page.url()).origin;
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 360, height: 800 },
+  });
+  const noJs = await context.newPage();
+  await noJs.route(`${origin}/no-js.html`, (route) =>
+    route.fulfill({ contentType: 'text/html', body: html })
+  );
+  await noJs.goto(`${origin}/no-js.html`);
+  const track = noJs.getByRole('list', { name: 'Banners' });
+
+  await expect(noJs.getByRole('img')).toHaveCount(4);
+  await expect(noJs.getByRole('button', { name: 'Próximo banner' })).toBeHidden();
+  await expect(noJs.getByRole('button', { name: 'Banner 2 de 4' })).toBeHidden();
+  await track.focus();
+  await noJs.keyboard.press('ArrowRight');
+  await expect.poll(() => track.evaluate((list) => list.scrollLeft)).toBeGreaterThan(0);
   expect(
     await noJs.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   ).toBeLessThanOrEqual(0);
