@@ -156,6 +156,10 @@
       "types": "./dist/organisms/SingleImageUploader/index.d.ts",
       "import": "./dist/organisms/SingleImageUploader/index.js"
     },
+    "./store-banner": {
+      "types": "./dist/organisms/StoreBanner/index.d.ts",
+      "import": "./dist/organisms/StoreBanner/index.js"
+    },
     "./storefront-footer": {
       "types": "./dist/organisms/StorefrontFooter/index.d.ts",
       "import": "./dist/organisms/StorefrontFooter/index.js"
