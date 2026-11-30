@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
+import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { StorefrontFooter, type StorefrontFooterProps } from './StorefrontFooter';
 import { STOREFRONT_FOOTER_VARIANTS } from './StorefrontFooter.variants';
@@ -109,6 +110,44 @@ describe('StorefrontFooter', () => {
     expect(html).toContain('<footer');
     expect(html).toContain('href="/trocas"');
   });
+
+  it.each(STOREFRONT_FOOTER_VARIANTS)(
+    '%s renders on the server without window or document',
+    (variant) => {
+      vi.stubGlobal('window', undefined);
+      vi.stubGlobal('document', undefined);
+      try {
+        const html = renderToString(<StorefrontFooter {...PROPS} variant={variant} />);
+
+        expect(html).toContain('href="https://instagram.example/fiodeseda"');
+        expect(html).toContain('© 2026 Ateliê Fio de Seda');
+        expect(html.includes('<h2')).toBe(variant === 'columns');
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    }
+  );
+
+  it.each(STOREFRONT_FOOTER_VARIANTS)(
+    '%s hydrates the server HTML without errors',
+    async (variant) => {
+      const element = <StorefrontFooter {...PROPS} variant={variant} logoSrc="/logo.webp" />;
+      const container = document.createElement('div');
+      container.innerHTML = renderToString(element);
+      document.body.append(container);
+      const onRecoverableError = vi.fn();
+      const consoleError = vi.spyOn(console, 'error');
+
+      const root = await act(() => hydrateRoot(container, element, { onRecoverableError }));
+
+      expect(onRecoverableError).not.toHaveBeenCalled();
+      expect(consoleError).not.toHaveBeenCalled();
+      act(() => {
+        root.unmount();
+      });
+      container.remove();
+    }
+  );
 
   it.each(STOREFRONT_FOOTER_VARIANTS)('%s has no accessibility violations', async (variant) => {
     const { container } = render(<StorefrontFooter {...PROPS} variant={variant} />);

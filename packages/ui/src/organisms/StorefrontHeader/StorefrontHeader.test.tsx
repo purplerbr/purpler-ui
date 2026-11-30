@@ -1,5 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -171,6 +172,46 @@ describe('StorefrontHeader', () => {
       expect(html).toContain('<header');
       expect(html).toContain('<details');
       expect(html).toContain('href="/categoria/florais"');
+    }
+  );
+
+  it.each(STOREFRONT_HEADER_VARIANTS)(
+    '%s renders on the server without window or document',
+    (variant) => {
+      vi.stubGlobal('window', undefined);
+      vi.stubGlobal('document', undefined);
+      try {
+        const html = renderToString(<StorefrontHeader {...PROPS} variant={variant} />);
+
+        expect(html).toContain('href="/carrinho"');
+        expect(html.includes('role="search"')).toBe(variant !== 'minimal');
+        expect(html.includes('href="https://instagram.example/fiodeseda"')).toBe(
+          variant === 'classic'
+        );
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    }
+  );
+
+  it.each(STOREFRONT_HEADER_VARIANTS)(
+    '%s hydrates the server HTML without errors',
+    async (variant) => {
+      const element = <StorefrontHeader {...PROPS} variant={variant} logoSrc="/logo.webp" />;
+      const container = document.createElement('div');
+      container.innerHTML = renderToString(element);
+      document.body.append(container);
+      const onRecoverableError = vi.fn();
+      const consoleError = vi.spyOn(console, 'error');
+
+      const root = await act(() => hydrateRoot(container, element, { onRecoverableError }));
+
+      expect(onRecoverableError).not.toHaveBeenCalled();
+      expect(consoleError).not.toHaveBeenCalled();
+      act(() => {
+        root.unmount();
+      });
+      container.remove();
     }
   );
 
