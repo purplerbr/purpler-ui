@@ -116,6 +116,10 @@
       "types": "./dist/molecules/Toaster/index.d.ts",
       "import": "./dist/molecules/Toaster/index.js"
     },
+    "./bar-chart": {
+      "types": "./dist/organisms/BarChart/index.d.ts",
+      "import": "./dist/organisms/BarChart/index.js"
+    },
     "./consent-banner": {
       "types": "./dist/organisms/ConsentBanner/index.d.ts",
       "import": "./dist/organisms/ConsentBanner/index.js"
