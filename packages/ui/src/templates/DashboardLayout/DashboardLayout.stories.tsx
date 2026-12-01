@@ -12,7 +12,14 @@ import {
 import { Button } from '../../atoms/Button/Button';
 import { Heading } from '../../atoms/Heading/Heading';
 import { Text } from '../../atoms/Text/Text';
-import { Card, CardDescription, CardHeader, CardTitle } from '../../molecules/Card/Card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '../../molecules/Card/Card';
+import { BarChart } from '../../organisms/BarChart/BarChart';
 import { DashboardLayout, type DashboardNavGroup } from './DashboardLayout';
 
 const NAV: readonly DashboardNavGroup[] = [
@@ -98,6 +105,28 @@ function Products() {
   );
 }
 
+// 92 days, as the Home chart allows: its screen reader table is much taller than the chart.
+const DAYS = Array.from({ length: 92 }, (_, index) => ({
+  label: `${String((index % 30) + 1).padStart(2, '0')}/${String(9 + Math.floor(index / 30))}`,
+  value: (index * 7) % 11,
+}));
+
+function HomeWithChart() {
+  return (
+    <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 md:px-8">
+      <Heading level={1}>Início</Heading>
+      <Card>
+        <CardHeader>
+          <CardTitle>Produtos criados</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <BarChart caption="Produtos criados por dia" data={DAYS} />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
 const meta = {
   title: 'Templates/DashboardLayout',
   component: DashboardLayout,
@@ -160,6 +189,8 @@ export const StoreLoading: Story = { args: { storeLoading: true } };
 export const LongStoreName: Story = {
   args: { store: storeArea(LONG_STORE_NAME), storeLabel: storeLabel(LONG_STORE_NAME) },
 };
+
+export const PageWithChart: Story = { args: { children: <HomeWithChart /> } };
 
 // One layout per page: two would repeat the banner and main landmarks; the other stories cover the rest.
 export const AllVariants: Story = {
