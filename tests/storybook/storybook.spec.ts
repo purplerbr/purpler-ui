@@ -1591,6 +1591,33 @@ for (const width of [1024, 1280]) {
   });
 }
 
+test('the bar chart gives the browser accessibility tree its whole data table, with no extra role', async ({
+  page,
+}) => {
+  await openStory(page, 'organisms-barchart--few-points', 'scheme:light');
+
+  await expect(page.locator('#storybook-root')).toMatchAriaSnapshot(`
+    - img "Pedidos nos últimos 3 dias"
+    - table "Pedidos nos últimos 3 dias":
+      - caption: Pedidos nos últimos 3 dias
+      - rowgroup:
+        - row "Data Pedidos":
+          - columnheader "Data"
+          - columnheader "Pedidos"
+      - rowgroup:
+        - row "28/11 2":
+          - rowheader "28/11"
+          - cell "2"
+        - row "29/11 0":
+          - rowheader "29/11"
+          - cell "0"
+        - row "30/11 5":
+          - rowheader "30/11"
+          - cell "5"
+  `);
+  await expectNoAxeViolations(page);
+});
+
 test('the dashboard skip link shows on the first Tab and moves the focus to the main content', async ({
   page,
   browserName,
