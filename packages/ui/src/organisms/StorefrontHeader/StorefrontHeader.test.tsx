@@ -4,6 +4,7 @@ import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
+import { marketingNavLinkVariants } from '../MarketingHeader/MarketingHeader.variants';
 import {
   StorefrontHeader,
   type StorefrontHeaderProps,
@@ -302,6 +303,23 @@ describe('StorefrontHeader', () => {
 
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  // illustrated must not restyle the others: these links keep the exact classes they had before it.
+  it.each(['classic', 'centered', 'minimal'] as const)(
+    '%s keeps the menu link classes it had before illustrated',
+    (variant) => {
+      render(<StorefrontHeader {...PROPS} variant={variant} />);
+      const sheet = marketingNavLinkVariants({ layout: 'sheet' });
+      const phoneNav = screen.getAllByRole('navigation', { name: 'Principal' })[0] as HTMLElement;
+
+      for (const link of within(phoneNav).getAllByRole('link')) expect(link.className).toBe(sheet);
+      for (const name of ['Início', 'Contato'])
+        expect(within(barNav()).getByRole('link', { name }).className).toBe(
+          marketingNavLinkVariants({ layout: 'bar' })
+        );
+      expect(within(barNav()).getByRole('link', { name: 'Florais' }).className).toBe(sheet);
+    }
+  );
 
   it.each(STOREFRONT_HEADER_VARIANTS)(
     '%s renders on the server with every link and menu in the HTML',

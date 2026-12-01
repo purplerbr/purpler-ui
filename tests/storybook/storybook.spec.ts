@@ -86,6 +86,10 @@ const DASHBOARD_STORIES = [
 ] as const;
 const STOREFRONT_STORIES = [
   'organisms-storefrontheader--all-variants',
+  'organisms-storefrontheader--illustrated',
+  'organisms-storefrontheader--illustrated-one-shortcut',
+  'organisms-storefrontheader--illustrated-plain',
+  'atoms-decorativeedge--all-variants',
   'organisms-storefrontfooter--all-variants',
   'organisms-storebanner--all-variants',
   'organisms-productcard--all-variants',
