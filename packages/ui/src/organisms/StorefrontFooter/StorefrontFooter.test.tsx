@@ -31,7 +31,82 @@ const PROPS: StorefrontFooterProps = {
 
 describe('StorefrontFooter', () => {
   it('lists the variants the API validates against', () => {
-    expect(STOREFRONT_FOOTER_VARIANTS).toEqual(['columns', 'centered', 'minimal']);
+    expect(STOREFRONT_FOOTER_VARIANTS).toEqual(['columns', 'centered', 'minimal', 'wave']);
+  });
+
+  it('wave shows the big logo, the columns with arrows and the round profile buttons', () => {
+    render(
+      <StorefrontFooter
+        {...PROPS}
+        variant="wave"
+        logoSrc="/logo.webp"
+        socialLinks={[]}
+        instagramHref="https://www.instagram.com/fiodeseda"
+        whatsappHref="https://wa.me/5511999999999"
+      />
+    );
+    const nav = screen.getByRole('navigation', { name: 'Rodapé' });
+
+    expect(screen.getByRole('img', { name: 'Ateliê Fio de Seda' })).toHaveAttribute(
+      'src',
+      '/logo.webp'
+    );
+    expect(
+      within(nav)
+        .getAllByRole('heading', { level: 2 })
+        .map((h) => h.textContent)
+    ).toEqual(['Páginas', 'Ajuda']);
+    expect(within(nav).getByRole('link', { name: 'Início' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(screen.getByRole('heading', { level: 2, name: 'Redes' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute(
+      'href',
+      'https://www.instagram.com/fiodeseda'
+    );
+    expect(screen.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
+      'href',
+      'https://wa.me/5511999999999'
+    );
+    expect(screen.getByText('© 2026 Ateliê Fio de Seda')).toBeVisible();
+  });
+
+  it('wave leaves out the Redes column and the note when there are none', () => {
+    render(
+      <StorefrontFooter
+        storeName={PROPS.storeName}
+        homeHref="/"
+        columns={PROPS.columns}
+        variant="wave"
+      />
+    );
+
+    expect(screen.queryByRole('heading', { name: 'Redes' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/©/)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ateliê Fio de Seda' })).toHaveAttribute('href', '/');
+  });
+
+  it('wave shows one profile button and keeps the plain social links under it', () => {
+    render(
+      <StorefrontFooter {...PROPS} variant="wave" whatsappHref="https://wa.me/551130000000" />
+    );
+
+    expect(screen.queryByRole('link', { name: 'Instagram' })).toHaveAttribute(
+      'href',
+      'https://instagram.example/fiodeseda'
+    );
+    expect(screen.getAllByRole('link', { name: /Instagram|WhatsApp/ })).toHaveLength(2);
+  });
+
+  it.each(STOREFRONT_FOOTER_VARIANTS)('%s ends with the “Feito com Purpler” credit', (variant) => {
+    render(<StorefrontFooter {...PROPS} variant={variant} />);
+    const credit = screen.getByRole('link', { name: 'Feito com Purpler' });
+
+    expect(credit).toHaveAttribute('href', 'https://purpler.com.br');
+    expect(credit).toHaveTextContent(/^Feito com/);
+    expect(within(credit).getByRole('img', { name: 'Purpler' })).toBeInTheDocument();
+    expect(screen.getAllByRole('link').at(-1)).toBe(credit);
   });
 
   it('columns titles each group and keeps the links in a named nav', () => {
@@ -121,7 +196,8 @@ describe('StorefrontFooter', () => {
 
         expect(html).toContain('href="https://instagram.example/fiodeseda"');
         expect(html).toContain('© 2026 Ateliê Fio de Seda');
-        expect(html.includes('<h2')).toBe(variant === 'columns');
+        expect(html).toContain('href="https://purpler.com.br"');
+        expect(html.includes('<h2')).toBe(variant === 'columns' || variant === 'wave');
       } finally {
         vi.unstubAllGlobals();
       }

@@ -94,7 +94,19 @@ describe('ProductCard', () => {
     expect(html).toContain('Adicionar ao carrinho');
   });
 
-  it.each(['vertical', 'horizontal'] as const)(
+  it('centered keeps the offer reading and the pipeline sizes of the vertical card', () => {
+    render(<ProductCard product={PRODUCT} layout="centered" onAddToCart={vi.fn()} />);
+    const card = screen.getByRole('article', { name: PRODUCT.name });
+
+    expect(within(card).getByText('Oferta!')).toBeInTheDocument();
+    expect(card.querySelector('p')?.textContent).toBe(`DeR$${NBSP}19,90porR$${NBSP}14,90`);
+    expect(card.querySelector('img')).toHaveAttribute('sizes', '(min-width: 48rem) 25vw, 50vw');
+    expect(
+      within(card).getByRole('button', { name: 'Adicionar ao carrinho' })
+    ).toHaveAccessibleDescription(PRODUCT.name);
+  });
+
+  it.each(['vertical', 'horizontal', 'centered'] as const)(
     '%s has no accessibility violations',
     async (layout) => {
       const { container } = render(

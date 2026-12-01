@@ -26,7 +26,37 @@ const TITLE = 'Confira nossos lançamentos ♥';
 
 describe('ProductShowcase', () => {
   it('lists the variants the API validates against', () => {
-    expect(PRODUCT_SHOWCASE_VARIANTS).toEqual(['grid', 'carousel', 'compact']);
+    expect(PRODUCT_SHOWCASE_VARIANTS).toEqual(['grid', 'carousel', 'compact', 'centered']);
+  });
+
+  it('centered names the section with the eyebrow and the title, in reading order', () => {
+    render(
+      <ProductShowcase
+        variant="centered"
+        eyebrow="Confira nossos"
+        title="Lançamentos ♥"
+        products={PRODUCTS}
+      />
+    );
+    const name = 'Confira nossos Lançamentos ♥';
+
+    expect(screen.getByRole('region', { name })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name })).not.toHaveAttribute('tabindex');
+    expect(screen.getAllByText('Oferta!')).toHaveLength(4);
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
+  });
+
+  it('keeps the title alone without an eyebrow, and takes the eyebrow in any style', () => {
+    const { rerender } = render(
+      <ProductShowcase variant="centered" title="Mais vendidos! ★" products={PRODUCTS} />
+    );
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(/^Mais vendidos! ★$/);
+
+    rerender(<ProductShowcase title="Destaques" eyebrow="Conheça os" products={PRODUCTS} />);
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Conheça os Destaques' })
+    ).toBeInTheDocument();
   });
 
   it('titles the section and lists every product, one heading level below', () => {
@@ -88,6 +118,9 @@ describe('ProductShowcase', () => {
 
     rerender(<ProductShowcase title={TITLE} products={PRODUCTS} variant="grid" />);
     expect(sizes()).toBe('(min-width: 48rem) 15rem, 50vw');
+
+    rerender(<ProductShowcase title={TITLE} products={PRODUCTS} variant="centered" />);
+    expect(sizes()).toBe('(min-width: 64rem) 13rem, (min-width: 48rem) 33vw, 50vw');
   });
 
   it('renders nothing without products', () => {

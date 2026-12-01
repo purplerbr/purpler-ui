@@ -1,7 +1,7 @@
 import { cva } from 'class-variance-authority';
 
 /** Footer styles a merchant can pick; the API validates against this same list. */
-export const STOREFRONT_FOOTER_VARIANTS = ['columns', 'centered', 'minimal'] as const;
+export const STOREFRONT_FOOTER_VARIANTS = ['columns', 'centered', 'minimal', 'wave'] as const;
 export type StorefrontFooterVariant = (typeof STOREFRONT_FOOTER_VARIANTS)[number];
 
 export const storefrontFooterVariants = cva(
@@ -14,6 +14,7 @@ export const storefrontFooterInnerVariants = cva('mx-auto grid w-full max-w-6xl 
       columns: 'gap-8 py-10 md:grid-cols-4',
       centered: 'justify-items-center gap-4 py-10 text-center',
       minimal: 'gap-2 py-4 md:flex md:flex-wrap md:items-center md:justify-between',
+      wave: 'justify-items-center gap-8 py-10 text-center md:grid-cols-4 md:justify-items-stretch md:text-start',
     },
   },
   defaultVariants: { variant: 'columns' },
