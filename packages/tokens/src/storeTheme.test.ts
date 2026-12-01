@@ -182,6 +182,20 @@ describe('buildStoreTheme', () => {
     expect(theme.light['accent-foreground']).toBe(theme.light.foreground);
   });
 
+  it('keeps the secondary and text hues in the dark scheme and lights the text up to AA', () => {
+    const input = { primary: '#a2586f', secondary: '#c5e6f2', foreground: '#61321e' };
+    const { dark, light } = buildStoreTheme(input);
+    const textHue = toOklch('#61321e').h;
+
+    expect(toOklch(dark.secondary).h).toBeCloseTo(toOklch('#c5e6f2').h, 0);
+    expect(toOklch(dark.foreground).h).toBeCloseTo(textHue, 0);
+    expect(toOklch(dark['secondary-foreground']).h).toBeCloseTo(textHue, 0);
+    expect(toOklch(dark.foreground).l).toBeGreaterThan(toOklch('#61321e').l);
+    expect(dark['card-foreground']).toBe(dark.foreground);
+    expect(light['sidebar-accent-foreground']).toBe(light.foreground);
+    expect(dark).not.toEqual(buildStoreTheme({ primary: '#a2586f' }).dark);
+  });
+
   it('caps the text chroma at 0.08 and darkens a light text color until AA', () => {
     const theme = buildStoreTheme({ primary: '#0b6aa2', foreground: '#ff3b00' });
     const text = toOklch(theme.light.foreground);
