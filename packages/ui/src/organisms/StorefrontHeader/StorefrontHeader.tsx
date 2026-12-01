@@ -1,4 +1,4 @@
-import { Menu, Search, ShoppingBag, UserRound } from 'lucide-react';
+import { MessageCircle, Menu, Search, ShoppingBag, UserRound, UserRoundPlus } from 'lucide-react';
 import type {
   ComponentProps,
   KeyboardEvent,
@@ -10,6 +10,7 @@ import type {
 } from 'react';
 import { Button } from '../../atoms/Button/Button';
 import { buttonVariants } from '../../atoms/Button/Button.variants';
+import { DecorativeEdge } from '../../atoms/DecorativeEdge/DecorativeEdge';
 import { Input } from '../../atoms/Input/Input';
 import {
   AccordionContent,
@@ -22,12 +23,20 @@ import {
 } from '../../organisms/MarketingHeader/MarketingHeader.variants';
 import { cn } from '../../utils/cn';
 import {
+  storefrontAccountPillVariants,
   storefrontActionsVariants,
   storefrontHeaderBarVariants,
   storefrontHeaderVariants,
   storefrontHomeLinkVariants,
+  storefrontIllustratedBarVariants,
+  storefrontIllustratedLogoVariants,
+  storefrontIllustratedNavLinkVariants,
+  storefrontIllustratedNavListVariants,
   storefrontMenuPanelVariants,
   storefrontSearchVariants,
+  storefrontShortcutLabelVariants,
+  storefrontShortcutLinkVariants,
+  storefrontSocialIconVariants,
   storefrontStripLinkVariants,
   storefrontSubmenuVariants,
   type StorefrontHeaderVariant,
@@ -54,6 +63,13 @@ export interface StorefrontLinkProps {
   children: ReactNode;
 }
 
+/** A photo button of `illustrated`, such as "Todos os produtos"; the label names the link. */
+export interface StorefrontShortcut {
+  href: string;
+  label: string;
+  imageSrc: string;
+}
+
 /** Renders every link to a store page, so the app can pass its router `Link`. */
 export type StorefrontRenderLink = (props: StorefrontLinkProps) => ReactElement;
 
@@ -78,11 +94,21 @@ export type StorefrontHeaderProps = ComponentProps<'header'> & {
   menuLabel?: string;
   searchLabel?: string;
   searchButtonLabel?: string;
-  /** Text of the account link: "Entrar", or "Minha conta" once signed in. */
+  /** Text of the account link: "Entrar" ("Faça login ou Cadastre-se" in `illustrated`), or the name once signed in. */
   accountLabel?: string;
   cartLabel?: string;
   skipLinkLabel?: string;
   contentId?: string;
+  /** `illustrated`: text in the middle of the top strip. */
+  topBarText?: string;
+  /** `illustrated`: profile links, built by the app; each icon shows only when given. */
+  instagramHref?: string;
+  whatsappHref?: string;
+  /** `illustrated`: decorative image behind the logo row; keep it light, as the row text sits on it. */
+  patternImageSrc?: string;
+  patternImageSrcSet?: string;
+  /** `illustrated`: up to 3 photo buttons next to the logo. */
+  shortcuts?: readonly StorefrontShortcut[];
 };
 
 export const renderStorefrontAnchor: StorefrontRenderLink = ({ children, ...props }) => (
@@ -109,16 +135,21 @@ function MenuLinks({
   links,
   renderLink,
   layout,
+  className,
 }: {
   links: readonly StorefrontLink[];
   renderLink: StorefrontRenderLink;
   layout: 'bar' | 'sheet';
+  className?: string | undefined;
 }) {
   return links.map(({ href, label, current }) => (
     <li key={href}>
       {renderLink({
         href,
-        className: marketingNavLinkVariants({ layout }),
+        // tailwind-merge would drop text-small from the sheet layout, so merge only for a caller class.
+        className: className
+          ? cn(marketingNavLinkVariants({ layout }), className)
+          : marketingNavLinkVariants({ layout }),
         'aria-current': current ? 'page' : undefined,
         onClick: closeMenus,
         children: label,
@@ -133,21 +164,36 @@ function DesktopNav({
   label,
   centered,
   className,
+  listClassName,
+  linkClassName,
 }: {
   menu: readonly StorefrontMenuItem[];
   renderLink: StorefrontRenderLink;
   label: string;
   centered: boolean;
   className?: string;
+  listClassName?: string;
+  linkClassName?: string;
 }) {
   return (
     <nav aria-label={label} className={cn('hidden md:block', className)}>
-      <ul className={cn('flex flex-wrap items-center gap-x-6', centered && 'justify-center')}>
+      <ul
+        className={cn(
+          'flex flex-wrap items-center gap-x-6',
+          centered && 'justify-center',
+          listClassName
+        )}
+      >
         {menu.map((item) =>
           'links' in item ? (
             <li key={item.label}>
               <AccordionItem className="relative border-b-0" onKeyDown={closeOnEscape}>
-                <AccordionTrigger className={marketingNavLinkVariants({ className: 'gap-1 py-0' })}>
+                <AccordionTrigger
+                  className={cn(
+                    marketingNavLinkVariants({ className: 'gap-1 py-0' }),
+                    linkClassName
+                  )}
+                >
                   {item.label}
                 </AccordionTrigger>
                 <AccordionContent className={storefrontSubmenuVariants()}>
@@ -158,7 +204,13 @@ function DesktopNav({
               </AccordionItem>
             </li>
           ) : (
-            <MenuLinks key={item.href} links={[item]} renderLink={renderLink} layout="bar" />
+            <MenuLinks
+              key={item.href}
+              links={[item]}
+              renderLink={renderLink}
+              layout="bar"
+              className={linkClassName}
+            />
           )
         )}
       </ul>
@@ -171,15 +223,19 @@ function MobileMenu({
   renderLink,
   navLabel,
   menuLabel,
+  triggerClassName,
 }: {
   menu: readonly StorefrontMenuItem[];
   renderLink: StorefrontRenderLink;
   navLabel: string;
   menuLabel: string;
+  triggerClassName?: string;
 }) {
   return (
     <AccordionItem className="border-b-0 md:hidden" onKeyDown={closeOnEscape}>
-      <AccordionTrigger className="min-w-11 justify-center py-0 [&>svg:last-child]:hidden">
+      <AccordionTrigger
+        className={cn('min-w-11 justify-center py-0 [&>svg:last-child]:hidden', triggerClassName)}
+      >
         <Menu aria-hidden="true" className="size-6" />
         <span className="sr-only">{menuLabel}</span>
       </AccordionTrigger>
@@ -207,7 +263,247 @@ function MobileMenu({
 
 const ICON_LINK = cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'relative size-11');
 
-/** Store header with three styles; menus open on `<details>`, so the server-rendered page works without JS. */
+function CartLink({
+  href,
+  label,
+  count,
+  renderLink,
+  className,
+}: {
+  href: string;
+  label: string;
+  count: number | undefined;
+  renderLink: StorefrontRenderLink;
+  className?: string | undefined;
+}) {
+  const name =
+    count === undefined ? label : `${label}, ${String(count)} ${count === 1 ? 'item' : 'itens'}`;
+  return renderLink({
+    href,
+    className: cn(ICON_LINK, className),
+    'aria-label': name,
+    children: (
+      <>
+        <ShoppingBag aria-hidden="true" className="size-5" />
+        {count ? (
+          <span
+            aria-hidden="true"
+            className="absolute top-0.5 right-0.5 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-caption text-primary-foreground"
+          >
+            {count}
+          </span>
+        ) : null}
+      </>
+    ),
+  });
+}
+
+function SearchForm({
+  action,
+  onSubmit,
+  label,
+  buttonLabel,
+  pill = false,
+  className,
+}: {
+  action: string;
+  onSubmit: SubmitEventHandler<HTMLFormElement> | undefined;
+  label: string;
+  buttonLabel: string;
+  pill?: boolean;
+  className: string;
+}) {
+  return (
+    <form role="search" action={action} method="get" onSubmit={onSubmit} className={className}>
+      <Input
+        type="search"
+        name="q"
+        aria-label={label}
+        placeholder={label}
+        className={
+          pill ? 'h-12 min-w-0 flex-1 rounded-full ps-5 pe-12 shadow-sm' : 'min-w-0 flex-1'
+        }
+      />
+      <Button
+        type="submit"
+        variant="ghost"
+        size="icon"
+        className={pill ? 'absolute end-0.5 size-11 rounded-full' : 'size-11'}
+      >
+        <Search aria-hidden="true" className="size-5" />
+        <span className="sr-only">{buttonLabel}</span>
+      </Button>
+    </form>
+  );
+}
+
+// lucide 1 has no brand icons; this is the outline camera glyph it used to ship.
+function InstagramIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="M17.5 6.5h.01" />
+    </svg>
+  );
+}
+
+const SHORTCUT_TONES = ['primary', 'accent', 'secondary'] as const;
+
+interface IllustratedBarsProps {
+  storeName: string;
+  logoSrc: string | undefined;
+  homeHref: string;
+  menu: readonly StorefrontMenuItem[];
+  search: ReactNode;
+  cart: ReactNode;
+  accountHref: string;
+  accountLabel: string;
+  renderLink: StorefrontRenderLink;
+  navLabel: string;
+  menuLabel: string;
+  topBarText: string;
+  instagramHref: string | undefined;
+  whatsappHref: string | undefined;
+  patternImageSrc: string | undefined;
+  patternImageSrcSet: string | undefined;
+  shortcuts: readonly StorefrontShortcut[];
+}
+
+function IllustratedBars(props: IllustratedBarsProps) {
+  const { renderLink, accountHref, accountLabel, shortcuts } = props;
+  const account = (surface: 'primary' | 'secondary') =>
+    renderLink({
+      href: accountHref,
+      className: storefrontAccountPillVariants({ surface }),
+      children: (
+        <>
+          <span
+            aria-hidden="true"
+            className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground"
+          >
+            <UserRoundPlus className="size-4" />
+          </span>
+          {accountLabel}
+        </>
+      ),
+    });
+
+  return (
+    <>
+      <div className="relative z-10 bg-primary text-primary-foreground">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-1.5 md:grid md:grid-cols-3 md:px-6">
+          <div className="hidden md:flex">{account('primary')}</div>
+          <p className="text-body-lg font-semibold md:text-center">{props.topBarText}</p>
+          <div className="flex justify-end gap-2">
+            {props.instagramHref ? (
+              <a
+                href={props.instagramHref}
+                aria-label="Instagram"
+                className={storefrontSocialIconVariants()}
+              >
+                <InstagramIcon />
+              </a>
+            ) : null}
+            {props.whatsappHref ? (
+              <a
+                href={props.whatsappHref}
+                aria-label="WhatsApp"
+                className={storefrontSocialIconVariants()}
+              >
+                <MessageCircle aria-hidden="true" />
+              </a>
+            ) : null}
+          </div>
+        </div>
+        <DecorativeEdge variant="scallop" className="absolute inset-x-0 top-full text-primary" />
+      </div>
+      <div className="relative isolate overflow-hidden bg-background">
+        {props.patternImageSrc ? (
+          <img
+            src={props.patternImageSrc}
+            srcSet={props.patternImageSrcSet}
+            sizes="100vw"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 size-full object-cover"
+          />
+        ) : null}
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-4 px-4 pt-7 pb-4 md:gap-6 md:px-6 md:pt-10 md:pb-6 lg:grid-cols-3">
+          {props.search}
+          {renderLink({
+            href: props.homeHref,
+            className: storefrontIllustratedLogoVariants(),
+            children: props.logoSrc ? (
+              <img src={props.logoSrc} alt={props.storeName} />
+            ) : (
+              props.storeName
+            ),
+          })}
+          {shortcuts.length > 0 ? (
+            <ul className="flex justify-center gap-2 md:gap-3 lg:justify-end">
+              {shortcuts.slice(0, 3).map(({ href, label, imageSrc }, index) => (
+                <li
+                  key={`${href} ${label}`}
+                  className="max-w-24 min-w-0 flex-1 lg:w-28 lg:max-w-none lg:flex-none"
+                >
+                  {renderLink({
+                    href,
+                    className: storefrontShortcutLinkVariants(),
+                    children: (
+                      <>
+                        <img src={imageSrc} alt="" />
+                        <span
+                          className={storefrontShortcutLabelVariants({
+                            tone: SHORTCUT_TONES[index],
+                          })}
+                        >
+                          {label}
+                        </span>
+                      </>
+                    ),
+                  })}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </div>
+      <div className={storefrontIllustratedBarVariants()}>
+        <div className="mx-auto flex min-h-14 w-full max-w-6xl items-center gap-2 px-4 py-1.5 md:px-6">
+          <MobileMenu
+            menu={props.menu}
+            renderLink={renderLink}
+            navLabel={props.navLabel}
+            menuLabel={props.menuLabel}
+            triggerClassName="rounded-md bg-primary text-primary-foreground focus-visible:outline-secondary-foreground"
+          />
+          <div className="flex md:hidden">{account('secondary')}</div>
+          <DesktopNav
+            menu={props.menu}
+            renderLink={renderLink}
+            label={props.navLabel}
+            centered
+            className="md:flex-1"
+            listClassName={storefrontIllustratedNavListVariants()}
+            linkClassName={storefrontIllustratedNavLinkVariants()}
+          />
+          <div className="ml-auto">{props.cart}</div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** Store header with four styles; menus open on `<details>`, so the server-rendered page works without JS. */
 export function StorefrontHeader({
   className,
   variant = 'classic',
@@ -226,16 +522,78 @@ export function StorefrontHeader({
   menuLabel = 'Menu',
   searchLabel = 'Pesquisar produtos',
   searchButtonLabel = 'Buscar',
-  accountLabel = 'Entrar',
+  accountLabel,
   cartLabel = 'Carrinho',
   skipLinkLabel = 'Pular para o conteúdo',
   contentId = 'conteudo',
+  topBarText = 'Bem-vindo(a)',
+  instagramHref,
+  whatsappHref,
+  patternImageSrc,
+  patternImageSrcSet,
+  shortcuts = [],
   ...props
 }: StorefrontHeaderProps) {
-  const cartName =
-    cartCount === undefined
-      ? cartLabel
-      : `${cartLabel}, ${String(cartCount)} ${cartCount === 1 ? 'item' : 'itens'}`;
+  const illustrated = variant === 'illustrated';
+  const account = accountLabel ?? (illustrated ? 'Faça login ou Cadastre-se' : 'Entrar');
+  const cart = (cartClassName?: string) => (
+    <CartLink
+      href={cartHref}
+      label={cartLabel}
+      count={cartCount}
+      renderLink={renderLink}
+      className={cartClassName}
+    />
+  );
+  const search = (formClassName: string) => (
+    <SearchForm
+      action={searchHref}
+      onSubmit={onSearchSubmit}
+      label={searchLabel}
+      buttonLabel={searchButtonLabel}
+      pill={illustrated}
+      className={formClassName}
+    />
+  );
+  const skipLink = (
+    <a href={`#${contentId}`} className={skipLinkVariants()}>
+      {skipLinkLabel}
+    </a>
+  );
+
+  if (variant === 'illustrated') {
+    return (
+      <header
+        data-slot="storefront-header"
+        data-variant={variant}
+        className={cn(storefrontHeaderVariants(), 'border-b-0', className)}
+        {...props}
+      >
+        {skipLink}
+        <IllustratedBars
+          storeName={storeName}
+          logoSrc={logoSrc}
+          homeHref={homeHref}
+          menu={menu}
+          search={search(
+            'relative flex w-full items-center md:mx-auto md:max-w-md lg:mx-0 lg:max-w-sm'
+          )}
+          cart={cart('text-secondary-foreground focus-visible:outline-secondary-foreground')}
+          accountHref={accountHref}
+          accountLabel={account}
+          renderLink={renderLink}
+          navLabel={navLabel}
+          menuLabel={menuLabel}
+          topBarText={topBarText}
+          instagramHref={instagramHref}
+          whatsappHref={whatsappHref}
+          patternImageSrc={patternImageSrc}
+          patternImageSrcSet={patternImageSrcSet}
+          shortcuts={shortcuts}
+        />
+      </header>
+    );
+  }
 
   return (
     <header
@@ -244,9 +602,7 @@ export function StorefrontHeader({
       className={cn(storefrontHeaderVariants(), className)}
       {...props}
     >
-      <a href={`#${contentId}`} className={skipLinkVariants()}>
-        {skipLinkLabel}
-      </a>
+      {skipLink}
       {variant === 'classic' ? (
         <div className="bg-primary text-primary-foreground">
           <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-end gap-x-4 px-4 md:px-6">
@@ -258,7 +614,7 @@ export function StorefrontHeader({
             {renderLink({
               href: accountHref,
               className: storefrontStripLinkVariants(),
-              children: accountLabel,
+              children: account,
             })}
           </div>
         </div>
@@ -279,25 +635,7 @@ export function StorefrontHeader({
             className="md:flex-1"
           />
         ) : (
-          <form
-            role="search"
-            action={searchHref}
-            method="get"
-            onSubmit={onSearchSubmit}
-            className={storefrontSearchVariants({ variant })}
-          >
-            <Input
-              type="search"
-              name="q"
-              aria-label={searchLabel}
-              placeholder={searchLabel}
-              className="min-w-0 flex-1"
-            />
-            <Button type="submit" variant="ghost" size="icon" className="size-11">
-              <Search aria-hidden="true" className="size-5" />
-              <span className="sr-only">{searchButtonLabel}</span>
-            </Button>
-          </form>
+          search(storefrontSearchVariants({ variant }))
         )}
         <div className={storefrontActionsVariants({ variant })}>
           {variant === 'minimal'
@@ -311,27 +649,10 @@ export function StorefrontHeader({
           {renderLink({
             href: accountHref,
             className: ICON_LINK,
-            'aria-label': accountLabel,
+            'aria-label': account,
             children: <UserRound aria-hidden="true" className="size-5" />,
           })}
-          {renderLink({
-            href: cartHref,
-            className: ICON_LINK,
-            'aria-label': cartName,
-            children: (
-              <>
-                <ShoppingBag aria-hidden="true" className="size-5" />
-                {cartCount ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0.5 right-0.5 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-caption text-primary-foreground"
-                  >
-                    {cartCount}
-                  </span>
-                ) : null}
-              </>
-            ),
-          })}
+          {cart()}
         </div>
       </div>
       {variant === 'minimal' ? null : (

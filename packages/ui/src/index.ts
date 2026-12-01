@@ -4,6 +4,8 @@ export { Button, buttonVariants } from './atoms/Button';
 export type { ButtonProps, ButtonVariants } from './atoms/Button';
 export { Checkbox, checkboxFieldVariants, checkboxVariants } from './atoms/Checkbox';
 export type { CheckboxProps } from './atoms/Checkbox';
+export { DecorativeEdge, decorativeEdgeVariants } from './atoms/DecorativeEdge';
+export type { DecorativeEdgeProps, DecorativeEdgeVariants } from './atoms/DecorativeEdge';
 export { FloatingContactLink, floatingContactLinkVariants } from './atoms/FloatingContactLink';
 export type { FloatingContactLinkProps } from './atoms/FloatingContactLink';
 export {
@@ -253,12 +255,20 @@ export {
   STOREFRONT_HEADER_VARIANTS,
   StorefrontHeader,
   renderStorefrontAnchor,
+  storefrontAccountPillVariants,
   storefrontActionsVariants,
   storefrontHeaderBarVariants,
   storefrontHeaderVariants,
   storefrontHomeLinkVariants,
+  storefrontIllustratedBarVariants,
+  storefrontIllustratedLogoVariants,
+  storefrontIllustratedNavLinkVariants,
+  storefrontIllustratedNavListVariants,
   storefrontMenuPanelVariants,
   storefrontSearchVariants,
+  storefrontShortcutLabelVariants,
+  storefrontShortcutLinkVariants,
+  storefrontSocialIconVariants,
   storefrontStripLinkVariants,
   storefrontSubmenuVariants,
 } from './organisms/StorefrontHeader';
@@ -269,6 +279,7 @@ export type {
   StorefrontLinkProps,
   StorefrontMenuItem,
   StorefrontRenderLink,
+  StorefrontShortcut,
 } from './organisms/StorefrontHeader';
 export { AuthLayout, authLayoutVariants } from './templates/AuthLayout';
 export type { AuthLayoutProps } from './templates/AuthLayout';

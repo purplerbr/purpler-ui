@@ -4,7 +4,12 @@ import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
-import { StorefrontHeader, type StorefrontHeaderProps } from './StorefrontHeader';
+import { marketingNavLinkVariants } from '../MarketingHeader/MarketingHeader.variants';
+import {
+  StorefrontHeader,
+  type StorefrontHeaderProps,
+  type StorefrontShortcut,
+} from './StorefrontHeader';
 import { STOREFRONT_HEADER_VARIANTS } from './StorefrontHeader.variants';
 
 const PROPS: StorefrontHeaderProps = {
@@ -30,12 +35,29 @@ const PROPS: StorefrontHeaderProps = {
   ],
 };
 
+const SHORTCUTS: readonly StorefrontShortcut[] = [
+  { href: '/produtos', label: 'Todos os produtos', imageSrc: '/atalhos/produtos.webp' },
+  { href: '/minha-conta/downloads', label: 'Fazer download', imageSrc: '/atalhos/download.webp' },
+  { href: '/carrinho', label: 'Abrir carrinho', imageSrc: '/atalhos/carrinho.webp' },
+  { href: '/contato', label: 'Fale comigo', imageSrc: '/atalhos/contato.webp' },
+];
+
+const ILLUSTRATED: StorefrontHeaderProps = {
+  ...PROPS,
+  variant: 'illustrated',
+  instagramHref: 'https://instagram.example/fiodeseda',
+  whatsappHref: 'https://wa.example/5500000000000',
+  patternImageSrc: '/padrao/640.webp',
+  patternImageSrcSet: '/padrao/640.webp 640w, /padrao/1280.webp 1280w',
+  shortcuts: SHORTCUTS,
+};
+
 // jsdom ignores the md: classes, so the bar nav and the mobile menu nav are both in the tree.
 const barNav = () => screen.getAllByRole('navigation', { name: 'Principal' })[1] as HTMLElement;
 
 describe('StorefrontHeader', () => {
   it('lists the variants the API validates against', () => {
-    expect(STOREFRONT_HEADER_VARIANTS).toEqual(['classic', 'centered', 'minimal']);
+    expect(STOREFRONT_HEADER_VARIANTS).toEqual(['classic', 'centered', 'minimal', 'illustrated']);
   });
 
   it('classic shows the contact strip, the store link, a GET search and the menu', () => {
@@ -163,6 +185,141 @@ describe('StorefrontHeader', () => {
 
     expect(onSearchSubmit).toHaveBeenCalledTimes(1);
   });
+
+  it('illustrated shows the welcome strip with the account pill and the social icons', () => {
+    render(<StorefrontHeader {...ILLUSTRATED} />);
+    const header = screen.getByRole('banner');
+
+    expect(within(header).getByText('Bem-vindo(a)')).toBeInTheDocument();
+    // One pill on the strip (desktop) and one on the menu bar (phone).
+    const accounts = within(header).getAllByRole('link', { name: 'Faça login ou Cadastre-se' });
+    expect(accounts).toHaveLength(2);
+    for (const account of accounts) expect(account).toHaveAttribute('href', '/minha-conta');
+    expect(within(header).getByRole('link', { name: 'Instagram' })).toHaveAttribute(
+      'href',
+      'https://instagram.example/fiodeseda'
+    );
+    expect(within(header).getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
+      'href',
+      'https://wa.example/5500000000000'
+    );
+  });
+
+  it('illustrated takes the strip text and the signed-in name from props', () => {
+    render(
+      <StorefrontHeader
+        {...ILLUSTRATED}
+        topBarText="Frete grátis acima de R$ 150"
+        accountLabel="Ana"
+      />
+    );
+
+    expect(screen.getByText('Frete grátis acima de R$ 150')).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Ana' })).toHaveLength(2);
+  });
+
+  it('illustrated shows each social icon only when its link is given', () => {
+    const { instagramHref = '', whatsappHref = '', ...withoutIcons } = ILLUSTRATED;
+    const { rerender } = render(<StorefrontHeader {...withoutIcons} />);
+    expect(screen.queryByRole('link', { name: 'Instagram' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'WhatsApp' })).not.toBeInTheDocument();
+
+    rerender(<StorefrontHeader {...withoutIcons} instagramHref={instagramHref} />);
+    expect(screen.getByRole('link', { name: 'Instagram' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'WhatsApp' })).not.toBeInTheDocument();
+
+    rerender(<StorefrontHeader {...withoutIcons} whatsappHref={whatsappHref} />);
+    expect(screen.queryByRole('link', { name: 'Instagram' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'WhatsApp' })).toBeInTheDocument();
+  });
+
+  it('illustrated shows at most three shortcuts, each named by its label', () => {
+    const { container } = render(<StorefrontHeader {...ILLUSTRATED} />);
+
+    expect(screen.getByRole('link', { name: 'Todos os produtos' })).toHaveAttribute(
+      'href',
+      '/produtos'
+    );
+    expect(screen.getByRole('link', { name: 'Abrir carrinho' })).toHaveAttribute(
+      'href',
+      '/carrinho'
+    );
+    expect(screen.queryByRole('link', { name: 'Fale comigo' })).not.toBeInTheDocument();
+    const photo = container.querySelector('img[src="/atalhos/produtos.webp"]');
+    expect(photo).toHaveAttribute('alt', '');
+  });
+
+  it('illustrated leaves out the shortcut list when there is none', () => {
+    const { rerender } = render(<StorefrontHeader {...ILLUSTRATED} />);
+    const lists = screen.getAllByRole('list').length;
+
+    rerender(<StorefrontHeader {...ILLUSTRATED} shortcuts={[]} />);
+    expect(screen.queryByRole('link', { name: 'Todos os produtos' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('list')).toHaveLength(lists - 1);
+  });
+
+  it('illustrated draws the pattern as a decorative image only when given', () => {
+    const { container, rerender } = render(<StorefrontHeader {...ILLUSTRATED} />);
+    const pattern = container.querySelector('img[src="/padrao/640.webp"]');
+    expect(pattern).toHaveAttribute('alt', '');
+    expect(pattern).toHaveAttribute('srcset', '/padrao/640.webp 640w, /padrao/1280.webp 1280w');
+
+    const { patternImageSrc, ...withoutPattern } = ILLUSTRATED;
+    expect(patternImageSrc).toBe('/padrao/640.webp');
+    rerender(<StorefrontHeader {...withoutPattern} />);
+    expect(container.querySelector('img[src="/padrao/640.webp"]')).not.toBeInTheDocument();
+  });
+
+  it('illustrated keeps the GET search, the big logo, the current page and the cart count', () => {
+    render(<StorefrontHeader {...ILLUSTRATED} logoSrc="/logo.webp" cartCount={2} />);
+
+    expect(screen.getByRole('search')).toHaveAttribute('action', '/busca');
+    expect(screen.getByRole('searchbox', { name: 'Pesquisar produtos' })).toHaveAttribute(
+      'name',
+      'q'
+    );
+    expect(screen.getByRole('link', { name: 'Ateliê Fio de Seda' })).toHaveAttribute('href', '/');
+    expect(within(barNav()).getByRole('link', { name: 'Início' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(screen.getByRole('link', { name: 'Carrinho, 2 itens' })).toHaveAttribute(
+      'href',
+      '/carrinho'
+    );
+  });
+
+  it('illustrated hides its scalloped edge from assistive technology', () => {
+    const { container } = render(<StorefrontHeader {...ILLUSTRATED} />);
+
+    expect(container.querySelector('[data-slot="decorative-edge"]')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
+  });
+
+  it('illustrated with shortcuts, icons and pattern has no accessibility violations', async () => {
+    const { container } = render(<StorefrontHeader {...ILLUSTRATED} cartCount={2} />);
+
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  // illustrated must not restyle the others: these links keep the exact classes they had before it.
+  it.each(['classic', 'centered', 'minimal'] as const)(
+    '%s keeps the menu link classes it had before illustrated',
+    (variant) => {
+      render(<StorefrontHeader {...PROPS} variant={variant} />);
+      const sheet = marketingNavLinkVariants({ layout: 'sheet' });
+      const phoneNav = screen.getAllByRole('navigation', { name: 'Principal' })[0] as HTMLElement;
+
+      for (const link of within(phoneNav).getAllByRole('link')) expect(link.className).toBe(sheet);
+      for (const name of ['Início', 'Contato'])
+        expect(within(barNav()).getByRole('link', { name }).className).toBe(
+          marketingNavLinkVariants({ layout: 'bar' })
+        );
+      expect(within(barNav()).getByRole('link', { name: 'Florais' }).className).toBe(sheet);
+    }
+  );
 
   it.each(STOREFRONT_HEADER_VARIANTS)(
     '%s renders on the server with every link and menu in the HTML',
