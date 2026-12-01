@@ -11,6 +11,8 @@ const fromJson = (value: unknown): StoreTheme => JSON.parse(JSON.stringify(value
 const BASE = buildStoreTheme({
   primary: '#0b6aa2',
   accent: '#f2a541',
+  secondary: '#c5e6f2',
+  foreground: '#61321e',
   radius: 'md',
   font: 'inter',
 });
@@ -56,6 +58,26 @@ describe('renderStoreThemeCss against forged stored themes (security)', () => {
         }
       ),
       { numRuns: 2000, seed: 20261123 }
+    );
+  });
+
+  it('never lets a forged secondary or text color reach the CSS', () => {
+    fc.assert(
+      fc.property(
+        fc.constantFrom('secondary' as const, 'foreground' as const),
+        forgedValue,
+        (field, value) => {
+          let theme: StoreTheme;
+          try {
+            theme = buildStoreTheme({ primary: '#0b6aa2', [field]: value });
+          } catch (error) {
+            expect(error).toBeInstanceOf(TypeError);
+            return;
+          }
+          expectNoBreakout(renderStoreThemeCss(theme));
+        }
+      ),
+      { numRuns: 1000, seed: 20261201 }
     );
   });
 

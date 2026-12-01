@@ -29,6 +29,7 @@ const PRESETS = [
   'lavanda',
   'cafe',
   'mostarda',
+  'algodao',
 ] as const;
 const WIDTHS = [360, 768, 1280] as const;
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];

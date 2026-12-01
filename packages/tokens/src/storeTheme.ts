@@ -38,6 +38,10 @@ export type StoreFont = (typeof STORE_FONTS)[number];
 export interface StoreThemeInput {
   primary: string;
   accent?: string | undefined;
+  /** Hue of the secondary surface (menu, footer); defaults to the primary. */
+  secondary?: string | undefined;
+  /** Hue and chroma (up to 0.08) of the text; its lightness is fitted to AA. */
+  foreground?: string | undefined;
   radius?: StoreRadius | undefined;
   font?: StoreFont | undefined;
 }
@@ -59,6 +63,7 @@ const LIGHTER: Direction = 1;
 const TEXT = CONTRAST_MINIMUM.text;
 const UI = CONTRAST_MINIMUM.ui;
 const STEP = 0.005;
+const MAX_TEXT_CHROMA = 0.08;
 
 const tone = (h: number, l: number, c: number): Oklch => ({ l, c, h });
 function render(color: Oklch): string {
@@ -102,16 +107,16 @@ function statusTokens(scheme: 'light' | 'dark') {
   };
 }
 
-function buildLight(primary: Oklch, accent: Oklch): StoreColors {
+function buildLight(primary: Oklch, accent: Oklch, surface: Oklch, ink?: Oklch): StoreColors {
   const n = neutralScale(primary.h, primary.c);
   const background = render(n(50));
   const card = WHITE;
   const sidebar = render(n(100));
   const surfaces = [background, card];
-  const foreground = fit(n(950), surfaces, TEXT, DARKER);
+  const foreground = fit(ink ?? n(950), surfaces, TEXT, DARKER);
   const brand = fit(primary, [...surfaces, sidebar], TEXT, DARKER);
   const brandForeground = pickForeground(brand, [WHITE, foreground]);
-  const secondary = render(tone(primary.h, 0.94, Math.min(primary.c, 0.04)));
+  const secondary = render(tone(surface.h, 0.94, Math.min(surface.c, 0.04)));
   const accentSurface = render(tone(accent.h, 0.96, Math.min(accent.c, 0.035)));
   const muted = render(n(100));
   const ring = fit(
@@ -132,7 +137,7 @@ function buildLight(primary: Oklch, accent: Oklch): StoreColors {
     'primary-foreground': brandForeground,
     secondary,
     'secondary-foreground': fit(
-      tone(primary.h, 0.385, Math.min(primary.c, 0.15)),
+      ink ?? tone(primary.h, 0.385, Math.min(primary.c, 0.15)),
       [secondary],
       TEXT,
       DARKER
@@ -141,7 +146,7 @@ function buildLight(primary: Oklch, accent: Oklch): StoreColors {
     'muted-foreground': fit(n(600), [...surfaces, muted], TEXT, DARKER),
     accent: accentSurface,
     'accent-foreground': fit(
-      tone(accent.h, 0.39, Math.min(accent.c, 0.1)),
+      ink ?? tone(accent.h, 0.39, Math.min(accent.c, 0.1)),
       [accentSurface],
       TEXT,
       DARKER
@@ -161,7 +166,7 @@ function buildLight(primary: Oklch, accent: Oklch): StoreColors {
     'sidebar-primary-foreground': brandForeground,
     'sidebar-accent': secondary,
     'sidebar-accent-foreground': fit(
-      tone(primary.h, 0.32, Math.min(primary.c, 0.12)),
+      ink ?? tone(primary.h, 0.32, Math.min(primary.c, 0.12)),
       [secondary],
       TEXT,
       DARKER
@@ -171,19 +176,22 @@ function buildLight(primary: Oklch, accent: Oklch): StoreColors {
   };
 }
 
-function buildDark(primary: Oklch, accent: Oklch): StoreColors {
+function buildDark(primary: Oklch, accent: Oklch, surface: Oklch, ink?: Oklch): StoreColors {
   const n = neutralScale(primary.h, primary.c);
+  // On dark surfaces the merchant's text color keeps its hue and chroma but not its lightness.
+  const lit = (fallback: Oklch): Oklch =>
+    ink === undefined ? fallback : { ...ink, l: fallback.l };
   const background = render(n(950));
   const card = render(n(900));
   const surfaces = [background, card];
-  const foreground = fit(n(50), surfaces, TEXT, LIGHTER);
+  const foreground = fit(lit(n(50)), surfaces, TEXT, LIGHTER);
   const brand = fit(primary, surfaces, TEXT, LIGHTER);
   // Black always passes here: the brand already reaches 4.5:1 against the dark card.
   const brandForeground = pickForeground(brand, [
     render(tone(primary.h, 0.255, Math.min(primary.c, 0.09))),
     BLACK,
   ]);
-  const secondary = render(tone(primary.h, 0.32, Math.min(primary.c, 0.12)));
+  const secondary = render(tone(surface.h, 0.32, Math.min(surface.c, 0.12)));
   const raised = render(n(800));
 
   return {
@@ -197,7 +205,7 @@ function buildDark(primary: Oklch, accent: Oklch): StoreColors {
     'primary-foreground': brandForeground,
     secondary,
     'secondary-foreground': fit(
-      tone(primary.h, 0.94, Math.min(primary.c, 0.04)),
+      lit(tone(primary.h, 0.94, Math.min(primary.c, 0.04))),
       [secondary],
       TEXT,
       LIGHTER
@@ -205,7 +213,7 @@ function buildDark(primary: Oklch, accent: Oklch): StoreColors {
     muted: raised,
     'muted-foreground': fit(n(400), [...surfaces, raised], TEXT, LIGHTER),
     accent: raised,
-    'accent-foreground': fit(n(50), [raised], TEXT, LIGHTER),
+    'accent-foreground': fit(lit(n(50)), [raised], TEXT, LIGHTER),
     ...statusTokens('dark'),
     border: raised,
     input: fit(n(500), surfaces, UI, LIGHTER),
@@ -233,6 +241,8 @@ function buildDark(primary: Oklch, accent: Oklch): StoreColors {
 export function buildStoreTheme({
   primary,
   accent,
+  secondary,
+  foreground,
   radius = 'lg',
   font = 'figtree',
 }: StoreThemeInput): StoreTheme {
@@ -241,11 +251,14 @@ export function buildStoreTheme({
   if (!STORE_FONTS.includes(font)) throw new TypeError(`Unknown store font: ${font}`);
   const brand = toOklch(primary);
   const highlight = accent === undefined ? brand : toOklch(accent);
+  const surface = secondary === undefined ? brand : toOklch(secondary);
+  const text = foreground === undefined ? undefined : toOklch(foreground);
+  const ink = text && { ...text, c: Math.min(text.c, MAX_TEXT_CHROMA) };
   const shape = STORE_RADIUS[radius];
   const family = fontStack(font);
   return {
-    light: buildLight(brand, highlight),
-    dark: buildDark(brand, highlight),
+    light: buildLight(brand, highlight, surface, ink),
+    dark: buildDark(brand, highlight, surface, ink),
     radius: shape.base,
     buttonRadius: shape.button,
     fontBody: family,
@@ -308,5 +321,18 @@ export const STORE_THEME_PRESETS: readonly StoreThemePreset[] = [
     name: 'Mostarda',
     description: 'Papelaria e infantil',
     input: { primary: '#8a5d00', accent: '#1f6f8b', radius: 'full', font: 'nunito' },
+  },
+  {
+    id: 'algodao',
+    name: 'Algodão',
+    description: 'Infantil e artesanal',
+    input: {
+      primary: '#a2586f',
+      accent: '#fff3b0',
+      secondary: '#c5e6f2',
+      foreground: '#61321e',
+      radius: 'full',
+      font: 'nunito',
+    },
   },
 ];

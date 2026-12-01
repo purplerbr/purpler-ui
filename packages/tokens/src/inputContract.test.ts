@@ -57,6 +57,17 @@ describe('buildStoreTheme input contract', () => {
     expect(() => buildStoreTheme({ primary: '#0b6aa2', accent })).toThrow(TypeError);
   });
 
+  it.each([...CSS_INJECTIONS, ...MALFORMED_OKLCH])(
+    'rejects the secondary color %s',
+    (secondary) => {
+      expect(() => buildStoreTheme({ primary: '#0b6aa2', secondary })).toThrow(TypeError);
+    }
+  );
+
+  it.each([...CSS_INJECTIONS, ...MALFORMED_OKLCH])('rejects the text color %s', (foreground) => {
+    expect(() => buildStoreTheme({ primary: '#0b6aa2', foreground })).toThrow(TypeError);
+  });
+
   it.each(['{"primary":null}', '{"primary":123}', '{"primary":{}}', '{}'])(
     'rejects a primary that is not a string: %s',
     (json) => {

@@ -53,6 +53,7 @@ const theme = buildStoreTheme({
 const css = renderStoreThemeCss(theme); // vai num <style> depois do tokens.css
 ```
 
+- `secondary` e `foreground` são opcionais. `secondary` dá o matiz da superfície secundária (menu, rodapé); `foreground` dá o matiz e o croma (até 0,08) do texto. Os dois são ajustados até o AA, e sem eles o tema sai igual ao da primária.
 - `buildStoreTheme()` aceita só `#rrggbb`, `#rgb` ou `oklch(L C H)`, um raio de `STORE_RADIUS` e uma fonte de `STORE_FONTS`. Qualquer outro valor lança `TypeError`. As cores são convertidas em números e serializadas de novo, então o valor de entrada nunca chega cru ao CSS.
 - `renderStoreThemeCss()` recusa, com `TypeError`, valores que o `buildStoreTheme()` não produziria: cor fora do formato `oklch(L C H)`, raio ou fonte fora das listas e qualquer par de `SEMANTIC_PAIRS` abaixo do WCAG AA.
 - Exports: `palette`, `semantic`, `SEMANTIC_PAIRS`, `radius`, `spacing`, `shadow`, `typography`, `motion`, `STORE_THEME_PRESETS`, `STORE_FONTS`, `STORE_RADIUS`, `buildStoreTheme()`, `renderStoreThemeCss()`, `contrastRatio()`, `pickForeground()`, `isAccessiblePair()` e utilitários de cor (`toOklch`, `toHex`, `formatOklch`).
