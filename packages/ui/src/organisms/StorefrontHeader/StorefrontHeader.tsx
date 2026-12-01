@@ -146,7 +146,10 @@ function MenuLinks({
     <li key={href}>
       {renderLink({
         href,
-        className: cn(marketingNavLinkVariants({ layout }), className),
+        // tailwind-merge would drop text-small from the sheet layout, so merge only for a caller class.
+        className: className
+          ? cn(marketingNavLinkVariants({ layout }), className)
+          : marketingNavLinkVariants({ layout }),
         'aria-current': current ? 'page' : undefined,
         onClick: closeMenus,
         children: label,
