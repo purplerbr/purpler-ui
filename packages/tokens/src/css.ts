@@ -4,9 +4,11 @@ import { motion } from './motion';
 import { RADIUS_STEPS, radius } from './radius';
 import {
   BRAND_LOGO_TOKENS,
+  CREDIT_TOKENS,
   SEMANTIC_PAIRS,
   SEMANTIC_TOKENS,
   brandLogo,
+  credit,
   semantic,
   skeleton,
   type SemanticToken,
@@ -37,6 +39,7 @@ const brandColors = (scheme: 'light' | 'dark'): Declarations => ({
   ...Object.fromEntries(
     BRAND_LOGO_TOKENS.map((token) => [`--${token}`, brandLogo[scheme][token].oklch])
   ),
+  ...Object.fromEntries(CREDIT_TOKENS.map((token) => [`--${token}`, credit[token].oklch])),
   '--skeleton': skeleton[scheme].oklch,
 });
 
@@ -84,7 +87,7 @@ export function renderThemeCss(): string {
   const theme = {
     '--color-*': 'initial',
     ...Object.fromEntries(
-      [...SEMANTIC_TOKENS, ...BRAND_LOGO_TOKENS, 'skeleton'].map((token) => [
+      [...SEMANTIC_TOKENS, ...BRAND_LOGO_TOKENS, ...CREDIT_TOKENS, 'skeleton'].map((token) => [
         `--color-${token}`,
         `var(--${token})`,
       ])

@@ -4,8 +4,13 @@ import { cva, type VariantProps } from 'class-variance-authority';
 export const logoVariants = cva('w-auto shrink-0', {
   variants: {
     size: { sm: 'h-6', md: 'h-8', lg: 'h-10' },
+    // `credit`: the light logo in both modes, for the fixed white band of the store footer.
+    tone: {
+      brand: '',
+      credit: '[&>path:first-child]:fill-credit-mark [&>path:last-child]:fill-credit-foreground',
+    },
   },
-  defaultVariants: { size: 'md' },
+  defaultVariants: { size: 'md', tone: 'brand' },
 });
 
 export type LogoVariants = VariantProps<typeof logoVariants>;

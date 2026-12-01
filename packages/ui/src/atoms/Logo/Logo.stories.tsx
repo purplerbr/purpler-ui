@@ -2,14 +2,21 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Logo } from './Logo';
 
 const SIZES = ['sm', 'md', 'lg'] as const;
+const TONES = ['brand', 'credit'] as const;
 
 const meta = {
   title: 'Atoms/Logo',
   component: Logo,
   tags: ['autodocs'],
-  args: { size: 'md' },
+  args: { size: 'md', tone: 'brand' },
   argTypes: {
     size: { control: 'select', options: SIZES, description: 'Altura do logo (24, 32 ou 40 px)' },
+    tone: {
+      control: 'select',
+      options: TONES,
+      description:
+        'Cores do logo. `credit` mantém o logo claro também no modo escuro, para a faixa branca do “Feito com Purpler”',
+    },
     'aria-label': {
       control: 'text',
       description:
@@ -35,6 +42,17 @@ export const Small: Story = { args: { size: 'sm' } };
 
 export const Large: Story = { args: { size: 'lg' } };
 
+export const Credit: Story = {
+  args: { tone: 'credit' },
+  decorators: [
+    (Story) => (
+      <div className="bg-credit-surface p-4">
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 export const AllVariants: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -42,6 +60,9 @@ export const AllVariants: Story = {
       {SIZES.map((size) => (
         <Logo key={size} size={size} />
       ))}
+      <div className="bg-credit-surface p-4">
+        <Logo tone="credit" />
+      </div>
     </div>
   ),
 };

@@ -2,8 +2,21 @@ import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { renderFontsCss, renderStoreThemeCss, renderThemeCss, renderTokensCss } from './css';
 import { FONT_FAMILIES, listFontFaces } from './fonts';
-import { BRAND_LOGO_TOKENS, SEMANTIC_TOKENS, brandLogo, semantic, skeleton } from './semantic';
-import { buildStoreTheme, type StoreColors, type StoreTheme } from './storeTheme';
+import {
+  BRAND_LOGO_TOKENS,
+  CREDIT_TOKENS,
+  SEMANTIC_TOKENS,
+  brandLogo,
+  credit,
+  semantic,
+  skeleton,
+} from './semantic';
+import {
+  STORE_THEME_PRESETS,
+  buildStoreTheme,
+  type StoreColors,
+  type StoreTheme,
+} from './storeTheme';
 
 // Simulates data from storage or the network, which the compiler cannot check.
 const colorsFromJson = (json: string): StoreColors => JSON.parse(json) as StoreColors;
@@ -33,6 +46,14 @@ describe('tokens.css', () => {
     expect(light).toContain(`  --${token}: ${brandLogo.light[token].oklch};`);
     expect(dark).toContain(`  --${token}: ${brandLogo.dark[token].oklch};`);
   });
+
+  it.each(CREDIT_TOKENS)(
+    'declares the credit color --%s with the same value in light and dark',
+    (token) => {
+      expect(light).toContain(`  --${token}: ${credit[token].oklch};`);
+      expect(dark).toContain(`  --${token}: ${credit[token].oklch};`);
+    }
+  );
 
   it('declares the skeleton color in light and dark', () => {
     expect(light).toContain(`  --skeleton: ${skeleton.light.oklch};`);
@@ -65,7 +86,7 @@ describe('theme.css', () => {
     );
   });
 
-  it.each([...SEMANTIC_TOKENS, ...BRAND_LOGO_TOKENS, 'skeleton'])(
+  it.each([...SEMANTIC_TOKENS, ...BRAND_LOGO_TOKENS, ...CREDIT_TOKENS, 'skeleton'])(
     'maps --color-%s to its variable',
     (token) => {
       expect(css).toContain(`  --color-${token}: var(--${token});`);
@@ -162,6 +183,12 @@ describe('renderStoreThemeCss', () => {
     expect(Object.keys(theme.light)).not.toContain('skeleton');
     expect(css).not.toMatch(/--brand-(mark|wordmark)/);
     expect(css).not.toContain('skeleton');
+  });
+
+  it.each(STORE_THEME_PRESETS)('preset $id never writes the credit band colors', ({ input }) => {
+    const css = renderStoreThemeCss(buildStoreTheme(input));
+
+    expect(css).not.toContain('--credit-');
   });
 
   it('writes the canonical color, not the padded value it validated', () => {

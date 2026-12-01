@@ -46,12 +46,21 @@ export type StorefrontFooterProps = ComponentProps<'footer'> & {
 // Fixed in the lib, never a prop, and with nothing that names the store (security review).
 const PURPLER_HREF = 'https://purpler.com.br';
 
-/** "Feito com Purpler" under every footer; it opens in the same tab. */
+/** "Feito com Purpler" in a full-width white band under every footer; it opens in the same tab. */
 function PurplerCredit() {
   return (
-    <p className="mx-auto flex w-full max-w-6xl justify-center px-4 pb-2 md:px-6">
-      <a href={PURPLER_HREF} className={cn(storefrontFooterLinkVariants(), 'gap-1.5 text-caption')}>
-        Feito com <Logo className="h-4" aria-label="Purpler" />
+    <p
+      data-slot="purpler-credit"
+      className="flex w-full justify-center bg-credit-surface px-4 text-credit-foreground md:px-6"
+    >
+      <a
+        href={PURPLER_HREF}
+        className={cn(
+          storefrontFooterLinkVariants(),
+          'gap-1.5 text-caption focus-visible:outline-credit-foreground'
+        )}
+      >
+        Feito com <Logo tone="credit" className="h-4" aria-label="Purpler" />
       </a>
     </p>
   );
@@ -176,7 +185,7 @@ function WaveContent(props: WaveContentProps) {
 }
 
 /** Store footer with four styles, all from props and readable without JS.
- * Every style ends with the fixed “Feito com Purpler” credit (user rule); no prop hides or changes it. */
+ * Every style ends with the “Feito com Purpler” credit on a white band the store theme never changes (user rule). */
 export function StorefrontFooter({
   className,
   variant = 'columns',
@@ -223,8 +232,8 @@ export function StorefrontFooter({
               {note}
             </p>
           ) : null}
-          <PurplerCredit />
         </div>
+        <PurplerCredit />
       </footer>
     );
   }

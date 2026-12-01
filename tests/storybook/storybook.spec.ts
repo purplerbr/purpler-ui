@@ -2341,3 +2341,36 @@ for (const width of [360, 768, 1280]) {
     }
   });
 }
+
+test('the Purpler credit band keeps the same white surface and logo colors in dark and under a store preset', async ({
+  page,
+}) => {
+  const bands = async (globals: string): Promise<string[][]> => {
+    await openStory(page, 'organisms-storefrontfooter--all-variants', globals);
+    return page.locator('[data-slot="purpler-credit"]').evaluateAll((nodes) =>
+      nodes.map((band) => {
+        const link = band.querySelector('a');
+        const fills = [...band.querySelectorAll('[data-slot="logo"] path')].map(
+          (path) => getComputedStyle(path).fill
+        );
+        return [
+          getComputedStyle(band).backgroundColor,
+          link ? getComputedStyle(link).color : '',
+          ...fills,
+        ];
+      })
+    );
+  };
+
+  const light = await bands('scheme:light');
+  expect(light).toHaveLength(4);
+  expect(new Set(light.map((band) => band.join('|'))).size).toBe(1);
+  for (const globals of ['scheme:dark', 'scheme:light;store:algodao', 'scheme:dark;store:algodao'])
+    expect(await bands(globals)).toEqual(light);
+  expect(
+    await page
+      .locator('footer[data-slot="storefront-footer"]')
+      .first()
+      .evaluate((footer) => getComputedStyle(footer).backgroundColor)
+  ).not.toBe(light[0]?.[0]);
+});

@@ -152,6 +152,16 @@ export const brandLogo: Readonly<
   dark: { 'brand-mark': ref('brand', 300), 'brand-wordmark': ref('neutral', 50) },
 };
 
+export const CREDIT_TOKENS = ['credit-surface', 'credit-foreground', 'credit-mark'] as const;
+export type CreditToken = (typeof CREDIT_TOKENS)[number];
+
+/** Band of the "Feito com Purpler" credit: white with the light logo in both modes, out of the store theme. */
+export const credit: Readonly<Record<CreditToken, SemanticColor>> = {
+  'credit-surface': base,
+  'credit-foreground': ref('brand', 950),
+  'credit-mark': ref('brand', 600),
+};
+
 /** Minimum ratio of `skeleton` on `background` and `card`: decorative separation, not a WCAG target. */
 export const SKELETON_MINIMUM = 1.3;
 

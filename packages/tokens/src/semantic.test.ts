@@ -6,6 +6,7 @@ import {
   SEMANTIC_TOKENS,
   SKELETON_MINIMUM,
   brandLogo,
+  credit,
   semantic,
   skeleton,
   type ColorScheme,
@@ -46,6 +47,23 @@ describe('semantic contrast (WCAG 2.2 AA)', () => {
 
       expect(contrastRatio(surface.oklch, color.oklch)).toBeGreaterThanOrEqual(CONTRAST_MINIMUM.ui);
       expect(contrastRatio(surface.hex, color.hex)).toBeGreaterThanOrEqual(CONTRAST_MINIMUM.ui);
+    }
+  );
+
+  // Fixed in both modes and never written by a store theme, so one check covers every preset.
+  it.each([
+    { foreground: 'credit-foreground', level: 'text' },
+    { foreground: 'credit-mark', level: 'ui' },
+  ] as const)(
+    'credit-surface × $foreground reaches the $level minimum',
+    ({ foreground, level }) => {
+      const surface = credit['credit-surface'];
+      const color = credit[foreground];
+
+      expect(contrastRatio(surface.oklch, color.oklch)).toBeGreaterThanOrEqual(
+        CONTRAST_MINIMUM[level]
+      );
+      expect(contrastRatio(surface.hex, color.hex)).toBeGreaterThanOrEqual(CONTRAST_MINIMUM[level]);
     }
   );
 
