@@ -1,7 +1,12 @@
 import { cva } from 'class-variance-authority';
 
 /** Header styles a merchant can pick; the API validates against this same list. */
-export const STOREFRONT_HEADER_VARIANTS = ['classic', 'centered', 'minimal'] as const;
+export const STOREFRONT_HEADER_VARIANTS = [
+  'classic',
+  'centered',
+  'minimal',
+  'illustrated',
+] as const;
 export type StorefrontHeaderVariant = (typeof STOREFRONT_HEADER_VARIANTS)[number];
 
 export const storefrontHeaderVariants = cva(
@@ -77,3 +82,70 @@ export const storefrontMenuPanelVariants = cva(
 export const storefrontSubmenuVariants = cva(
   'absolute top-full left-0 z-40 grid min-w-56 gap-1 rounded-md border border-border bg-background p-2 shadow-md'
 );
+
+// `illustrated`: the pills sit on the primary strip or the secondary bar and outline their focus
+// in the foreground of that surface, a pair the tokens prove AA.
+export const storefrontAccountPillVariants = cva(
+  [
+    'inline-flex min-h-11 items-center gap-2 rounded-full bg-background py-1 ps-1 pe-4',
+    'text-small font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2',
+  ],
+  {
+    variants: {
+      surface: {
+        primary: 'focus-visible:outline-primary-foreground',
+        secondary: 'focus-visible:outline-secondary-foreground',
+      },
+    },
+    defaultVariants: { surface: 'primary' },
+  }
+);
+
+export const storefrontSocialIconVariants = cva([
+  'grid size-11 place-items-center rounded-md bg-background text-foreground [&_svg]:size-6',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground',
+]);
+
+export const storefrontIllustratedLogoVariants = cva([
+  'inline-flex min-h-11 items-center justify-center justify-self-center rounded-sm text-center',
+  'font-display text-title-2 font-bold wrap-break-word text-foreground md:text-title-1',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+  '[&_img]:h-28 [&_img]:w-auto md:[&_img]:h-40',
+]);
+
+export const storefrontShortcutLinkVariants = cva([
+  'grid w-full justify-items-center rounded-md text-center',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+  '[&_img]:aspect-square [&_img]:w-full [&_img]:max-w-20 [&_img]:object-contain md:[&_img]:max-w-24',
+]);
+
+// The three shortcuts take three AA pairs in turn, like the pink, blue and yellow labels of a craft shop.
+export const storefrontShortcutLabelVariants = cva(
+  '-mt-2 rounded-full border-2 border-dashed border-current px-2 py-0.5 text-small font-bold',
+  {
+    variants: {
+      tone: {
+        primary: 'bg-primary text-primary-foreground',
+        accent: 'bg-accent text-accent-foreground',
+        secondary: 'bg-secondary text-secondary-foreground',
+      },
+    },
+    defaultVariants: { tone: 'primary' },
+  }
+);
+
+export const storefrontIllustratedBarVariants = cva(
+  'border-y-2 border-dotted border-primary bg-secondary text-secondary-foreground'
+);
+
+// Separators are empty boxes, not "|" text, so screen readers never read them.
+export const storefrontIllustratedNavListVariants = cva([
+  'gap-x-0 [&>li]:flex [&>li]:items-center',
+  "[&>li+li]:before:mx-2 [&>li+li]:before:h-4 [&>li+li]:before:w-px [&>li+li]:before:bg-current [&>li+li]:before:content-['']",
+]);
+
+export const storefrontIllustratedNavLinkVariants = cva([
+  'rounded-full px-4 text-body font-normal text-secondary-foreground hover:text-secondary-foreground hover:underline',
+  'aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground aria-[current=page]:no-underline',
+  'focus-visible:outline-secondary-foreground',
+]);

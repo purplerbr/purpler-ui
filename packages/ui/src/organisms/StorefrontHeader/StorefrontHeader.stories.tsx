@@ -1,3 +1,4 @@
+import { palette } from '@purplerbr/tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Heading } from '../../atoms/Heading/Heading';
 import { Text } from '../../atoms/Text/Text';
@@ -5,6 +6,7 @@ import {
   StorefrontHeader,
   type StorefrontHeaderProps,
   type StorefrontMenuItem,
+  type StorefrontShortcut,
 } from './StorefrontHeader';
 import { STOREFRONT_HEADER_VARIANTS } from './StorefrontHeader.variants';
 
@@ -24,6 +26,45 @@ const MENU: readonly StorefrontMenuItem[] = [
   { href: '#contato', label: 'Contato' },
   { href: '#quem-sou-eu', label: 'Quem sou eu' },
 ];
+
+const svg = (body: string, viewBox: string) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${body}</svg>`)}`;
+
+// Stand-in art drawn from the palette, so the stories need no image files and no real store.
+const LOGO = svg(
+  `<circle cx="120" cy="60" r="56" fill="none" stroke="${palette.brand[700].hex}" stroke-width="4"/><text x="120" y="70" font-family="serif" font-size="30" font-style="italic" text-anchor="middle" fill="${palette.brand[900].hex}">Fio de Seda</text>`,
+  '0 0 240 120'
+);
+const PATTERN = svg(
+  `<defs><pattern id="p" width="48" height="48" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="5" fill="${palette.brand[100].hex}"/><circle cx="36" cy="36" r="4" fill="${palette.accent[100].hex}"/></pattern></defs><rect width="1280" height="320" fill="url(#p)"/>`,
+  '0 0 1280 320'
+);
+const art = (color: string) =>
+  svg(
+    `<rect x="8" y="8" width="84" height="84" rx="24" fill="${color}"/><circle cx="50" cy="44" r="18" fill="${palette.neutral[50].hex}"/>`,
+    '0 0 100 100'
+  );
+
+const SHORTCUTS: readonly StorefrontShortcut[] = [
+  { href: '#todos', label: 'Todos os produtos', imageSrc: art(palette.brand[300].hex) },
+  { href: '#downloads', label: 'Fazer download', imageSrc: art(palette.info[300].hex) },
+  { href: '#carrinho', label: 'Abrir carrinho', imageSrc: art(palette.accent[300].hex) },
+];
+
+const ILLUSTRATED: Partial<StorefrontHeaderProps> = {
+  variant: 'illustrated',
+  logoSrc: LOGO,
+  patternImageSrc: PATTERN,
+  shortcuts: SHORTCUTS,
+  instagramHref: '#instagram',
+  whatsappHref: '#whatsapp',
+};
+
+const PHONE_360 = {
+  viewport: {
+    options: { phone360: { name: '360 px', styles: { width: '360px', height: '800px' } } },
+  },
+};
 
 function Page(props: StorefrontHeaderProps) {
   return (
@@ -71,6 +112,17 @@ const meta = {
     searchHref: { control: 'text', description: 'Página de busca, que recebe `?q=`' },
     cartCount: { control: 'number', description: 'Itens no carrinho, só no navegador' },
     socialLinks: { control: 'object', description: 'Redes e contato da faixa do `classic`' },
+    topBarText: { control: 'text', description: '`illustrated`: texto no meio da faixa de cima' },
+    instagramHref: { control: 'text', description: '`illustrated`: link do perfil no Instagram' },
+    whatsappHref: { control: 'text', description: '`illustrated`: link da conversa no WhatsApp' },
+    patternImageSrc: {
+      control: 'text',
+      description: '`illustrated`: imagem clara de fundo atrás do logo (decorativa)',
+    },
+    shortcuts: {
+      control: 'object',
+      description: '`illustrated`: até 3 botões com foto `{ href, label, imageSrc }`',
+    },
     accountLabel: { control: 'text', description: '“Entrar” ou “Minha conta”' },
     renderLink: { control: false, description: 'Renderiza os links internos (ex.: `Link`)' },
   },
@@ -79,7 +131,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Cabeçalho da loja do comprador, com três estilos: `classic` (faixa de contato, logo, busca e ícones, e o menu embaixo), `centered` (logo no centro e menu embaixo) e `minimal` (tudo numa linha, com a busca num ícone). As cores vêm do tema da loja (use a toolbar **Marca**). O menu do celular e os grupos abrem com `<details>`, então a página do SSR funciona sem JavaScript; com JavaScript, Esc fecha o grupo aberto e seguir um link fecha o menu.',
+          'Cabeçalho da loja do comprador, com quatro estilos: `classic` (faixa de contato, logo, busca e ícones, e o menu embaixo), `centered` (logo no centro e menu embaixo), `minimal` (tudo numa linha, com a busca num ícone) e `illustrated` (faixa festonada com a conta, o texto de boas-vindas e as redes; busca em pílula, logo grande e até 3 botões com foto sobre um fundo decorativo; menu com borda pontilhada e o item atual em pílula). As cores vêm do tema da loja (use a toolbar **Marca**). O menu do celular e os grupos abrem com `<details>`, então a página do SSR funciona sem JavaScript; com JavaScript, Esc fecha o grupo aberto e seguir um link fecha o menu.',
       },
     },
   },
@@ -95,6 +147,34 @@ export const Centered: Story = { args: { variant: 'centered' } };
 
 export const Minimal: Story = { args: { variant: 'minimal' } };
 
+export const Illustrated: Story = { args: ILLUSTRATED };
+
+export const IllustratedPhone: Story = {
+  args: ILLUSTRATED,
+  parameters: PHONE_360,
+  globals: { viewport: { value: 'phone360', isRotated: false } },
+};
+
+export const IllustratedOneShortcut: Story = {
+  args: {
+    variant: 'illustrated',
+    logoSrc: LOGO,
+    shortcuts: SHORTCUTS.slice(0, 1),
+    instagramHref: '#instagram',
+    accountLabel: 'Ana Souza',
+  },
+};
+
+export const IllustratedPlain: Story = {
+  args: { variant: 'illustrated', topBarText: 'Frete grátis acima de R$ 150' },
+};
+
+export const IllustratedPlainPhone: Story = {
+  args: { variant: 'illustrated' },
+  parameters: PHONE_360,
+  globals: { viewport: { value: 'phone360', isRotated: false } },
+};
+
 export const AllVariants: Story = {
   parameters: { controls: { disable: true } },
   render: (args) => (
@@ -103,6 +183,7 @@ export const AllVariants: Story = {
         <StorefrontHeader
           key={variant}
           {...args}
+          {...(variant === 'illustrated' ? ILLUSTRATED : {})}
           variant={variant}
           navLabel={`Principal (${variant})`}
         />

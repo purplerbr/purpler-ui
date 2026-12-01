@@ -36,6 +36,10 @@
       "types": "./dist/atoms/Checkbox/index.d.ts",
       "import": "./dist/atoms/Checkbox/index.js"
     },
+    "./decorative-edge": {
+      "types": "./dist/atoms/DecorativeEdge/index.d.ts",
+      "import": "./dist/atoms/DecorativeEdge/index.js"
+    },
     "./floating-contact-link": {
       "types": "./dist/atoms/FloatingContactLink/index.d.ts",
       "import": "./dist/atoms/FloatingContactLink/index.js"
