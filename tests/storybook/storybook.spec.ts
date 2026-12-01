@@ -193,7 +193,7 @@ test('foundation pages load the self-hosted heading font', async ({ page }) => {
   ).toEqual([]);
 });
 
-for (const preset of ['floresta', 'grafite', 'mostarda']) {
+for (const preset of ['floresta', 'grafite', 'mostarda', 'algodao']) {
   for (const scheme of SCHEMES) {
     test(`store preset ${preset} in ${scheme}: every semantic pair passes and axe is clean`, async ({
       page,
@@ -2119,7 +2119,7 @@ test('the file uploader takes files, shows the progress, retries, reorders and r
   });
 });
 
-for (const preset of ['floresta', 'grafite', 'mostarda']) {
+for (const preset of ['floresta', 'grafite', 'mostarda', 'algodao']) {
   for (const scheme of SCHEMES) {
     test(`the storefront sections under store preset ${preset} in ${scheme} have no WCAG violations`, async ({
       page,

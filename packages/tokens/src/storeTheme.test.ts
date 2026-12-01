@@ -1,6 +1,8 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import before from '../test/fixtures/storeThemePresets.json' with { type: 'json' };
 import { CONTRAST_MINIMUM, contrastRatio, isInSrgbGamut, parseOklch, toOklch } from './color';
+import { renderStoreThemeCss } from './css';
 import { fontStack } from './fonts';
 import { SEMANTIC_PAIRS, SEMANTIC_TOKENS } from './semantic';
 import {
@@ -15,6 +17,8 @@ import {
 
 // Simulates data from storage or the network, which the compiler cannot check.
 const fromJson = (json: string): StoreThemeInput => JSON.parse(json) as StoreThemeInput;
+
+const BEFORE = new Map(Object.entries(before));
 
 const RADII = Object.keys(STORE_RADIUS).filter((key): key is StoreRadius =>
   Object.hasOwn(STORE_RADIUS, key)
@@ -48,9 +52,9 @@ const hexColor = fc
   .map((rgb) => `#${rgb.map((c) => c.toString(16).padStart(2, '0')).join('')}`);
 
 describe('STORE_THEME_PRESETS', () => {
-  it('ships between 6 and 8 presets with unique ids', () => {
+  it('ships between 6 and 10 presets with unique ids', () => {
     expect(STORE_THEME_PRESETS.length).toBeGreaterThanOrEqual(6);
-    expect(STORE_THEME_PRESETS.length).toBeLessThanOrEqual(8);
+    expect(STORE_THEME_PRESETS.length).toBeLessThanOrEqual(10);
     expect(new Set(STORE_THEME_PRESETS.map(({ id }) => id)).size).toBe(STORE_THEME_PRESETS.length);
   });
 
@@ -69,6 +73,25 @@ describe('STORE_THEME_PRESETS', () => {
       expect(contrastRatio(theme.light.primary, input.primary)).toBeLessThan(1.02);
     }
   );
+
+  // The fixture was saved before `secondary` and `foreground` existed.
+  it('still ships every preset saved in the fixture', () => {
+    const ids = STORE_THEME_PRESETS.map(({ id }) => id);
+
+    expect(Object.keys(before).filter((id) => !ids.includes(id))).toEqual([]);
+  });
+
+  it.each(STORE_THEME_PRESETS.filter(({ id }) => BEFORE.has(id)))(
+    '$id renders byte for byte as before the secondary and foreground fields',
+    ({ id, input }) => {
+      const saved = BEFORE.get(id);
+      const built = buildStoreTheme(input);
+
+      expect(input).toEqual(saved?.input);
+      expect(JSON.stringify(built)).toBe(JSON.stringify(saved?.theme));
+      expect(renderStoreThemeCss(built)).toBe(saved?.css);
+    }
+  );
 });
 
 describe('buildStoreTheme', () => {
@@ -77,10 +100,12 @@ describe('buildStoreTheme', () => {
       fc.property(
         hexColor,
         fc.option(hexColor, { nil: undefined }),
+        fc.option(hexColor, { nil: undefined }),
+        fc.option(hexColor, { nil: undefined }),
         fc.constantFrom(...RADII),
         fc.constantFrom(...STORE_FONTS),
-        (primary, accent, radius, font) => {
-          const theme = buildStoreTheme({ primary, accent, radius, font });
+        (primary, accent, secondary, foreground, radius, font) => {
+          const theme = buildStoreTheme({ primary, accent, secondary, foreground, radius, font });
           expect(failingPairs(theme)).toEqual([]);
           expect(invalidColors(theme)).toEqual([]);
         }
@@ -139,6 +164,45 @@ describe('buildStoreTheme', () => {
     expect(theme.fontBody).toBe(fontStack('figtree'));
     expect(theme.fontHeading).toBe(fontStack('figtree'));
     expect(theme).toEqual(withAccent);
+  });
+
+  it('takes the secondary surface hue and the text hue from their own fields', () => {
+    const theme = buildStoreTheme({
+      primary: '#a2586f',
+      secondary: '#c5e6f2',
+      foreground: '#61321e',
+    });
+    const text = toOklch(theme.light.foreground);
+
+    expect(toOklch(theme.light.secondary).h).toBeCloseTo(toOklch('#c5e6f2').h, 0);
+    expect(theme.light['sidebar-accent']).toBe(theme.light.secondary);
+    expect(text.h).toBeCloseTo(toOklch('#61321e').h, 0);
+    expect(contrastRatio(theme.light.foreground, '#61321e')).toBeLessThan(1.02);
+    expect(theme.light['secondary-foreground']).toBe(theme.light.foreground);
+    expect(theme.light['accent-foreground']).toBe(theme.light.foreground);
+  });
+
+  it('keeps the secondary and text hues in the dark scheme and lights the text up to AA', () => {
+    const input = { primary: '#a2586f', secondary: '#c5e6f2', foreground: '#61321e' };
+    const { dark, light } = buildStoreTheme(input);
+    const textHue = toOklch('#61321e').h;
+
+    expect(toOklch(dark.secondary).h).toBeCloseTo(toOklch('#c5e6f2').h, 0);
+    expect(toOklch(dark.foreground).h).toBeCloseTo(textHue, 0);
+    expect(toOklch(dark['secondary-foreground']).h).toBeCloseTo(textHue, 0);
+    expect(toOklch(dark.foreground).l).toBeGreaterThan(toOklch('#61321e').l);
+    expect(dark['card-foreground']).toBe(dark.foreground);
+    expect(light['sidebar-accent-foreground']).toBe(light.foreground);
+    expect(dark).not.toEqual(buildStoreTheme({ primary: '#a2586f' }).dark);
+  });
+
+  it('caps the text chroma at 0.08 and darkens a light text color until AA', () => {
+    const theme = buildStoreTheme({ primary: '#0b6aa2', foreground: '#ff3b00' });
+    const text = toOklch(theme.light.foreground);
+
+    expect(text.c).toBeLessThanOrEqual(0.08 + 0.001);
+    expect(text.l).toBeLessThan(toOklch('#ff3b00').l);
+    expect(failingPairs(theme)).toEqual([]);
   });
 
   it('maps the radius preset and the font', () => {
