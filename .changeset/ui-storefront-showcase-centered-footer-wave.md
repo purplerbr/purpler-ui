@@ -1,5 +1,0 @@
----
-'@purplerbr/ui': minor
----
-
-Add the `centered` style to `ProductShowcase` (appended to `PRODUCT_SHOWCASE_VARIANTS`): a centered two-line title, with the optional new `eyebrow` prop as the smaller line above the title in capitals; 5 cards per row on wide screens, 3 on tablets and 2 on phones. `ProductCard` gets the matching `layout="centered"` (centered text, a round "Oferta!" seal poking out of the corner, the "por" price larger in the primary color and a dashed add-to-cart label). `eyebrow` also works in the other showcase styles, as a smaller line above the title. Add the `wave` style to `StorefrontFooter` (appended to `STOREFRONT_FOOTER_VARIANTS`): a wave edge on top, the secondary color, the big logo, link columns with arrows, a "Redes" column with round Instagram and WhatsApp buttons (`instagramHref`, `whatsappHref`, each shown only when given) and the `note` in an uppercase accent band. Every footer style now ends with the "Feito com Purpler" credit, linked to `https://purpler.com.br` in the same tab; it has no prop to hide or change it. The existing styles are otherwise unchanged.
