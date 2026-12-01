@@ -106,8 +106,9 @@ export function ProductCard({
         </p>
         {onAddToCart ? (
           <Button
-            // Above the stretched name link, so it takes its own clicks.
-            className={cn('relative', layout === 'vertical' && 'mt-auto w-full')}
+            // Above the stretched name link, so it takes its own clicks. Breaks only between words,
+            // never inside one, also in a narrow card (the Button default breaks anywhere).
+            className={cn('relative px-3 wrap-normal', layout === 'vertical' && 'mt-auto w-full')}
             size={layout === 'vertical' ? 'md' : 'sm'}
             aria-describedby={nameId}
             onClick={() => {

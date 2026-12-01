@@ -75,6 +75,7 @@ const DASHBOARD_STORIES = [
   'templates-dashboardlayout--default',
   'templates-dashboardlayout--store-loading',
   'templates-dashboardlayout--long-store-name',
+  'templates-dashboardlayout--page-with-chart',
   'organisms-imageuploader--all-variants',
   'organisms-fileuploader--all-variants',
   'organisms-singleimageuploader--all-variants',
@@ -88,6 +89,7 @@ const STOREFRONT_STORIES = [
   'organisms-storefrontfooter--all-variants',
   'organisms-storebanner--all-variants',
   'organisms-productcard--all-variants',
+  'organisms-productcard--narrow',
   'organisms-productshowcase--all-variants',
 ] as const;
 const SCHEMES = ['light', 'dark'] as const;
@@ -1562,6 +1564,33 @@ test('at 1280px the dashboard sidebar stays fixed, marks the page and follows th
   await page.screenshot({ path: `test-results/screens/${info.project.name}/1280/dashboard.png` });
 });
 
+for (const width of [1024, 1280]) {
+  test(`at ${String(width)}px the dashboard sidebar keeps the viewport height at the end of a page with a chart`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await openStory(page, 'templates-dashboardlayout--page-with-chart', 'scheme:light');
+    // Drop the story padding, so the layout is the whole page, as in the app.
+    await page.addStyleTag({ content: '#storybook-root > div { padding: 0 !important; }' });
+    await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    const layout = page.locator('[data-slot="dashboard-layout"]');
+    const sidebar = page.locator('[data-slot="dashboard-layout-sidebar"]');
+
+    // Nothing in the page may reach past the layout, or the sticky sidebar stops short of the end.
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
+      await layout.evaluate((element) => Math.round(element.getBoundingClientRect().height))
+    );
+    expect(
+      await sidebar.evaluate((element) => {
+        const { top, bottom, height } = element.getBoundingClientRect();
+        return { top, bottom, height };
+      })
+    ).toEqual({ top: 0, bottom: 700, height: 700 });
+  });
+}
+
 test('the dashboard skip link shows on the first Tab and moves the focus to the main content', async ({
   page,
   browserName,
@@ -2166,6 +2195,29 @@ test('without JavaScript at 360px the banner carousel hides its controls and scr
     await noJs.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   ).toBeLessThanOrEqual(0);
   await context.close();
+});
+
+test('in a narrow product card the button wraps between words, never inside one', async ({
+  page,
+}) => {
+  await openStory(page, 'organisms-productcard--narrow', 'scheme:light');
+  const button = page.getByRole('button', { name: 'Adicionar ao carrinho' });
+
+  // A word split across lines has more than one client rect.
+  const rectsPerWord = await button.evaluate((element) => {
+    const text = element.firstChild;
+    if (!text?.textContent) return [];
+    const range = document.createRange();
+    let start = 0;
+    return text.textContent.split(' ').map((word) => {
+      range.setStart(text, start);
+      range.setEnd(text, start + word.length);
+      start += word.length + 1;
+      return range.getClientRects().length;
+    });
+  });
+  expect(rectsPerWord).toEqual([1, 1, 1]);
+  expect(await button.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
 });
 
 test('a product card takes one Tab stop for its name, one for its button, and a click anywhere opens it', async ({
