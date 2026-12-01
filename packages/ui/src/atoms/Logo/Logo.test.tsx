@@ -57,6 +57,15 @@ describe('Logo', () => {
     expect(paths(logo)).toEqual(paths(asset));
   });
 
+  it('credit tone keeps the light logo colors in both modes', () => {
+    render(<Logo tone="credit" />);
+
+    expect(screen.getByRole('img', { name: 'Purpler' })).toHaveClass(
+      '[&>path:first-child]:fill-credit-mark',
+      '[&>path:last-child]:fill-credit-foreground'
+    );
+  });
+
   it('has no accessibility violations', async () => {
     const { container } = render(
       <header>

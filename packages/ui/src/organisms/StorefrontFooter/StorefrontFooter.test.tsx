@@ -109,6 +109,29 @@ describe('StorefrontFooter', () => {
     expect(screen.getAllByRole('link').at(-1)).toBe(credit);
   });
 
+  it.each(STOREFRONT_FOOTER_VARIANTS)(
+    '%s puts the credit on the fixed white band, last in the footer',
+    (variant) => {
+      render(<StorefrontFooter {...PROPS} variant={variant} />);
+      const band = screen.getByRole('link', { name: 'Feito com Purpler' }).parentElement;
+
+      expect(band).toHaveClass('bg-credit-surface', 'text-credit-foreground');
+      expect(band?.parentElement).toBe(screen.getByRole('contentinfo'));
+      expect(band?.nextElementSibling).toBeNull();
+      expect(within(band as HTMLElement).getByRole('img', { name: 'Purpler' })).toHaveClass(
+        '[&>path:first-child]:fill-credit-mark'
+      );
+    }
+  );
+
+  it('keeps the credit band when the store passes its own classes', () => {
+    render(<StorefrontFooter {...PROPS} variant="wave" className="bg-accent text-primary" />);
+    const band = screen.getByRole('link', { name: 'Feito com Purpler' }).parentElement;
+
+    expect(band).toHaveClass('bg-credit-surface', 'text-credit-foreground');
+    expect(band).not.toHaveClass('bg-secondary', 'bg-accent', 'text-primary');
+  });
+
   it('columns titles each group and keeps the links in a named nav', () => {
     render(<StorefrontFooter {...PROPS} />);
     const nav = within(screen.getByRole('contentinfo')).getByRole('navigation', {

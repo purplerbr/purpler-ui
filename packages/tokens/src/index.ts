@@ -23,16 +23,19 @@ export type { ColorValue, PaletteScale, ScaleName, ScaleStep } from './palette';
 export { RADIUS_STEPS, radius } from './radius';
 export {
   BRAND_LOGO_TOKENS,
+  CREDIT_TOKENS,
   SEMANTIC_PAIRS,
   SEMANTIC_TOKENS,
   SKELETON_MINIMUM,
   brandLogo,
+  credit,
   semantic,
   skeleton,
 } from './semantic';
 export type {
   BrandLogoToken,
   ColorScheme,
+  CreditToken,
   PaletteRef,
   SemanticColor,
   SemanticPair,
