@@ -338,7 +338,7 @@ function SearchForm({
 }
 
 // lucide 1 has no brand icons; this is the outline camera glyph it used to ship.
-function InstagramIcon() {
+export function InstagramIcon() {
   return (
     <svg
       aria-hidden="true"

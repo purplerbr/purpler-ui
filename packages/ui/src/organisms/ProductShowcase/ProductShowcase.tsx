@@ -15,8 +15,10 @@ import {
 
 export type ProductShowcaseProps = Omit<ComponentProps<'section'>, 'title'> & {
   variant?: ProductShowcaseVariant;
-  /** Set by the merchant, such as “Confira nossos lançamentos”. */
+  /** Set by the merchant, such as “Confira nossos lançamentos”; `centered` shows it in capitals. */
   title: string;
+  /** Smaller line above the title, such as “Confira nossos” over “Lançamentos ♥”. */
+  eyebrow?: string | undefined;
   products: readonly ProductCardProduct[];
   onAddToCart?: ProductCardProps['onAddToCart'];
   renderLink?: StorefrontRenderLink | undefined;
@@ -29,16 +31,26 @@ const IMAGE_SIZES = {
   grid: '(min-width: 48rem) 15rem, 50vw',
   carousel: '(min-width: 48rem) 15rem, 11rem',
   compact: '7rem',
+  centered: '(min-width: 64rem) 13rem, (min-width: 48rem) 33vw, 50vw',
+} as const;
+
+const CARD_LAYOUT = {
+  grid: 'vertical',
+  carousel: 'vertical',
+  compact: 'horizontal',
+  centered: 'centered',
 } as const;
 
 // Card names sit one level under the showcase title.
 const CARD_LEVEL = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 6 } as const;
 
-/** Featured products under the merchant's title, as a grid, a scrolling row or compact cards. */
+/** Featured products under the merchant's title, as a grid, a scrolling row, compact cards or a
+ * centered grid with a two-line title. */
 export function ProductShowcase({
   className,
   variant = 'grid',
   title,
+  eyebrow,
   products,
   onAddToCart,
   renderLink,
@@ -49,6 +61,7 @@ export function ProductShowcase({
 }: ProductShowcaseProps) {
   const titleId = useId();
   if (products.length === 0) return null;
+  const centered = variant === 'centered';
 
   return (
     <section
@@ -58,8 +71,25 @@ export function ProductShowcase({
       className={cn(productShowcaseVariants(), className)}
       {...props}
     >
-      <Heading id={titleId} level={headingLevel} size="title-2">
-        {title}
+      <Heading
+        id={titleId}
+        level={headingLevel}
+        size="title-2"
+        className={centered ? 'text-center' : undefined}
+      >
+        {eyebrow ? (
+          <>
+            <span
+              className={cn(
+                'block font-sans font-normal',
+                centered ? 'text-title-3' : 'text-body-lg'
+              )}
+            >
+              {eyebrow}
+            </span>{' '}
+          </>
+        ) : null}
+        {centered ? <span className="block uppercase">{title}</span> : title}
       </Heading>
       <ul
         // The scrolling row must take the focus, so keyboard users can move it with the arrows.
@@ -71,7 +101,7 @@ export function ProductShowcase({
           <li key={product.href}>
             <ProductCard
               product={product}
-              layout={variant === 'compact' ? 'horizontal' : 'vertical'}
+              layout={CARD_LAYOUT[variant]}
               imageSizes={IMAGE_SIZES[variant]}
               headingLevel={CARD_LEVEL[headingLevel]}
               onAddToCart={onAddToCart}

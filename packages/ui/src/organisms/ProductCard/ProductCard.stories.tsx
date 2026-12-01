@@ -22,8 +22,8 @@ const meta = {
   argTypes: {
     layout: {
       control: 'select',
-      options: ['vertical', 'horizontal'],
-      description: 'Foto em cima ou ao lado',
+      options: ['vertical', 'horizontal', 'centered'],
+      description: 'Foto em cima, ao lado, ou em cima com o texto centralizado',
     },
     product: {
       control: 'object',
@@ -73,12 +73,17 @@ export const Narrow: Story = {
   ],
 };
 
+export const Centered: Story = {
+  args: { layout: 'centered' },
+};
+
 export const AllVariants: Story = {
   parameters: { controls: { disable: true } },
   render: (args) => (
     <div className="grid gap-6">
       <ProductCard {...args} layout="vertical" />
       <ProductCard {...args} layout="horizontal" />
+      <ProductCard {...args} layout="centered" />
       <ProductCard
         {...args}
         layout="vertical"

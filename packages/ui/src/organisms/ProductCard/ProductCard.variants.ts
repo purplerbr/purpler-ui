@@ -7,6 +7,7 @@ export const productCardVariants = cva(
       layout: {
         vertical: 'h-full flex-col',
         horizontal: 'flex-row items-start',
+        centered: 'h-full flex-col text-center',
       },
     },
     defaultVariants: { layout: 'vertical' },
@@ -18,6 +19,7 @@ export const productCardImageVariants = cva('rounded-md bg-muted object-cover', 
     layout: {
       vertical: 'aspect-square w-full',
       horizontal: 'size-24 shrink-0 md:size-28',
+      centered: 'aspect-square w-full',
     },
   },
   defaultVariants: { layout: 'vertical' },

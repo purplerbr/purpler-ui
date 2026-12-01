@@ -41,6 +41,31 @@ const PRODUCTS: readonly ProductCardProduct[] = [
   },
 ];
 
+// Five cards fill the wide `centered` row.
+const FIVE: readonly ProductCardProduct[] = [
+  ...PRODUCTS,
+  {
+    name: 'Matriz Coelhinho Sonhador',
+    priceCents: 2790,
+    compareAtPriceCents: 3990,
+    imageSrc: photo(palette.warning[100].hex, palette.warning[400].hex),
+    href: '#coelhinho',
+  },
+];
+
+const PHONE_360 = {
+  viewport: {
+    options: { phone360: { name: '360 px', styles: { width: '360px', height: '800px' } } },
+  },
+};
+
+const CENTERED = {
+  variant: 'centered',
+  eyebrow: 'Confira nossos',
+  title: 'Lançamentos ♥',
+  products: FIVE,
+} as const;
+
 const meta = {
   title: 'Organisms/ProductShowcase',
   component: ProductShowcase,
@@ -58,6 +83,10 @@ const meta = {
       description: 'Estilo escolhido pelo lojista',
     },
     title: { control: 'text', description: 'Título da vitrine, definido pelo lojista' },
+    eyebrow: {
+      control: 'text',
+      description: 'Linha menor acima do título, como “Confira nossos” (opcional)',
+    },
     products: {
       control: 'object',
       description:
@@ -71,7 +100,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Vitrine de produtos em destaque na página inicial da loja, com três estilos: `grid` (4 por linha no desktop e 2 no celular), `carousel` (uma linha que rola com scroll-snap, sem JavaScript) e `compact` (cards horizontais em 2 colunas). Os preços chegam em centavos e saem formatados com `formatMoney`. O selo “Oferta!” e o preço riscado aparecem só quando `compareAtPriceCents` é maior que o preço.',
+          'Vitrine de produtos em destaque na página inicial da loja, com três estilos: `grid` (4 por linha no desktop e 2 no celular), `carousel` (uma linha que rola com scroll-snap, sem JavaScript) e `compact` (cards horizontais em 2 colunas) e `centered` (título centralizado em duas linhas, com a linha de cima em `eyebrow` e o título em caixa alta; cards centralizados com o selo redondo de oferta; 5 por linha no desktop largo, 3 no tablet e 2 no celular). Os preços chegam em centavos e saem formatados com `formatMoney`. O selo “Oferta!” e o preço riscado aparecem só quando `compareAtPriceCents` é maior que o preço.',
       },
     },
   },
@@ -90,6 +119,18 @@ export const Carousel: Story = {
 };
 
 export const Compact: Story = { args: { variant: 'compact' } };
+
+export const Centered: Story = { args: CENTERED };
+
+export const CenteredPhone: Story = {
+  args: CENTERED,
+  parameters: PHONE_360,
+  globals: { viewport: { value: 'phone360', isRotated: false } },
+};
+
+export const CenteredWithoutEyebrow: Story = {
+  args: { variant: 'centered', title: 'Mais vendidos! ★', products: FIVE },
+};
 
 export const AllVariants: Story = {
   parameters: { controls: { disable: true } },

@@ -1,7 +1,7 @@
 import { cva } from 'class-variance-authority';
 
 /** Showcase styles a merchant can pick; the API validates against this same list. */
-export const PRODUCT_SHOWCASE_VARIANTS = ['grid', 'carousel', 'compact'] as const;
+export const PRODUCT_SHOWCASE_VARIANTS = ['grid', 'carousel', 'compact', 'centered'] as const;
 export type ProductShowcaseVariant = (typeof PRODUCT_SHOWCASE_VARIANTS)[number];
 
 export const productShowcaseVariants = cva(
@@ -19,6 +19,7 @@ export const productShowcaseListVariants = cva('', {
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
       ],
       compact: 'grid gap-3 md:grid-cols-2 md:gap-6',
+      centered: 'grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-6 lg:grid-cols-5',
     },
   },
   defaultVariants: { variant: 'grid' },

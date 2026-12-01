@@ -1,10 +1,15 @@
-import type { ComponentProps } from 'react';
+import { ArrowRight, MessageCircle } from 'lucide-react';
+import type { ComponentProps, ReactNode } from 'react';
+import { DecorativeEdge } from '../../atoms/DecorativeEdge/DecorativeEdge';
+import { Logo } from '../../atoms/Logo/Logo';
 import { cn } from '../../utils/cn';
 import {
+  InstagramIcon,
   renderStorefrontAnchor,
   type StorefrontLink,
   type StorefrontRenderLink,
 } from '../StorefrontHeader/StorefrontHeader';
+import { storefrontSocialIconVariants } from '../StorefrontHeader/StorefrontHeader.variants';
 import {
   storefrontFooterInnerVariants,
   storefrontFooterLinkVariants,
@@ -33,31 +38,76 @@ export type StorefrontFooterProps = ComponentProps<'footer'> & {
   renderLink?: StorefrontRenderLink;
   /** Accessible name of the nav landmark. */
   navLabel?: string;
+  /** `wave`: profile links, built by the app; each round button shows only when given. */
+  instagramHref?: string;
+  whatsappHref?: string;
 };
+
+// Fixed in the lib, never a prop, and with nothing that names the store (security review).
+const PURPLER_HREF = 'https://purpler.com.br';
+
+/** "Feito com Purpler" under every footer; it opens in the same tab. */
+function PurplerCredit() {
+  return (
+    <p className="mx-auto flex w-full max-w-6xl justify-center px-4 pb-2 md:px-6">
+      <a href={PURPLER_HREF} className={cn(storefrontFooterLinkVariants(), 'gap-1.5 text-caption')}>
+        Feito com <Logo className="h-4" aria-label="Purpler" />
+      </a>
+    </p>
+  );
+}
+
+const SOCIAL_BUTTON = cn(
+  storefrontSocialIconVariants(),
+  'rounded-full bg-foreground text-background focus-visible:outline-secondary-foreground'
+);
 
 function LinkList({
   links,
   renderLink,
   inline,
+  marker = false,
 }: {
   links: readonly StorefrontLink[];
   renderLink?: StorefrontRenderLink;
   inline: boolean;
+  /** `wave`: an arrow before each link, in a block that centers on the phone. */
+  marker?: boolean;
 }) {
+  const className = marker
+    ? cn(storefrontFooterLinkVariants(), 'gap-2')
+    : storefrontFooterLinkVariants();
+  const content = (label: string): ReactNode =>
+    marker ? (
+      <>
+        <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-primary" />
+        {label}
+      </>
+    ) : (
+      label
+    );
   return (
-    <ul className={inline ? 'flex flex-wrap justify-center gap-x-6' : 'grid'}>
+    <ul
+      className={
+        inline
+          ? 'flex flex-wrap justify-center gap-x-6'
+          : marker
+            ? 'inline-grid text-start'
+            : 'grid'
+      }
+    >
       {links.map(({ href, label, current }) => (
         <li key={href}>
           {renderLink ? (
             renderLink({
               href,
-              className: storefrontFooterLinkVariants(),
+              className,
               'aria-current': current ? 'page' : undefined,
-              children: label,
+              children: content(label),
             })
           ) : (
-            <a href={href} className={storefrontFooterLinkVariants()}>
-              {label}
+            <a href={href} className={className}>
+              {content(label)}
             </a>
           )}
         </li>
@@ -66,7 +116,67 @@ function LinkList({
   );
 }
 
-/** Store footer with three styles, all from props and readable without JS. */
+interface WaveContentProps {
+  storeName: string;
+  logoSrc: string | undefined;
+  homeHref: string;
+  columns: readonly StorefrontFooterColumn[];
+  socialLinks: readonly StorefrontLink[];
+  socialTitle: string;
+  renderLink: StorefrontRenderLink;
+  navLabel: string;
+  instagramHref: string | undefined;
+  whatsappHref: string | undefined;
+}
+
+function WaveContent(props: WaveContentProps) {
+  const { instagramHref, whatsappHref, socialLinks } = props;
+  return (
+    <div className={storefrontFooterInnerVariants({ variant: 'wave' })}>
+      {props.renderLink({
+        href: props.homeHref,
+        className: cn(
+          storefrontFooterLinkVariants(),
+          'w-fit font-display text-title-2 font-bold md:self-center [&_img]:h-28 [&_img]:w-auto md:[&_img]:h-36'
+        ),
+        children: props.logoSrc ? (
+          <img src={props.logoSrc} alt={props.storeName} />
+        ) : (
+          props.storeName
+        ),
+      })}
+      <nav aria-label={props.navLabel} className="grid gap-8 sm:grid-cols-2 md:col-span-2">
+        {props.columns.map((column) => (
+          <div key={column.title}>
+            <h2 className="text-body-lg font-semibold">{column.title}</h2>
+            <LinkList links={column.links} renderLink={props.renderLink} inline={false} marker />
+          </div>
+        ))}
+      </nav>
+      {instagramHref || whatsappHref || socialLinks.length > 0 ? (
+        <div className="grid content-start justify-items-center gap-3">
+          <h2 className="text-body-lg font-semibold">{props.socialTitle}</h2>
+          <div className="flex gap-2">
+            {instagramHref ? (
+              <a href={instagramHref} aria-label="Instagram" className={SOCIAL_BUTTON}>
+                <InstagramIcon />
+              </a>
+            ) : null}
+            {whatsappHref ? (
+              <a href={whatsappHref} aria-label="WhatsApp" className={SOCIAL_BUTTON}>
+                <MessageCircle aria-hidden="true" />
+              </a>
+            ) : null}
+          </div>
+          {socialLinks.length > 0 ? <LinkList links={socialLinks} inline={false} /> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Store footer with four styles, all from props and readable without JS.
+ * Every style ends with the fixed “Feito com Purpler” credit (user rule); no prop hides or changes it. */
 export function StorefrontFooter({
   className,
   variant = 'columns',
@@ -79,9 +189,45 @@ export function StorefrontFooter({
   note,
   renderLink = renderStorefrontAnchor,
   navLabel = 'Rodapé',
+  instagramHref,
+  whatsappHref,
   ...props
 }: StorefrontFooterProps) {
   const pages = columns.flatMap((column) => column.links);
+
+  if (variant === 'wave') {
+    // The wave sits in the flow above the colored block, so it never covers the content before it.
+    return (
+      <footer
+        data-slot="storefront-footer"
+        data-variant={variant}
+        className={cn(storefrontFooterVariants(), 'border-t-0 bg-transparent', className)}
+        {...props}
+      >
+        <DecorativeEdge variant="wave" className="text-secondary" />
+        <div className="bg-secondary">
+          <WaveContent
+            storeName={storeName}
+            logoSrc={logoSrc}
+            homeHref={homeHref}
+            columns={columns}
+            socialLinks={socialLinks}
+            socialTitle={socialTitle}
+            renderLink={renderLink}
+            navLabel={navLabel}
+            instagramHref={instagramHref}
+            whatsappHref={whatsappHref}
+          />
+          {note ? (
+            <p className="bg-accent px-4 py-2 text-center text-small text-accent-foreground uppercase">
+              {note}
+            </p>
+          ) : null}
+          <PurplerCredit />
+        </div>
+      </footer>
+    );
+  }
 
   return (
     <footer
@@ -140,6 +286,7 @@ export function StorefrontFooter({
           </p>
         ) : null}
       </div>
+      <PurplerCredit />
     </footer>
   );
 }

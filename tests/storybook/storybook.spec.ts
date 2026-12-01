@@ -85,16 +85,24 @@ const DASHBOARD_STORIES = [
   'organisms-barchart--few-points',
 ] as const;
 const STOREFRONT_STORIES = [
+  'organisms-productcard--centered',
   'organisms-storefrontheader--all-variants',
   'organisms-storefrontheader--illustrated',
   'organisms-storefrontheader--illustrated-one-shortcut',
   'organisms-storefrontheader--illustrated-plain',
   'atoms-decorativeedge--all-variants',
   'organisms-storefrontfooter--all-variants',
+  'organisms-storefrontfooter--wave',
+  'organisms-storefrontfooter--wave-phone',
+  'organisms-storefrontfooter--wave-without-social',
+  'organisms-storefrontfooter--wave-without-social-phone',
   'organisms-storebanner--all-variants',
   'organisms-productcard--all-variants',
   'organisms-productcard--narrow',
   'organisms-productshowcase--all-variants',
+  'organisms-productshowcase--centered',
+  'organisms-productshowcase--centered-phone',
+  'organisms-productshowcase--centered-without-eyebrow',
 ] as const;
 const SCHEMES = ['light', 'dark'] as const;
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -2314,3 +2322,22 @@ test('without JavaScript at 360px the product carousel shows every card and scro
   });
   await context.close();
 });
+
+for (const width of [360, 768, 1280]) {
+  test(`at ${String(width)}px every storefront footer ends with a visible Purpler credit with a 44px target`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openStory(page, 'organisms-storefrontfooter--all-variants', 'scheme:light');
+    const footers = page.locator('footer[data-slot="storefront-footer"]');
+
+    expect(await footers.count()).toBe(4);
+    for (const footer of await footers.all()) {
+      const credit = footer.getByRole('link', { name: 'Feito com Purpler' });
+      await expect(credit).toBeVisible();
+      await expect(credit).toHaveAttribute('href', 'https://purpler.com.br');
+      expect((await credit.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+      await expect(footer.getByRole('link').last()).toHaveAccessibleName('Feito com Purpler');
+    }
+  });
+}
