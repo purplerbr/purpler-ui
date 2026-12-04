@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.19.1
+
+### Patch Changes
+
+- 3d874a6: Centraliza a vitrine conforme a largura da seção e a quantidade de produtos. Mantém o contraste do nome da loja quando o cabeçalho tem imagem de fundo e está sem logo.
+
 ## 0.19.0
 
 ### Minor Changes
