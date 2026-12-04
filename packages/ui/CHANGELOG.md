@@ -1,5 +1,12 @@
 # @purplerbr/ui
 
+## 0.21.0
+
+### Minor Changes
+
+- b908245: Novo `QuantityStepper` (− / quantidade / +, com `min`, `max`, rótulos com o nome do item e a quantidade lida em voz alta). O `ProductCard` aceita um `id` opcional no produto, devolvido no `onAddToCart`, e `addToCartDisabled` para mostrar o botão desativado antes da hidratação; o `ProductShowcase` repassa `addToCartDisabled` aos cards.
+- 01d1959: `Sheet` e `AlertDialog` travam a rolagem da página sem injetar `<style>`, e o `RadioGroup` renderiza no servidor sem atributo `style`: os três funcionam sob CSP estrita (`style-src 'self'`, sem `'unsafe-inline'`), como a da loja.
+
 ## 0.20.0
 
 ### Minor Changes
