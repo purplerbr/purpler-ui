@@ -28,8 +28,8 @@ describe('PasswordInput', () => {
     expect(getToggle()).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('turns spell check, autocapitalize and autocorrect off by default', () => {
-    render(<PasswordInput aria-label="Senha" />);
+  it('keeps spell check, autocapitalize and autocorrect off even when a caller turns them on', () => {
+    render(<PasswordInput aria-label="Senha" spellCheck autoCapitalize="on" autoCorrect="on" />);
     const input = getPassword();
 
     expect(input).toHaveAttribute('spellcheck', 'false');

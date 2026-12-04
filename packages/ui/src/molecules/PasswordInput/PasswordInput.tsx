@@ -43,11 +43,11 @@ export function PasswordInput({ className, id, disabled, form, ...props }: Passw
         disabled={disabled}
         form={form}
         className={cn(inputGroupControlVariants(), passwordInputControlVariants())}
-        // Shown as text, the keyboard and spell checkers must not touch or send the password.
+        {...props}
+        // After the props: shown as text, no caller may let spell checkers read or send it.
         spellCheck={false}
         autoCapitalize="none"
         autoCorrect="off"
-        {...props}
       />
       <Button
         ref={toggleRef}
