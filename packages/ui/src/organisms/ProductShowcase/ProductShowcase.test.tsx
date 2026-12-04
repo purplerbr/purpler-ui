@@ -100,6 +100,16 @@ describe('ProductShowcase', () => {
     );
   });
 
+  it('turns off every add-to-cart button when addToCartDisabled', () => {
+    render(
+      <ProductShowcase title={TITLE} products={PRODUCTS} onAddToCart={vi.fn()} addToCartDisabled />
+    );
+
+    for (const button of screen.getAllByRole('button', { name: 'Adicionar ao carrinho' })) {
+      expect(button).toBeDisabled();
+    }
+  });
+
   it('makes only the carousel row a focusable scrolling region', () => {
     const { rerender } = render(<ProductShowcase title={TITLE} products={PRODUCTS} />);
     expect(screen.getByRole('list', { name: TITLE })).not.toHaveAttribute('tabindex');

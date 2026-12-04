@@ -16,6 +16,8 @@ import {
 } from './ProductCard.variants';
 
 export interface ProductCardProduct {
+  /** Product id in the app, handed back to `onAddToCart` with the rest of the product. */
+  id?: string | undefined;
   name: string;
   priceCents: number;
   /** Price before the offer; the card shows it struck through only when it is above `priceCents`. */
@@ -31,6 +33,8 @@ export type ProductCardProps = Omit<ComponentProps<'article'>, 'children'> &
     product: ProductCardProduct;
     /** Shows the add-to-cart button; the cart lives in the app, never in the lib. */
     onAddToCart?: ((product: ProductCardProduct) => void) | undefined;
+    /** Shows the button but turns it off, such as before hydration, while the cart does not exist yet. */
+    addToCartDisabled?: boolean | undefined;
     renderLink?: StorefrontRenderLink | undefined;
     headingLevel?: HeadingLevel;
     /** `sizes` of the image, matching the column width where the card sits. */
@@ -49,6 +53,7 @@ export function ProductCard({
   layout = 'vertical',
   product,
   onAddToCart,
+  addToCartDisabled = false,
   renderLink = renderStorefrontAnchor,
   headingLevel = 3,
   imageSizes = layout === 'horizontal' ? '7rem' : '(min-width: 48rem) 25vw, 50vw',
@@ -128,6 +133,7 @@ export function ProductCard({
             )}
             size={stacked ? 'md' : 'sm'}
             aria-describedby={nameId}
+            disabled={addToCartDisabled}
             onClick={() => {
               onAddToCart(product);
             }}

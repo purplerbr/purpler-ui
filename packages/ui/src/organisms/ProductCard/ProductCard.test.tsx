@@ -87,11 +87,34 @@ describe('ProductCard', () => {
     expect(screen.getByRole('article').querySelector('img')).toHaveAttribute('sizes', '7rem');
   });
 
-  it('renders on the server with the formatted prices', () => {
+  it('hands the product id back to the cart handler', async () => {
+    const user = userEvent.setup();
+    const onAddToCart = vi.fn();
+    const withId = { ...PRODUCT, id: 'prod_123' };
+    render(<ProductCard product={withId} onAddToCart={onAddToCart} />);
+
+    await user.click(screen.getByRole('button', { name: 'Adicionar ao carrinho' }));
+    expect(onAddToCart).toHaveBeenCalledWith(withId);
+  });
+
+  it('shows the button turned off when addToCartDisabled, as before hydration', async () => {
+    const user = userEvent.setup();
+    const onAddToCart = vi.fn();
+    render(<ProductCard product={PRODUCT} onAddToCart={onAddToCart} addToCartDisabled />);
+    const button = screen.getByRole('button', { name: 'Adicionar ao carrinho' });
+
+    expect(button).toBeDisabled();
+    await user.click(button);
+    expect(onAddToCart).not.toHaveBeenCalled();
+  });
+
+  it('renders on the server with the formatted prices and no style attribute', () => {
     const html = renderToString(<ProductCard product={PRODUCT} onAddToCart={vi.fn()} />);
 
     expect(html).toContain(`R$${NBSP}14,90`);
     expect(html).toContain('Adicionar ao carrinho');
+    // The store CSP (`style-src 'self'`) blocks inline style attributes.
+    expect(html).not.toContain('style=');
   });
 
   it('centered keeps the offer reading and the pipeline sizes of the vertical card', () => {
