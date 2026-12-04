@@ -17,7 +17,8 @@ export type SheetContentProps = ComponentProps<typeof SheetPrimitive.Content> &
     closeLabel?: string;
   };
 
-/** Side panel on Radix Dialog: it traps the focus, closes on Esc and returns the focus to the trigger. */
+/** Side panel on Radix Dialog: it traps the focus, closes on Esc and returns the focus to the trigger.
+ * Always modal: the overlay and the scroll lock stay even with `modal={false}`. */
 export function Sheet(props: SheetProps) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }

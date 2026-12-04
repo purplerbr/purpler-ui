@@ -1,7 +1,8 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 
 // No slide animation: the tokens have no keyframes, and an instant panel already honors reduced motion.
-export const sheetOverlayVariants = cva('fixed inset-0 z-50 bg-background/80');
+// `pointer-events-auto`: the modal turns them off on the body; axe and clicks must still reach it.
+export const sheetOverlayVariants = cva('pointer-events-auto fixed inset-0 z-50 bg-background/80');
 
 export const sheetContentVariants = cva(
   'fixed z-50 flex flex-col gap-4 overflow-y-auto border-border bg-background text-foreground shadow-lg outline-none',
