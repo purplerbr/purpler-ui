@@ -2,6 +2,7 @@ import { AlertDialog as AlertDialogPrimitive } from 'radix-ui';
 import type { ComponentProps, MouseEvent } from 'react';
 import { Button, type ButtonProps } from '../../atoms/Button/Button';
 import { cn } from '../../utils/cn';
+import { useScrollLock } from '../../utils/scrollLock';
 import { alertDialogContentVariants, alertDialogOverlayVariants } from './AlertDialog.variants';
 
 export type AlertDialogProps = ComponentProps<typeof AlertDialogPrimitive.Root>;
@@ -19,16 +20,26 @@ export function AlertDialogTrigger(props: ComponentProps<typeof AlertDialogPrimi
   return <AlertDialogPrimitive.Trigger data-slot="alert-dialog-trigger" {...props} />;
 }
 
+// Not Radix's Overlay: its scroll lock injects a `<style>` that a strict CSP blocks, as in Sheet.
+function AlertDialogOverlay(props: ComponentProps<'div'>) {
+  useScrollLock();
+  return (
+    <div
+      data-slot="alert-dialog-overlay"
+      aria-hidden="true"
+      className={alertDialogOverlayVariants()}
+      {...props}
+    />
+  );
+}
+
 export function AlertDialogContent({
   className,
   ...props
 }: ComponentProps<typeof AlertDialogPrimitive.Content>) {
   return (
     <AlertDialogPrimitive.Portal>
-      <AlertDialogPrimitive.Overlay
-        data-slot="alert-dialog-overlay"
-        className={alertDialogOverlayVariants()}
-      />
+      <AlertDialogOverlay />
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
         className={cn(alertDialogContentVariants(), className)}

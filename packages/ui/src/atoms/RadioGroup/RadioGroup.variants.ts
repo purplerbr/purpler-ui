@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 
-export const radioGroupVariants = cva('grid gap-3', {
+export const radioGroupVariants = cva('grid gap-3 outline-none', {
   variants: { variant: { default: '', card: '' } },
   defaultVariants: { variant: 'default' },
 });

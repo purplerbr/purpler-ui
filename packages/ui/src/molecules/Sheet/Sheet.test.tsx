@@ -97,6 +97,32 @@ describe('Sheet', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('locks the page scroll without injecting a <style>, which the store CSP blocks', async () => {
+    const user = userEvent.setup();
+    render(<Example />);
+    const styleTags = document.querySelectorAll('style').length;
+
+    await user.click(screen.getByRole('button', { name: 'Ver resumo' }));
+    expect(document.documentElement.style.overflow).toBe('hidden');
+    expect(document.querySelectorAll('style')).toHaveLength(styleTags);
+
+    await user.keyboard('{Escape}');
+    expect(document.documentElement.style.overflow).toBe('');
+  });
+
+  it('closes on a click outside the panel', async () => {
+    // Radix turns off pointer events behind the modal; skip the check to click there anyway.
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    render(<Example />);
+
+    await user.click(screen.getByRole('button', { name: 'Ver resumo' }));
+    const overlay = document.querySelector('[data-slot="sheet-overlay"]');
+    if (!(overlay instanceof HTMLElement)) throw new Error('overlay not rendered');
+    await user.click(overlay);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('has no accessibility violations while open', async () => {
     const user = userEvent.setup();
     render(<Example />);
