@@ -107,6 +107,19 @@ describe('AlertDialog', () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
+  it('locks the page scroll without injecting a <style>, which a strict CSP blocks', async () => {
+    const user = userEvent.setup();
+    render(<Example />);
+    const styleTags = document.querySelectorAll('style').length;
+
+    await user.click(trigger());
+    expect(document.documentElement.style.overflow).toBe('hidden');
+    expect(document.querySelectorAll('style')).toHaveLength(styleTags);
+
+    await user.keyboard('{Escape}');
+    expect(document.documentElement.style.overflow).toBe('');
+  });
+
   it('does not close on a click outside the dialog', async () => {
     // Radix turns off pointer events behind the modal; skip the check to click there anyway.
     const user = userEvent.setup({ pointerEventsCheck: 0 });

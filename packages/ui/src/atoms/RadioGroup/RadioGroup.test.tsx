@@ -1,5 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { RadioGroup, RadioGroupItem, type RadioGroupProps } from './RadioGroup';
@@ -105,6 +107,48 @@ describe('RadioGroup', () => {
 
     const form = screen.getByRole('form', { name: 'Criar loja' });
     expect(new FormData(form as HTMLFormElement).get('plan')).toBe('professional');
+  });
+
+  it('renders on the server without style attributes, which the store CSP blocks', () => {
+    const html = renderToString(
+      <form aria-label="Criar loja">
+        <Plans name="plan" defaultValue="basic" />
+      </form>
+    );
+
+    expect(html).toContain('role="radiogroup"');
+    expect(html).toContain('aria-checked="true"');
+    expect(html).not.toContain('style=');
+  });
+
+  it('hydrates the server markup and adds the form input only after mounting', async () => {
+    const tree = (
+      <form aria-label="Criar loja">
+        <Plans name="plan" defaultValue="basic" />
+      </form>
+    );
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(tree);
+    document.body.append(container);
+    const onRecoverableError = vi.fn();
+
+    const root = await act(() => hydrateRoot(container, tree, { onRecoverableError }));
+
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    const form = screen.getByRole('form', { name: 'Criar loja' });
+    expect(new FormData(form as HTMLFormElement).get('plan')).toBe('basic');
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  it('adds no hidden input outside a form, unless the group names one by id', () => {
+    const { container, rerender } = render(<Plans name="plan" />);
+    expect(container.querySelector('input')).toBeNull();
+
+    rerender(<Plans name="plan" form="checkout" />);
+    expect(container.querySelectorAll('input[form="checkout"]')).toHaveLength(3);
   });
 
   it('keeps a given item id', () => {

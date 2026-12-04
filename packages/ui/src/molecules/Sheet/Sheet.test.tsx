@@ -1,7 +1,20 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { useState } from 'react';
+import { renderToString } from 'react-dom/server';
+import { afterEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '../AlertDialog/AlertDialog';
 import {
   Sheet,
   SheetClose,
@@ -97,6 +110,32 @@ describe('Sheet', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('locks the page scroll without injecting a <style>, which the store CSP blocks', async () => {
+    const user = userEvent.setup();
+    render(<Example />);
+    const styleTags = document.querySelectorAll('style').length;
+
+    await user.click(screen.getByRole('button', { name: 'Ver resumo' }));
+    expect(document.documentElement.style.overflow).toBe('hidden');
+    expect(document.querySelectorAll('style')).toHaveLength(styleTags);
+
+    await user.keyboard('{Escape}');
+    expect(document.documentElement.style.overflow).toBe('');
+  });
+
+  it('closes on a click outside the panel', async () => {
+    // Radix turns off pointer events behind the modal; skip the check to click there anyway.
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    render(<Example />);
+
+    await user.click(screen.getByRole('button', { name: 'Ver resumo' }));
+    const overlay = document.querySelector('[data-slot="sheet-overlay"]');
+    if (!(overlay instanceof HTMLElement)) throw new Error('overlay not rendered');
+    await user.click(overlay);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('has no accessibility violations while open', async () => {
     const user = userEvent.setup();
     render(<Example />);
@@ -104,5 +143,102 @@ describe('Sheet', () => {
     await user.click(screen.getByRole('button', { name: 'Ver resumo' }));
 
     expect(await axe(document.body)).toHaveNoViolations();
+  });
+});
+
+// A cart sheet whose "clear cart" confirmation also closes the sheet, in the same update.
+function CartSheet() {
+  const [open, setOpen] = useState(false);
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger>Ver carrinho</SheetTrigger>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>Carrinho</SheetTitle>
+          <SheetDescription>Seus itens.</SheetDescription>
+        </SheetHeader>
+        <AlertDialog>
+          <AlertDialogTrigger>Esvaziar carrinho</AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Esvaziar o carrinho?</AlertDialogTitle>
+              <AlertDialogDescription>Os itens saem do carrinho.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Manter</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  setOpen(false);
+                }}
+              >
+                Esvaziar
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+describe('Sheet with an alert dialog inside', () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute('style');
+  });
+
+  it('keeps the page locked while the alert dialog is open and releases it on the last Esc', async () => {
+    const user = userEvent.setup();
+    render(<CartSheet />);
+
+    await user.click(screen.getByRole('button', { name: 'Ver carrinho' }));
+    await user.click(screen.getByRole('button', { name: 'Esvaziar carrinho' }));
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Carrinho' })).toBeInTheDocument();
+    expect(document.documentElement.style.overflow).toBe('hidden');
+
+    await user.keyboard('{Escape}');
+    expect(document.documentElement.style.overflow).toBe('');
+  });
+
+  it('restores the page scroll when the confirmation closes the sheet along with itself', async () => {
+    const user = userEvent.setup();
+    render(<CartSheet />);
+
+    await user.click(screen.getByRole('button', { name: 'Ver carrinho' }));
+    await user.click(screen.getByRole('button', { name: 'Esvaziar carrinho' }));
+    await user.click(screen.getByRole('button', { name: 'Esvaziar' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.documentElement.style.overflow).toBe('');
+  });
+
+  it('restores the page scroll when the page unmounts with both open', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<CartSheet />);
+
+    await user.click(screen.getByRole('button', { name: 'Ver carrinho' }));
+    await user.click(screen.getByRole('button', { name: 'Esvaziar carrinho' }));
+    act(() => {
+      unmount();
+    });
+
+    expect(document.documentElement.style.overflow).toBe('');
+  });
+
+  it('renders open on the server without style attributes or style tags', () => {
+    const html = renderToString(
+      <Sheet defaultOpen>
+        <SheetTrigger>Ver carrinho</SheetTrigger>
+        <SheetContent>
+          <SheetTitle>Carrinho</SheetTitle>
+          <SheetDescription>Seus itens.</SheetDescription>
+        </SheetContent>
+      </Sheet>
+    );
+
+    expect(html).toContain('Ver carrinho');
+    expect(html).not.toContain('style=');
+    expect(html).not.toContain('<style');
   });
 });

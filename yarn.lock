@@ -1944,7 +1944,7 @@ __metadata:
     class-variance-authority: "npm:^0.7.1"
     clsx: "npm:^2.1.1"
     lucide-react: "npm:^1.77.0"
-    radix-ui: "npm:^1.8.1"
+    radix-ui: "npm:1.8.1"
     react: "npm:~19.2.9"
     react-dom: "npm:~19.2.9"
     shadcn: "npm:~4.23.0"
@@ -8545,7 +8545,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"radix-ui@npm:^1.8.1":
+"radix-ui@npm:1.8.1":
   version: 1.8.1
   resolution: "radix-ui@npm:1.8.1"
   dependencies:
