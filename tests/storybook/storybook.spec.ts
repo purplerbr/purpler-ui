@@ -26,6 +26,7 @@ const FORM_STORIES = [
   'atoms-label--all-variants',
   'atoms-radiogroup--all-variants',
   'molecules-formfield--all-variants',
+  'molecules-passwordinput--all-variants',
   'molecules-select--all-variants',
   'molecules-alert--all-variants',
   'atoms-badge--all-variants',
@@ -1119,6 +1120,7 @@ for (const id of [
   'organisms-pricingtable--default',
   'organisms-pricingcard--all-variants',
   'molecules-formfield--all-variants',
+  'molecules-passwordinput--all-variants',
   'atoms-textarea--all-variants',
   'molecules-select--all-variants',
   'atoms-radiogroup--all-variants',
@@ -1225,6 +1227,40 @@ test('the textarea takes Tab, shows the focus outline and grows with the text up
   expect(await textarea.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
     true
   );
+});
+
+test('the password input keeps the focus in the field on click and toggles with the keyboard', async ({
+  page,
+  browserName,
+}) => {
+  await openStory(page, 'molecules-passwordinput--in-form-field', 'scheme:light');
+  const input = page.getByLabel('Senha', { exact: true });
+  const toggle = page.getByRole('button', { name: 'Mostrar senha' });
+
+  await page.keyboard.press(tabKey(browserName));
+  await expect(input).toBeFocused();
+  expect(await outlineOf(page.locator('[data-slot="password-input"]'))).toEqual({
+    style: 'solid',
+    width: '2px',
+  });
+  await page.keyboard.type('segredo');
+  await toggle.click();
+
+  await expect(input).toBeFocused();
+  await expect(input).toHaveAttribute('type', 'text');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.type('1');
+  await expect(input).toHaveValue('segredo1');
+  await expect(input).toHaveAccessibleDescription('Pelo menos 8 caracteres Senha incorreta');
+
+  await page.keyboard.press(tabKey(browserName));
+  await expect(toggle).toBeFocused();
+  expect(await outlineOf(toggle)).toEqual({ style: 'solid', width: '2px' });
+  await page.keyboard.press('Space');
+  await expect(input).toHaveAttribute('type', 'password');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  // 32 px target, above the 24 px minimum of WCAG 2.2 (2.5.8).
+  expect(await toggle.evaluate((element) => element.getBoundingClientRect().height)).toBe(32);
 });
 
 test('submitting the form with errors focuses the first field and links each message', async ({
