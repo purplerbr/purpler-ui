@@ -57,6 +57,27 @@ describe('QuantityStepper', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
+  it('lets a quantity above max, such as after the stock dropped, only go down', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<QuantityStepper itemName={ITEM} value={5} max={3} onValueChange={onValueChange} />);
+
+    expect(increase()).toHaveAttribute('aria-disabled', 'true');
+    decrease().focus();
+    await user.keyboard(' ');
+    expect(onValueChange).toHaveBeenCalledWith(4);
+  });
+
+  it('respects a custom min', async () => {
+    const user = userEvent.setup();
+    render(<Controlled value={3} min={2} />);
+
+    decrease().focus();
+    await user.keyboard('{Enter}{Enter}');
+    expect(screen.getByRole('group')).toHaveTextContent('2 unidades');
+    expect(decrease()).toHaveAttribute('aria-disabled', 'true');
+  });
+
   it('turns off both buttons when disabled, as before hydration', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
