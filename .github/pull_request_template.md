@@ -14,7 +14,7 @@
 
 ## Checklist de conformidade
 
-<!-- Modelo da §3.4 do CLAUDE.md da raiz, com referências arquivo:linha. -->
+<!-- Modelo da §3.4 do Guia da Purpler no repo de coordenação, com referências arquivo:linha. -->
 
 ## Contrato da API mudou?
 
