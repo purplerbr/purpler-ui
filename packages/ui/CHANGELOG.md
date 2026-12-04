@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.20.0
+
+### Minor Changes
+
+- 4094afc: Novo `PasswordInput`: campo de senha com o botão de ver a senha (olho), que volta a esconder a senha ao enviar o formulário.
+
 ## 0.19.1
 
 ### Patch Changes
