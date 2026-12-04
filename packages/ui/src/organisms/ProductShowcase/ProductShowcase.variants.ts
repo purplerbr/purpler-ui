@@ -19,8 +19,17 @@ export const productShowcaseListVariants = cva('', {
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
       ],
       compact: 'grid gap-3 md:grid-cols-2 md:gap-6',
-      centered: 'grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-6 lg:grid-cols-5',
+      centered: 'mx-auto grid w-full grid-cols-2 gap-3 @2xl:gap-6',
     },
   },
   defaultVariants: { variant: 'grid' },
 });
+
+// Center at most five columns according to the product count and the width of the section.
+export const productShowcaseCenteredColumns = [
+  'max-w-68 grid-cols-1',
+  'max-w-140',
+  'max-w-140 @2xl:max-w-216 @2xl:grid-cols-3',
+  'max-w-140 @4xl:max-w-6xl @4xl:grid-cols-4',
+  'max-w-140 @2xl:max-w-216 @2xl:grid-cols-3 @4xl:max-w-364 @4xl:grid-cols-5',
+] as const;

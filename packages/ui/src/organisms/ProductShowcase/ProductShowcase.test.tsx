@@ -120,7 +120,7 @@ describe('ProductShowcase', () => {
     expect(sizes()).toBe('(min-width: 48rem) 15rem, 50vw');
 
     rerender(<ProductShowcase title={TITLE} products={PRODUCTS} variant="centered" />);
-    expect(sizes()).toBe('(min-width: 64rem) 13rem, (min-width: 48rem) 33vw, 50vw');
+    expect(sizes()).toBe('(min-width: 48rem) 17rem, 50vw');
   });
 
   it('renders nothing without products', () => {

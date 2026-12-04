@@ -8,6 +8,7 @@ import {
 } from '../ProductCard/ProductCard';
 import type { StorefrontRenderLink } from '../StorefrontHeader/StorefrontHeader';
 import {
+  productShowcaseCenteredColumns,
   productShowcaseListVariants,
   productShowcaseVariants,
   type ProductShowcaseVariant,
@@ -31,7 +32,7 @@ const IMAGE_SIZES = {
   grid: '(min-width: 48rem) 15rem, 50vw',
   carousel: '(min-width: 48rem) 15rem, 11rem',
   compact: '7rem',
-  centered: '(min-width: 64rem) 13rem, (min-width: 48rem) 33vw, 50vw',
+  centered: '(min-width: 48rem) 17rem, 50vw',
 } as const;
 
 const CARD_LAYOUT = {
@@ -62,13 +63,14 @@ export function ProductShowcase({
   const titleId = useId();
   if (products.length === 0) return null;
   const centered = variant === 'centered';
+  const centeredColumns = productShowcaseCenteredColumns[Math.min(products.length, 5) - 1];
 
   return (
     <section
       data-slot="product-showcase"
       data-variant={variant}
       aria-labelledby={titleId}
-      className={cn(productShowcaseVariants(), className)}
+      className={cn(productShowcaseVariants(), centered && '@container', className)}
       {...props}
     >
       <Heading
@@ -95,7 +97,7 @@ export function ProductShowcase({
         // The scrolling row must take the focus, so keyboard users can move it with the arrows.
         tabIndex={variant === 'carousel' ? 0 : undefined}
         aria-labelledby={titleId}
-        className={productShowcaseListVariants({ variant })}
+        className={cn(productShowcaseListVariants({ variant }), centered && centeredColumns)}
       >
         {products.map((product) => (
           <li key={product.href}>

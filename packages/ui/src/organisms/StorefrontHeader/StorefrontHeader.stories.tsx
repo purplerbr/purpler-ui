@@ -169,6 +169,16 @@ export const IllustratedPlain: Story = {
   args: { variant: 'illustrated', topBarText: 'Frete grátis acima de R$ 150' },
 };
 
+export const IllustratedPatternWithoutLogo: Story = {
+  args: {
+    variant: 'illustrated',
+    patternImageSrc: svg(
+      `<rect width="1280" height="320" fill="${palette.neutral[950].hex}"/>`,
+      '0 0 1280 320'
+    ),
+  },
+};
+
 export const IllustratedPlainPhone: Story = {
   args: { variant: 'illustrated' },
   parameters: PHONE_360,

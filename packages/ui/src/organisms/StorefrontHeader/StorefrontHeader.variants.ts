@@ -106,12 +106,23 @@ export const storefrontSocialIconVariants = cva([
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground',
 ]);
 
-export const storefrontIllustratedLogoVariants = cva([
-  'inline-flex min-h-11 items-center justify-center justify-self-center rounded-sm text-center',
-  'font-display text-title-2 font-bold wrap-break-word text-foreground md:text-title-1',
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-  '[&_img]:h-28 [&_img]:w-auto md:[&_img]:h-40',
-]);
+export const storefrontIllustratedLogoVariants = cva(
+  [
+    'inline-flex min-h-11 items-center justify-center justify-self-center rounded-sm text-center',
+    'font-display text-title-2 font-bold wrap-break-word text-foreground md:text-title-1',
+    'focus-visible:outline-2 focus-visible:outline-ring',
+    '[&_img]:h-28 [&_img]:w-auto md:[&_img]:h-40',
+  ],
+  {
+    variants: {
+      surface: {
+        plain: 'focus-visible:outline-offset-2',
+        pattern: 'bg-background px-3 py-2 focus-visible:-outline-offset-2',
+      },
+    },
+    defaultVariants: { surface: 'plain' },
+  }
+);
 
 export const storefrontShortcutLinkVariants = cva([
   'grid w-full justify-items-center rounded-md text-center',
