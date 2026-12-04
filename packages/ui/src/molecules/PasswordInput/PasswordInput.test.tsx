@@ -28,6 +28,15 @@ describe('PasswordInput', () => {
     expect(getToggle()).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('turns spell check, autocapitalize and autocorrect off by default', () => {
+    render(<PasswordInput aria-label="Senha" />);
+    const input = getPassword();
+
+    expect(input).toHaveAttribute('spellcheck', 'false');
+    expect(input).toHaveAttribute('autocapitalize', 'none');
+    expect(input).toHaveAttribute('autocorrect', 'off');
+  });
+
   it('keeps the focus in the field when the toggle is clicked', async () => {
     const user = userEvent.setup();
     render(<PasswordInput aria-label="Senha" />);
