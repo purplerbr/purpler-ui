@@ -98,6 +98,12 @@ export {
 } from './molecules/FormField';
 export type { FormFieldProps } from './molecules/FormField';
 export {
+  PasswordInput,
+  passwordInputControlVariants,
+  passwordInputToggleVariants,
+} from './molecules/PasswordInput';
+export type { PasswordInputProps } from './molecules/PasswordInput';
+export {
   Select,
   selectContentVariants,
   selectItemVariants,

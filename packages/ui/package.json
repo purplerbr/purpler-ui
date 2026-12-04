@@ -108,6 +108,10 @@
       "types": "./dist/molecules/FormField/index.d.ts",
       "import": "./dist/molecules/FormField/index.js"
     },
+    "./password-input": {
+      "types": "./dist/molecules/PasswordInput/index.d.ts",
+      "import": "./dist/molecules/PasswordInput/index.js"
+    },
     "./select": {
       "types": "./dist/molecules/Select/index.d.ts",
       "import": "./dist/molecules/Select/index.js"
