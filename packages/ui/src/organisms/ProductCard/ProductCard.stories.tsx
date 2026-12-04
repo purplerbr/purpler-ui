@@ -28,9 +28,14 @@ const meta = {
     product: {
       control: 'object',
       description:
-        '`{ name, priceCents, compareAtPriceCents?, imageSrc, imageSrcSet?, href }`, em centavos',
+        '`{ id?, name, priceCents, compareAtPriceCents?, imageSrc, imageSrcSet?, href }`, em centavos; o `id` volta no `onAddToCart`',
     },
     onAddToCart: { control: false, description: 'Mostra “Adicionar ao carrinho”' },
+    addToCartDisabled: {
+      control: 'boolean',
+      description:
+        'Mostra o botão desativado, como antes da hidratação, quando o carrinho ainda não existe',
+    },
     headingLevel: { control: 'select', options: [2, 3, 4, 5, 6] },
     renderLink: { control: false, description: 'Renderiza o link do nome (ex.: `Link`)' },
   },
@@ -72,6 +77,8 @@ export const Narrow: Story = {
     ),
   ],
 };
+
+export const AddToCartDisabled: Story = { args: { addToCartDisabled: true } };
 
 export const Centered: Story = {
   args: { layout: 'centered' },

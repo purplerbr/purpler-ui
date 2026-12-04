@@ -104,6 +104,12 @@ export {
 } from './molecules/PasswordInput';
 export type { PasswordInputProps } from './molecules/PasswordInput';
 export {
+  QuantityStepper,
+  quantityStepperValueVariants,
+  quantityStepperVariants,
+} from './molecules/QuantityStepper';
+export type { QuantityStepperProps } from './molecules/QuantityStepper';
+export {
   Select,
   selectContentVariants,
   selectItemVariants,

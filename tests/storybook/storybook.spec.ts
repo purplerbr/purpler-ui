@@ -104,6 +104,8 @@ const STOREFRONT_STORIES = [
   'organisms-productshowcase--centered',
   'organisms-productshowcase--centered-phone',
   'organisms-productshowcase--centered-without-eyebrow',
+  'organisms-productcard--add-to-cart-disabled',
+  'molecules-quantitystepper--all-variants',
 ] as const;
 const SCHEMES = ['light', 'dark'] as const;
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -435,6 +437,36 @@ test('the checkbox is reachable with Tab, toggles with Space and shows the focus
   await expect(checkbox).toBeChecked();
   await page.getByText('Li e aceito os termos de uso').click();
   await expect(checkbox).not.toBeChecked();
+});
+
+test('the quantity stepper steps with the keyboard, keeps the focus at the limit and shows the outline', async ({
+  page,
+  browserName,
+}) => {
+  await openStory(page, 'molecules-quantitystepper--default', 'scheme:light');
+  const group = page.getByRole('group', { name: 'Quantidade de Matriz Ursinho com Balões' });
+  const decrease = group.getByRole('button', { name: /^Diminuir/ });
+  const increase = group.getByRole('button', { name: /^Aumentar/ });
+
+  await page.keyboard.press(tabKey(browserName));
+  await expect(decrease).toBeFocused();
+  await expect(decrease).toHaveAttribute('aria-disabled', 'true');
+  await page.keyboard.press(tabKey(browserName));
+  await expect(increase).toBeFocused();
+  const outline = await increase.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { style: style.outlineStyle, width: style.outlineWidth };
+  });
+  expect(outline).toEqual({ style: 'solid', width: '2px' });
+
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Space');
+  await expect(group).toContainText('3 unidades');
+  await expect(decrease).not.toHaveAttribute('aria-disabled');
+  for (let step = 0; step < 9; step += 1) await page.keyboard.press('Enter');
+  await expect(group).toContainText('10 unidades');
+  await expect(increase).toHaveAttribute('aria-disabled', 'true');
+  await expect(increase).toBeFocused();
 });
 
 test('the accordion opens with Enter, closes with Space and shows the focus outline', async ({

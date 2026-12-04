@@ -22,6 +22,7 @@ export type ProductShowcaseProps = Omit<ComponentProps<'section'>, 'title'> & {
   eyebrow?: string | undefined;
   products: readonly ProductCardProduct[];
   onAddToCart?: ProductCardProps['onAddToCart'];
+  addToCartDisabled?: ProductCardProps['addToCartDisabled'];
   renderLink?: StorefrontRenderLink | undefined;
   headingLevel?: HeadingLevel;
   saleLabel?: string | undefined;
@@ -54,6 +55,7 @@ export function ProductShowcase({
   eyebrow,
   products,
   onAddToCart,
+  addToCartDisabled,
   renderLink,
   headingLevel = 2,
   saleLabel,
@@ -107,6 +109,7 @@ export function ProductShowcase({
               imageSizes={IMAGE_SIZES[variant]}
               headingLevel={CARD_LEVEL[headingLevel]}
               onAddToCart={onAddToCart}
+              addToCartDisabled={addToCartDisabled}
               renderLink={renderLink}
               saleLabel={saleLabel}
               addToCartLabel={addToCartLabel}
