@@ -114,6 +114,69 @@ describe('PasswordInput', () => {
     expect(getToggle()).toHaveAttribute('aria-controls', getPassword().id);
   });
 
+  it('works with react-hook-form register inside a FormField and keeps the same node when shown', async () => {
+    const user = userEvent.setup();
+    const nodes: (HTMLInputElement | null)[] = [];
+    const onChange = vi.fn();
+    const onBlur = vi.fn();
+    // Same shape as register('secretKey'): name, a callback ref and the change and blur handlers.
+    const register = {
+      name: 'secretKey',
+      ref: (node: HTMLInputElement | null) => {
+        nodes.push(node);
+      },
+      onChange,
+      onBlur,
+    };
+    render(
+      <FormField label="Senha" error="Senha incorreta">
+        <PasswordInput autoComplete="off" spellCheck={false} {...register} />
+      </FormField>
+    );
+
+    await user.type(getPassword(), 'sk_123');
+    await user.click(getToggle());
+    await user.tab();
+    await user.tab();
+
+    expect(nodes[0]).toBe(getPassword());
+    expect(nodes.filter(Boolean)).toHaveLength(1);
+    expect(getPassword()).toHaveAttribute('type', 'text');
+    expect(getPassword()).toHaveValue('sk_123');
+    expect(getPassword()).toHaveAttribute('name', 'secretKey');
+    expect(getPassword()).toHaveAttribute('spellcheck', 'false');
+    expect(getPassword()).toHaveAttribute('autocomplete', 'off');
+    expect(getPassword()).toBeInvalid();
+    expect(onChange).toHaveBeenCalledTimes(6);
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides the password when the form it points to with the form attribute is submitted', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <form
+          id="login"
+          aria-label="Entrar"
+          onSubmit={(event) => {
+            event.preventDefault();
+          }}
+        >
+          <button type="submit">Entrar</button>
+        </form>
+        <PasswordInput aria-label="Senha" form="login" />
+      </>
+    );
+
+    await user.click(getToggle());
+    expect(getPassword()).toHaveAttribute('type', 'text');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    expect(getPassword()).toHaveAttribute('type', 'password');
+    expect(getPassword()).toHaveAttribute('form', 'login');
+    expect(getToggle()).toHaveAttribute('form', 'login');
+  });
+
   it('has no accessibility violations hidden, shown, invalid or disabled', async () => {
     const user = userEvent.setup();
     const { container, unmount } = render(
