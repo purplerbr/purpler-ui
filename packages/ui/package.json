@@ -215,7 +215,7 @@
     "@purplerbr/tokens": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "radix-ui": "^1.8.1",
+    "radix-ui": "1.8.1",
     "sonner": "2.0.8",
     "tailwind-merge": "^3.7.1"
   },
