@@ -25,6 +25,17 @@ describe('useScrollLock', () => {
     document.documentElement.style.overflow = '';
   });
 
+  it('restores the page scroll when the outer lock is released before the inner one', () => {
+    const outer = render(<Lock />);
+    const inner = render(<Lock />);
+
+    outer.unmount();
+    inner.unmount();
+    const { overflow, scrollbarGutter } = document.documentElement.style;
+    document.documentElement.removeAttribute('style');
+    expect({ overflow, scrollbarGutter }).toEqual({ overflow: '', scrollbarGutter: '' });
+  });
+
   it('keeps the scrollbar room only when the page has a scrollbar', () => {
     vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(
       window.innerWidth - 15

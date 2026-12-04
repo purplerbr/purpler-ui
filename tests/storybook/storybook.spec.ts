@@ -629,6 +629,45 @@ test('the sheet opens with the keyboard, keeps Tab inside, closes on Esc and ret
   await expect(trigger).toBeFocused();
 });
 
+test('the sheet locks the page scroll without a <style>, closes on an outside click and restores it', async ({
+  page,
+}) => {
+  await openStory(page, 'molecules-sheet--default', 'scheme:light');
+  await page.evaluate(() => {
+    document.body.style.minHeight = '300vh';
+  });
+  const styleTags = await page.locator('style').count();
+
+  await page.getByRole('button', { name: 'Ver resumo do pedido' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Resumo do pedido' });
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('style')).toHaveCount(styleTags);
+  await page.mouse.move(5, 400);
+  await page.mouse.wheel(0, 600);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+
+  await page.mouse.click(5, 400);
+  await expect(dialog).toBeHidden();
+  await page.mouse.wheel(0, 600);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+});
+
+test('the alert dialog locks the page scroll without a <style> and restores it on Esc', async ({
+  page,
+}) => {
+  await openStory(page, 'molecules-alertdialog--default', 'scheme:light');
+  const styleTags = await page.locator('style').count();
+
+  await page.getByRole('button', { name: 'Cancelar assinatura' }).click();
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  await expect(page.locator('style')).toHaveCount(styleTags);
+  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('hidden');
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('alertdialog')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
+});
+
 for (const width of AXE_WIDTHS) {
   for (const scheme of SCHEMES) {
     test(`the open sheet in ${scheme} at ${String(width)}px has no WCAG violations`, async ({
