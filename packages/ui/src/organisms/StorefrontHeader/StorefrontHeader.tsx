@@ -441,7 +441,9 @@ function IllustratedBars(props: IllustratedBarsProps) {
           {props.search}
           {renderLink({
             href: props.homeHref,
-            className: storefrontIllustratedLogoVariants(),
+            className: storefrontIllustratedLogoVariants({
+              surface: props.patternImageSrc && !props.logoSrc ? 'pattern' : 'plain',
+            }),
             children: props.logoSrc ? (
               <img src={props.logoSrc} alt={props.storeName} />
             ) : (

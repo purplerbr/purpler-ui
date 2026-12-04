@@ -270,6 +270,20 @@ describe('StorefrontHeader', () => {
     expect(container.querySelector('img[src="/padrao/640.webp"]')).not.toBeInTheDocument();
   });
 
+  it('illustrated puts the text store name on a solid surface only over the pattern', () => {
+    const { rerender } = render(<StorefrontHeader {...ILLUSTRATED} />);
+    const home = () => screen.getByRole('link', { name: 'Ateliê Fio de Seda' });
+    expect(home()).toHaveClass('bg-background');
+
+    rerender(<StorefrontHeader {...ILLUSTRATED} logoSrc="/logo.webp" />);
+    expect(home()).not.toHaveClass('bg-background');
+
+    const { patternImageSrc, ...withoutPattern } = ILLUSTRATED;
+    expect(patternImageSrc).toBe('/padrao/640.webp');
+    rerender(<StorefrontHeader {...withoutPattern} />);
+    expect(home()).not.toHaveClass('bg-background');
+  });
+
   it('illustrated keeps the GET search, the big logo, the current page and the cart count', () => {
     render(<StorefrontHeader {...ILLUSTRATED} logoSrc="/logo.webp" cartCount={2} />);
 

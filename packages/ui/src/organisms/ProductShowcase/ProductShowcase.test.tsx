@@ -120,7 +120,32 @@ describe('ProductShowcase', () => {
     expect(sizes()).toBe('(min-width: 48rem) 15rem, 50vw');
 
     rerender(<ProductShowcase title={TITLE} products={PRODUCTS} variant="centered" />);
-    expect(sizes()).toBe('(min-width: 64rem) 13rem, (min-width: 48rem) 33vw, 50vw');
+    expect(sizes()).toBe('(min-width: 48rem) 17rem, 50vw');
+  });
+
+  it.each([
+    [1, ['grid-cols-1', 'max-w-68']],
+    [2, ['grid-cols-2', 'max-w-140']],
+    [3, ['@2xl:grid-cols-3', '@2xl:max-w-216']],
+    [4, ['@4xl:grid-cols-4', '@4xl:max-w-6xl']],
+    [5, ['@4xl:grid-cols-5', '@4xl:max-w-364']],
+    [7, ['@4xl:grid-cols-5', '@4xl:max-w-364']],
+  ])('centered sizes the grid for %i products', (count, columns) => {
+    const products = Array.from({ length: count }, (_, index) =>
+      product(`p${String(index)}`, `Produto ${String(index)}`, 1000)
+    );
+    render(<ProductShowcase title={TITLE} products={products} variant="centered" />);
+
+    const list = screen.getByRole('list', { name: TITLE });
+    expect(list).toHaveClass(...columns);
+    expect(list.className).not.toContain('undefined');
+    expect(within(list).getAllByRole('listitem')).toHaveLength(count);
+  });
+
+  it('keeps the count-based columns out of the other variants', () => {
+    render(<ProductShowcase title={TITLE} products={PRODUCTS} variant="grid" />);
+
+    expect(screen.getByRole('list', { name: TITLE }).className).not.toMatch(/@2xl|@4xl|max-w-/);
   });
 
   it('renders nothing without products', () => {
