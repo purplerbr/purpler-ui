@@ -174,6 +174,14 @@ describe('StorefrontHeader', () => {
     expect(menu).not.toHaveAttribute('open');
   });
 
+  it('centers the menu icon in its trigger, not at the top of the summary', () => {
+    render(<StorefrontHeader {...PROPS} />);
+    const trigger = screen.getByText('Menu').closest('summary');
+
+    expect(trigger).toHaveClass('items-center', 'justify-center');
+    expect(trigger).not.toHaveClass('items-start');
+  });
+
   it('passes the search submit to the app', async () => {
     const user = userEvent.setup();
     const onSearchSubmit = vi.fn((event: { preventDefault: () => void }) => {
