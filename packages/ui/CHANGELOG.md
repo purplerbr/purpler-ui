@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.21.2
+
+### Patch Changes
+
+- d8658ab: `StorefrontFooter` (`wave`): no celular, logo, títulos, links com seta e botões de redes ficam alinhados à esquerda, num só eixo, em vez de centralizados com listas de larguras diferentes. O desktop não muda.
+
 ## 0.21.1
 
 ### Patch Changes
