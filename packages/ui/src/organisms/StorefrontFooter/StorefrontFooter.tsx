@@ -80,7 +80,7 @@ function LinkList({
   links: readonly StorefrontLink[];
   renderLink?: StorefrontRenderLink;
   inline: boolean;
-  /** `wave`: an arrow before each link, in a block that centers on the phone. */
+  /** `wave`: an arrow before each link. */
   marker?: boolean;
 }) {
   const className = marker
@@ -96,15 +96,7 @@ function LinkList({
       label
     );
   return (
-    <ul
-      className={
-        inline
-          ? 'flex flex-wrap justify-center gap-x-6'
-          : marker
-            ? 'inline-grid text-start'
-            : 'grid'
-      }
-    >
+    <ul className={inline ? 'flex flex-wrap justify-center gap-x-6' : 'grid'}>
       {links.map(({ href, label, current }) => (
         <li key={href}>
           {renderLink ? (
@@ -163,7 +155,7 @@ function WaveContent(props: WaveContentProps) {
         ))}
       </nav>
       {instagramHref || whatsappHref || socialLinks.length > 0 ? (
-        <div className="grid content-start justify-items-center gap-3">
+        <div className="grid content-start justify-items-start gap-3 md:justify-items-center">
           <h2 className="text-body-lg font-semibold">{props.socialTitle}</h2>
           <div className="flex gap-2">
             {instagramHref ? (

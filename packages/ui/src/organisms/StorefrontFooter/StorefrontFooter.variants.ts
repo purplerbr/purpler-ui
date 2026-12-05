@@ -14,7 +14,7 @@ export const storefrontFooterInnerVariants = cva('mx-auto grid w-full max-w-6xl 
       columns: 'gap-8 py-10 md:grid-cols-4',
       centered: 'justify-items-center gap-4 py-10 text-center',
       minimal: 'gap-2 py-4 md:flex md:flex-wrap md:items-center md:justify-between',
-      wave: 'justify-items-center gap-8 py-10 text-center md:grid-cols-4 md:justify-items-stretch md:text-start',
+      wave: 'gap-8 py-10 md:grid-cols-4',
     },
   },
   defaultVariants: { variant: 'columns' },

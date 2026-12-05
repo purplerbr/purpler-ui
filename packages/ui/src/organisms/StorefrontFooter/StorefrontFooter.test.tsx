@@ -99,6 +99,17 @@ describe('StorefrontFooter', () => {
     expect(screen.getAllByRole('link', { name: /Instagram|WhatsApp/ })).toHaveLength(2);
   });
 
+  it('wave keeps every block on the left edge on the phone, so the arrows line up', () => {
+    render(<StorefrontFooter {...PROPS} variant="wave" instagramHref="https://instagram.com/x" />);
+    const grid = screen.getByRole('navigation', { name: 'Rodapé' }).parentElement;
+    const social = screen.getByRole('heading', { name: 'Redes' }).parentElement;
+
+    expect(grid).not.toHaveClass('text-center');
+    expect(grid).not.toHaveClass('justify-items-center');
+    expect(social).toHaveClass('justify-items-start');
+    for (const list of screen.getAllByRole('list')) expect(list).not.toHaveClass('inline-grid');
+  });
+
   it.each(STOREFRONT_FOOTER_VARIANTS)('%s ends with the “Feito com Purpler” credit', (variant) => {
     render(<StorefrontFooter {...PROPS} variant={variant} />);
     const credit = screen.getByRole('link', { name: 'Feito com Purpler' });

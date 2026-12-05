@@ -2449,6 +2449,25 @@ for (const width of [360, 768, 1280]) {
   });
 }
 
+for (const width of [360, 390]) {
+  test(`at ${String(width)}px the wave footer starts the logo, titles, links and profile buttons on one left edge`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openStory(page, 'organisms-storefrontfooter--wave-phone', 'scheme:light');
+    const footer = page.getByRole('contentinfo');
+    const targets = [
+      footer.getByRole('link', { name: 'Ateliê Fio de Seda' }),
+      ...(await footer.getByRole('heading', { level: 2 }).all()),
+      ...(await footer.getByRole('navigation', { name: 'Rodapé' }).getByRole('link').all()),
+      footer.getByRole('link', { name: 'Instagram' }),
+    ];
+    const edges = await Promise.all(targets.map(async (t) => (await t.boundingBox())?.x));
+
+    expect(new Set(edges.map((x) => Math.round(x ?? -1))).size).toBe(1);
+  });
+}
+
 test('the Purpler credit band keeps the same white surface and logo colors in dark and under a store preset', async ({
   page,
 }) => {
