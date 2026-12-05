@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.21.1
+
+### Patch Changes
+
+- 6f7571f: `StorefrontHeader`: o ícone do menu (sanduíche) no celular fica centralizado no botão, em vez de colado no topo.
+
 ## 0.21.0
 
 ### Minor Changes
