@@ -234,7 +234,10 @@ function MobileMenu({
   return (
     <AccordionItem className="border-b-0 md:hidden" onKeyDown={closeOnEscape}>
       <AccordionTrigger
-        className={cn('min-w-11 justify-center py-0 [&>svg:last-child]:hidden', triggerClassName)}
+        className={cn(
+          'min-w-11 items-center justify-center py-0 [&>svg:last-child]:hidden',
+          triggerClassName
+        )}
       >
         <Menu aria-hidden="true" className="size-6" />
         <span className="sr-only">{menuLabel}</span>
