@@ -192,7 +192,7 @@ describe('VideoPlayer', () => {
 
     expect(hls.loadSource).toHaveBeenCalledWith(SRC);
     expect(hls.attachMedia).toHaveBeenCalledWith(video);
-    expect(hls.config).toMatchObject({ autoStartLoad: false });
+    expect(hls.config).toMatchObject({ autoStartLoad: false, enableWorker: false });
     act(() => {
       hls.parseManifest(LEVELS);
     });

@@ -11,8 +11,10 @@ const HLS_MIME_TYPE = 'application/vnd.apple.mpegurl';
 const START_QUALITY = 480;
 
 // Loading waits for the start level; captions come from the sidecar <track>, not the stream.
+// No blob: Worker, so the store CSP stays without worker-src; fMP4 needs no transmuxing.
 export const HLS_CONFIG: Partial<HlsConfig> = {
   autoStartLoad: false,
+  enableWorker: false,
   capLevelToPlayerSize: true,
   maxBufferLength: 30,
   maxMaxBufferLength: 60,
