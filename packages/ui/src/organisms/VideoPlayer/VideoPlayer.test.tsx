@@ -181,6 +181,7 @@ describe('VideoPlayer', () => {
       expectTypeOf(progress).toEqualTypeOf<VideoProgress>();
     };
     expect(onProgress).toBeTypeOf('function');
+    expectTypeOf<VideoPlayerProps['onEnded']>().toEqualTypeOf<(() => void) | undefined>();
   });
 
   it('loads hls.js on demand and starts at 480p from the resume point', async () => {
