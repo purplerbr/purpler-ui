@@ -81,6 +81,7 @@ describe('@purplerbr/ui public API', () => {
       'Text',
       'Textarea',
       'Toaster',
+      'VideoPlayer',
       'accordionContentVariants',
       'accordionItemVariants',
       'accordionTriggerVariants',
@@ -200,6 +201,12 @@ describe('@purplerbr/ui public API', () => {
       'toastVariants',
       'useTableUrlState',
       'useWindowSearchParams',
+      'videoPlayerControlsVariants',
+      'videoPlayerMenuItemVariants',
+      'videoPlayerMenuVariants',
+      'videoPlayerRangeVariants',
+      'videoPlayerStageVariants',
+      'videoPlayerVariants',
     ]);
   });
 });

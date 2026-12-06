@@ -293,6 +293,21 @@ export type {
   StorefrontRenderLink,
   StorefrontShortcut,
 } from './organisms/StorefrontHeader';
+export {
+  VideoPlayer,
+  videoPlayerControlsVariants,
+  videoPlayerMenuItemVariants,
+  videoPlayerMenuVariants,
+  videoPlayerRangeVariants,
+  videoPlayerStageVariants,
+  videoPlayerVariants,
+} from './organisms/VideoPlayer';
+export type {
+  VideoCaptions,
+  VideoPlayerProps,
+  VideoProgress,
+  VideoQuality,
+} from './organisms/VideoPlayer';
 export { AuthLayout, authLayoutVariants } from './templates/AuthLayout';
 export type { AuthLayoutProps } from './templates/AuthLayout';
 export {
