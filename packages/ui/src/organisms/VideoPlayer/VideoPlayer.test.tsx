@@ -1,12 +1,13 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import {
   formatTime,
   PROGRESS_INTERVAL_MS,
   VideoPlayer,
   type VideoPlayerProps,
+  type VideoProgress,
 } from './VideoPlayer';
 
 type Handler = (event: string, data: unknown) => void;
@@ -166,6 +167,23 @@ describe('VideoPlayer', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('keeps the video out of save, native fullscreen, picture-in-picture and casting', () => {
+    const { video } = renderPlayer();
+
+    expect(video).toHaveAttribute('controlslist', 'nodownload nofullscreen noremoteplayback');
+    expect(video).toHaveAttribute('disablepictureinpicture');
+    expect(video).toHaveAttribute('disableremoteplayback');
+    expect(fireEvent.contextMenu(video)).toBe(false);
+  });
+
+  it('types onProgress with the progress only, not the section media event', () => {
+    const onProgress: VideoPlayerProps['onProgress'] = (progress) => {
+      expectTypeOf(progress).toEqualTypeOf<VideoProgress>();
+    };
+    expect(onProgress).toBeTypeOf('function');
+    expectTypeOf<VideoPlayerProps['onEnded']>().toEqualTypeOf<(() => void) | undefined>();
+  });
+
   it('loads hls.js on demand and starts at 480p from the resume point', async () => {
     const { video } = renderPlayer({ startAt: 125 });
     await waitFor(() => {
@@ -175,7 +193,7 @@ describe('VideoPlayer', () => {
 
     expect(hls.loadSource).toHaveBeenCalledWith(SRC);
     expect(hls.attachMedia).toHaveBeenCalledWith(video);
-    expect(hls.config).toMatchObject({ autoStartLoad: false });
+    expect(hls.config).toMatchObject({ autoStartLoad: false, enableWorker: false });
     act(() => {
       hls.parseManifest(LEVELS);
     });

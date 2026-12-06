@@ -51,7 +51,11 @@ export interface VideoCaptions {
   srcLang?: string;
 }
 
-export type VideoPlayerProps = Omit<ComponentProps<'section'>, 'title' | 'children'> & {
+// The section's media onProgress and onEnded would merge into the player's own callbacks.
+export type VideoPlayerProps = Omit<
+  ComponentProps<'section'>,
+  'title' | 'children' | 'onProgress' | 'onEnded'
+> & {
   /** HLS master playlist. */
   src: string;
   /** Lesson name; the section is named "Vídeo: {title}". */
@@ -367,8 +371,15 @@ export function VideoPlayer({
           poster={poster}
           playsInline
           preload="metadata"
+          // The overlay (watermark) only shows in the container: no save, native fullscreen, PiP or cast.
+          controlsList="nodownload nofullscreen noremoteplayback"
+          disablePictureInPicture
+          disableRemotePlayback
           className="size-full object-contain"
           onClick={togglePlay}
+          onContextMenu={(event) => {
+            event.preventDefault();
+          }}
           onPlay={() => {
             setPlaying(true);
           }}
