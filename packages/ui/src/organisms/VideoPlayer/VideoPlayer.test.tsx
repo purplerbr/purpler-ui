@@ -166,6 +166,15 @@ describe('VideoPlayer', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('keeps the video out of save, native fullscreen, picture-in-picture and casting', () => {
+    const { video } = renderPlayer();
+
+    expect(video).toHaveAttribute('controlslist', 'nodownload nofullscreen noremoteplayback');
+    expect(video).toHaveAttribute('disablepictureinpicture');
+    expect(video).toHaveAttribute('disableremoteplayback');
+    expect(fireEvent.contextMenu(video)).toBe(false);
+  });
+
   it('loads hls.js on demand and starts at 480p from the resume point', async () => {
     const { video } = renderPlayer({ startAt: 125 });
     await waitFor(() => {

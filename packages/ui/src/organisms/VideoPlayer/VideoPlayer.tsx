@@ -367,8 +367,15 @@ export function VideoPlayer({
           poster={poster}
           playsInline
           preload="metadata"
+          // The overlay (watermark) only shows in the container: no save, native fullscreen, PiP or cast.
+          controlsList="nodownload nofullscreen noremoteplayback"
+          disablePictureInPicture
+          disableRemotePlayback
           className="size-full object-contain"
           onClick={togglePlay}
+          onContextMenu={(event) => {
+            event.preventDefault();
+          }}
           onPlay={() => {
             setPlaying(true);
           }}
