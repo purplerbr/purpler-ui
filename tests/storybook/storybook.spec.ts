@@ -107,6 +107,11 @@ const STOREFRONT_STORIES = [
   'organisms-productcard--add-to-cart-disabled',
   'molecules-quantitystepper--all-variants',
 ] as const;
+const PLAYER_STORIES = [
+  'organisms-videoplayer--all-variants',
+  'organisms-videoplayer--with-overlay',
+  'organisms-videoplayer--load-error',
+] as const;
 const SCHEMES = ['light', 'dark'] as const;
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -160,6 +165,7 @@ for (const width of AXE_WIDTHS) {
       ...TABLE_STORIES,
       ...DASHBOARD_STORIES,
       ...STOREFRONT_STORIES,
+      ...PLAYER_STORIES,
     ]) {
       test(`${id} in ${scheme} at ${String(width)}px renders with the brand fonts and no WCAG violations`, async ({
         page,
@@ -2499,4 +2505,28 @@ test('the Purpler credit band keeps the same white surface and logo colors in da
       .first()
       .evaluate((footer) => getComputedStyle(footer).backgroundColor)
   ).not.toBe(light[0]?.[0]);
+});
+
+test('the video player takes M and F, and its fullscreen holds the overlay', async ({ page }) => {
+  await openStory(page, 'organisms-videoplayer--with-overlay', 'scheme:light');
+  const player = page.getByRole('region', { name: /^Vídeo: / });
+
+  await page.keyboard.press('m');
+  await expect(player.getByRole('button', { name: 'Sem som' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+
+  await page.keyboard.press('f');
+  await expect
+    .poll(() => page.evaluate(() => document.fullscreenElement?.getAttribute('data-slot') ?? null))
+    .toBe('video-player');
+  await expect(player.getByText('Ana Souza · a***@gmail.com')).toBeVisible();
+  await expect(player.getByRole('button', { name: 'Tela cheia' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+
+  await page.keyboard.press('f');
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull();
 });
