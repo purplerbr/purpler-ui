@@ -1,12 +1,13 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import {
   formatTime,
   PROGRESS_INTERVAL_MS,
   VideoPlayer,
   type VideoPlayerProps,
+  type VideoProgress,
 } from './VideoPlayer';
 
 type Handler = (event: string, data: unknown) => void;
@@ -173,6 +174,13 @@ describe('VideoPlayer', () => {
     expect(video).toHaveAttribute('disablepictureinpicture');
     expect(video).toHaveAttribute('disableremoteplayback');
     expect(fireEvent.contextMenu(video)).toBe(false);
+  });
+
+  it('types onProgress with the progress only, not the section media event', () => {
+    const onProgress: VideoPlayerProps['onProgress'] = (progress) => {
+      expectTypeOf(progress).toEqualTypeOf<VideoProgress>();
+    };
+    expect(onProgress).toBeTypeOf('function');
   });
 
   it('loads hls.js on demand and starts at 480p from the resume point', async () => {

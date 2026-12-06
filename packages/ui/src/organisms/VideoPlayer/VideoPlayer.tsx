@@ -51,7 +51,11 @@ export interface VideoCaptions {
   srcLang?: string;
 }
 
-export type VideoPlayerProps = Omit<ComponentProps<'section'>, 'title' | 'children'> & {
+// The section's media onProgress and onEnded would merge into the player's own callbacks.
+export type VideoPlayerProps = Omit<
+  ComponentProps<'section'>,
+  'title' | 'children' | 'onProgress' | 'onEnded'
+> & {
   /** HLS master playlist. */
   src: string;
   /** Lesson name; the section is named "Vídeo: {title}". */
