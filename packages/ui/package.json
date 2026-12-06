@@ -188,6 +188,10 @@
       "types": "./dist/organisms/StorefrontHeader/index.d.ts",
       "import": "./dist/organisms/StorefrontHeader/index.js"
     },
+    "./video-player": {
+      "types": "./dist/organisms/VideoPlayer/index.d.ts",
+      "import": "./dist/organisms/VideoPlayer/index.js"
+    },
     "./auth-layout": {
       "types": "./dist/templates/AuthLayout/index.d.ts",
       "import": "./dist/templates/AuthLayout/index.js"
@@ -219,6 +223,7 @@
     "@purplerbr/tokens": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "hls.js": "1.7.4",
     "radix-ui": "1.8.1",
     "sonner": "2.0.8",
     "tailwind-merge": "^3.7.1"
