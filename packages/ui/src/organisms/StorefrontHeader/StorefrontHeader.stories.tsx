@@ -35,9 +35,10 @@ const LOGO = svg(
   `<circle cx="120" cy="60" r="56" fill="none" stroke="${palette.brand[700].hex}" stroke-width="4"/><text x="120" y="70" font-family="serif" font-size="30" font-style="italic" text-anchor="middle" fill="${palette.brand[900].hex}">Fio de Seda</text>`,
   '0 0 240 120'
 );
+// One tile; the header repeats it at 120 px.
 const PATTERN = svg(
-  `<defs><pattern id="p" width="48" height="48" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="5" fill="${palette.brand[100].hex}"/><circle cx="36" cy="36" r="4" fill="${palette.accent[100].hex}"/></pattern></defs><rect width="1280" height="320" fill="url(#p)"/>`,
-  '0 0 1280 320'
+  `<circle cx="30" cy="30" r="12" fill="${palette.brand[100].hex}"/><circle cx="90" cy="90" r="10" fill="${palette.accent[100].hex}"/>`,
+  '0 0 120 120'
 );
 const art = (color: string) =>
   svg(
@@ -117,7 +118,7 @@ const meta = {
     whatsappHref: { control: 'text', description: '`illustrated`: link da conversa no WhatsApp' },
     patternImageSrc: {
       control: 'text',
-      description: '`illustrated`: imagem clara de fundo atrás do logo (decorativa)',
+      description: '`illustrated`: ladrilho claro repetido atrás do logo, a 120 px (decorativo)',
     },
     shortcuts: {
       control: 'object',
@@ -173,8 +174,8 @@ export const IllustratedPatternWithoutLogo: Story = {
   args: {
     variant: 'illustrated',
     patternImageSrc: svg(
-      `<rect width="1280" height="320" fill="${palette.neutral[950].hex}"/>`,
-      '0 0 1280 320'
+      `<rect width="120" height="120" fill="${palette.neutral[950].hex}"/>`,
+      '0 0 120 120'
     ),
   },
 };

@@ -83,8 +83,8 @@ export const storefrontSubmenuVariants = cva(
   'absolute top-full left-0 z-40 grid min-w-56 gap-1 rounded-md border border-border bg-background p-2 shadow-md'
 );
 
-// `illustrated`: the pills sit on the primary strip or the secondary bar and outline their focus
-// in the foreground of that surface, a pair the tokens prove AA.
+// `illustrated`: the pills sit on the light primary strip or the secondary bar and outline their
+// focus in the foreground of that surface, a pair the tokens prove AA.
 export const storefrontAccountPillVariants = cva(
   [
     'inline-flex min-h-11 items-center gap-2 rounded-full bg-background py-1 ps-1 pe-4',
@@ -93,7 +93,7 @@ export const storefrontAccountPillVariants = cva(
   {
     variants: {
       surface: {
-        primary: 'focus-visible:outline-primary-foreground',
+        primary: 'focus-visible:outline-primary-soft-foreground',
         secondary: 'focus-visible:outline-secondary-foreground',
       },
     },
@@ -136,7 +136,7 @@ export const storefrontShortcutLabelVariants = cva(
   {
     variants: {
       tone: {
-        primary: 'bg-primary text-primary-foreground',
+        primary: 'bg-primary-soft text-primary-soft-foreground',
         accent: 'bg-accent text-accent-foreground',
         secondary: 'bg-secondary text-secondary-foreground',
       },

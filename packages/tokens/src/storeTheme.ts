@@ -116,6 +116,8 @@ function buildLight(primary: Oklch, accent: Oklch, surface: Oklch, ink?: Oklch):
   const foreground = fit(ink ?? n(950), surfaces, TEXT, DARKER);
   const brand = fit(primary, [...surfaces, sidebar], TEXT, DARKER);
   const brandForeground = pickForeground(brand, [WHITE, foreground]);
+  // The brand hue as a light surface, close to the merchant's color before it was darkened for text.
+  const soft = render(tone(primary.h, 0.8, Math.min(primary.c, 0.1)));
   const secondary = render(tone(surface.h, 0.94, Math.min(surface.c, 0.04)));
   const accentSurface = render(tone(accent.h, 0.96, Math.min(accent.c, 0.035)));
   const muted = render(n(100));
@@ -135,6 +137,13 @@ function buildLight(primary: Oklch, accent: Oklch, surface: Oklch, ink?: Oklch):
     'popover-foreground': foreground,
     primary: brand,
     'primary-foreground': brandForeground,
+    'primary-soft': soft,
+    'primary-soft-foreground': fit(
+      ink ?? tone(primary.h, 0.32, Math.min(primary.c, 0.12)),
+      [soft],
+      TEXT,
+      DARKER
+    ),
     secondary,
     'secondary-foreground': fit(
       ink ?? tone(primary.h, 0.385, Math.min(primary.c, 0.15)),
@@ -192,6 +201,7 @@ function buildDark(primary: Oklch, accent: Oklch, surface: Oklch, ink?: Oklch): 
     BLACK,
   ]);
   const secondary = render(tone(surface.h, 0.32, Math.min(surface.c, 0.12)));
+  const soft = render(tone(primary.h, 0.4, Math.min(primary.c, 0.1)));
   const raised = render(n(800));
 
   return {
@@ -203,6 +213,13 @@ function buildDark(primary: Oklch, accent: Oklch, surface: Oklch, ink?: Oklch): 
     'popover-foreground': foreground,
     primary: brand,
     'primary-foreground': brandForeground,
+    'primary-soft': soft,
+    'primary-soft-foreground': fit(
+      lit(tone(primary.h, 0.94, Math.min(primary.c, 0.04))),
+      [soft],
+      TEXT,
+      LIGHTER
+    ),
     secondary,
     'secondary-foreground': fit(
       lit(tone(primary.h, 0.94, Math.min(primary.c, 0.04))),

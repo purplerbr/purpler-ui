@@ -48,7 +48,6 @@ const ILLUSTRATED: StorefrontHeaderProps = {
   instagramHref: 'https://instagram.example/fiodeseda',
   whatsappHref: 'https://wa.example/5500000000000',
   patternImageSrc: '/padrao/640.webp',
-  patternImageSrcSet: '/padrao/640.webp 640w, /padrao/1280.webp 1280w',
   shortcuts: SHORTCUTS,
 };
 
@@ -266,16 +265,23 @@ describe('StorefrontHeader', () => {
     expect(screen.getAllByRole('list')).toHaveLength(lists - 1);
   });
 
-  it('illustrated draws the pattern as a decorative image only when given', () => {
+  it('illustrated repeats the pattern as hidden tiles, without a style attribute, only when given', () => {
     const { container, rerender } = render(<StorefrontHeader {...ILLUSTRATED} />);
-    const pattern = container.querySelector('img[src="/padrao/640.webp"]');
-    expect(pattern).toHaveAttribute('alt', '');
-    expect(pattern).toHaveAttribute('srcset', '/padrao/640.webp 640w, /padrao/1280.webp 1280w');
+    const tile = container.querySelector('pattern image[href="/padrao/640.webp"]');
+    const pattern = tile?.closest('pattern');
+    const art = tile?.closest('svg');
+    expect(pattern).toHaveAttribute('patternUnits', 'userSpaceOnUse');
+    expect(art).toHaveAttribute('aria-hidden', 'true');
+    expect(art?.querySelector(':scope > rect')).toHaveAttribute(
+      'fill',
+      `url(#${pattern?.id ?? 'missing'})`
+    );
+    expect(container.querySelector('[style]')).not.toBeInTheDocument();
 
     const { patternImageSrc, ...withoutPattern } = ILLUSTRATED;
     expect(patternImageSrc).toBe('/padrao/640.webp');
     rerender(<StorefrontHeader {...withoutPattern} />);
-    expect(container.querySelector('img[src="/padrao/640.webp"]')).not.toBeInTheDocument();
+    expect(container.querySelector('pattern')).not.toBeInTheDocument();
   });
 
   it('illustrated puts the text store name on a solid surface only over the pattern', () => {

@@ -1,12 +1,13 @@
 import { MessageCircle, Menu, Search, ShoppingBag, UserRound, UserRoundPlus } from 'lucide-react';
-import type {
-  ComponentProps,
-  KeyboardEvent,
-  MouseEvent,
-  MouseEventHandler,
-  ReactElement,
-  ReactNode,
-  SubmitEventHandler,
+import {
+  useId,
+  type ComponentProps,
+  type KeyboardEvent,
+  type MouseEvent,
+  type MouseEventHandler,
+  type ReactElement,
+  type ReactNode,
+  type SubmitEventHandler,
 } from 'react';
 import { Button } from '../../atoms/Button/Button';
 import { buttonVariants } from '../../atoms/Button/Button.variants';
@@ -104,9 +105,8 @@ export type StorefrontHeaderProps = ComponentProps<'header'> & {
   /** `illustrated`: profile links, built by the app; each icon shows only when given. */
   instagramHref?: string;
   whatsappHref?: string;
-  /** `illustrated`: decorative image behind the logo row; keep it light, as the row text sits on it. */
+  /** `illustrated`: tile repeated behind the logo row; keep it light, as the row text sits on it. */
   patternImageSrc?: string;
-  patternImageSrcSet?: string;
   /** `illustrated`: up to 3 photo buttons next to the logo. */
   shortcuts?: readonly StorefrontShortcut[];
 };
@@ -360,6 +360,26 @@ export function InstagramIcon() {
 }
 
 const SHORTCUT_TONES = ['primary', 'accent', 'secondary'] as const;
+const STRIP_ICON = cn(
+  storefrontSocialIconVariants(),
+  'focus-visible:outline-primary-soft-foreground'
+);
+const PATTERN_TILE = 120;
+
+// An SVG pattern, not a CSS background: the store CSP blocks style attributes in the SSR HTML.
+function PatternTiles({ src }: { src: string }) {
+  const id = useId();
+  return (
+    <svg aria-hidden="true" focusable="false" className="absolute inset-0 -z-10 size-full">
+      <defs>
+        <pattern id={id} width={PATTERN_TILE} height={PATTERN_TILE} patternUnits="userSpaceOnUse">
+          <image href={src} width={PATTERN_TILE} height={PATTERN_TILE} />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
+    </svg>
+  );
+}
 
 interface IllustratedBarsProps {
   storeName: string;
@@ -377,7 +397,6 @@ interface IllustratedBarsProps {
   instagramHref: string | undefined;
   whatsappHref: string | undefined;
   patternImageSrc: string | undefined;
-  patternImageSrcSet: string | undefined;
   shortcuts: readonly StorefrontShortcut[];
 }
 
@@ -391,7 +410,7 @@ function IllustratedBars(props: IllustratedBarsProps) {
         <>
           <span
             aria-hidden="true"
-            className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground"
+            className="grid size-8 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground"
           >
             <UserRoundPlus className="size-4" />
           </span>
@@ -402,44 +421,30 @@ function IllustratedBars(props: IllustratedBarsProps) {
 
   return (
     <>
-      <div className="relative z-10 bg-primary text-primary-foreground">
+      <div className="relative z-10 bg-primary-soft text-primary-soft-foreground">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-1.5 md:grid md:grid-cols-3 md:px-6">
           <div className="hidden md:flex">{account('primary')}</div>
           <p className="text-body-lg font-semibold md:text-center">{props.topBarText}</p>
           <div className="flex justify-end gap-2">
             {props.instagramHref ? (
-              <a
-                href={props.instagramHref}
-                aria-label="Instagram"
-                className={storefrontSocialIconVariants()}
-              >
+              <a href={props.instagramHref} aria-label="Instagram" className={STRIP_ICON}>
                 <InstagramIcon />
               </a>
             ) : null}
             {props.whatsappHref ? (
-              <a
-                href={props.whatsappHref}
-                aria-label="WhatsApp"
-                className={storefrontSocialIconVariants()}
-              >
+              <a href={props.whatsappHref} aria-label="WhatsApp" className={STRIP_ICON}>
                 <MessageCircle aria-hidden="true" />
               </a>
             ) : null}
           </div>
         </div>
-        <DecorativeEdge variant="scallop" className="absolute inset-x-0 top-full text-primary" />
+        <DecorativeEdge
+          variant="scallop"
+          className="absolute inset-x-0 top-full text-primary-soft"
+        />
       </div>
       <div className="relative isolate overflow-hidden bg-background">
-        {props.patternImageSrc ? (
-          <img
-            src={props.patternImageSrc}
-            srcSet={props.patternImageSrcSet}
-            sizes="100vw"
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 -z-10 size-full object-cover"
-          />
-        ) : null}
+        {props.patternImageSrc ? <PatternTiles src={props.patternImageSrc} /> : null}
         <div className="mx-auto grid w-full max-w-6xl items-center gap-4 px-4 pt-7 pb-4 md:gap-6 md:px-6 md:pt-10 md:pb-6 lg:grid-cols-3">
           {props.search}
           {renderLink({
@@ -489,7 +494,7 @@ function IllustratedBars(props: IllustratedBarsProps) {
             renderLink={renderLink}
             navLabel={props.navLabel}
             menuLabel={props.menuLabel}
-            triggerClassName="rounded-md bg-primary text-primary-foreground focus-visible:outline-secondary-foreground"
+            triggerClassName="rounded-md bg-primary-soft text-primary-soft-foreground focus-visible:outline-secondary-foreground"
           />
           <div className="flex md:hidden">{account('secondary')}</div>
           <DesktopNav
@@ -535,7 +540,6 @@ export function StorefrontHeader({
   instagramHref,
   whatsappHref,
   patternImageSrc,
-  patternImageSrcSet,
   shortcuts = [],
   ...props
 }: StorefrontHeaderProps) {
@@ -593,7 +597,6 @@ export function StorefrontHeader({
           instagramHref={instagramHref}
           whatsappHref={whatsappHref}
           patternImageSrc={patternImageSrc}
-          patternImageSrcSet={patternImageSrcSet}
           shortcuts={shortcuts}
         />
       </header>
