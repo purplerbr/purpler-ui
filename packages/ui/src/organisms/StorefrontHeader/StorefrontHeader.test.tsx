@@ -354,6 +354,7 @@ describe('StorefrontHeader', () => {
       const row = container.querySelector(`[data-surface="${surface}"]`);
 
       expect(row).toHaveClass(`bg-${surface}`, `text-${text}`);
+      if (surface !== 'background') expect(row).toHaveClass(`[&_input]:border-${text}`);
       expect(row?.querySelector('pattern image')).toHaveAttribute('href', '/padrao/640.webp');
       expect(container.querySelector('[style]')).not.toBeInTheDocument();
       expect(renderToString(<StorefrontHeader {...ILLUSTRATED} surface={surface} />)).not.toContain(

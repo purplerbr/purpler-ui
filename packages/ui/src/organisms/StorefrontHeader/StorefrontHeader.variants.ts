@@ -136,14 +136,16 @@ export const storefrontIllustratedLogoVariants = cva(
 );
 
 // The logo row: its links inherit the text color, the foreground paired with the chosen fill.
+// border-input is only 3:1 on background, so on a colored row the search border takes the row text.
 export const storefrontIllustratedLogoRowVariants = cva('relative isolate overflow-hidden', {
   variants: {
     surface: {
       background: 'bg-background text-foreground',
-      'primary-soft': 'bg-primary-soft text-primary-soft-foreground',
-      secondary: 'bg-secondary text-secondary-foreground',
-      accent: 'bg-accent text-accent-foreground',
-      muted: 'bg-muted text-muted-foreground',
+      'primary-soft':
+        'bg-primary-soft text-primary-soft-foreground [&_input]:border-primary-soft-foreground',
+      secondary: 'bg-secondary text-secondary-foreground [&_input]:border-secondary-foreground',
+      accent: 'bg-accent text-accent-foreground [&_input]:border-accent-foreground',
+      muted: 'bg-muted text-muted-foreground [&_input]:border-muted-foreground',
     },
   },
   defaultVariants: { surface: 'background' },

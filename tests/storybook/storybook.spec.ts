@@ -2565,6 +2565,14 @@ for (const scheme of SCHEMES) {
         if (!focus.boxed) expect(focus.matchesText).toBe(true);
       }
       const search = row.getByRole('searchbox');
+      const border = await search.evaluate((element) => {
+        const surface = element.closest('[data-surface]');
+        return (
+          surface !== null &&
+          getComputedStyle(element).borderTopColor === getComputedStyle(surface).color
+        );
+      });
+      expect(border).toBe(!id.endsWith('on-background'));
       await search.focus();
       expect(await search.evaluate((element) => getComputedStyle(element).outlineOffset)).toBe(
         '-2px'
