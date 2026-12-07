@@ -9,6 +9,16 @@ export const STOREFRONT_HEADER_VARIANTS = [
 ] as const;
 export type StorefrontHeaderVariant = (typeof STOREFRONT_HEADER_VARIANTS)[number];
 
+/** Fills of the `illustrated` logo row a merchant can pick: theme surfaces with an AA text pair. */
+export const STOREFRONT_HEADER_SURFACES = [
+  'background',
+  'primary-soft',
+  'secondary',
+  'accent',
+  'muted',
+] as const;
+export type StorefrontHeaderSurface = (typeof STOREFRONT_HEADER_SURFACES)[number];
+
 export const storefrontHeaderVariants = cva(
   'relative border-b border-border bg-background font-sans text-foreground'
 );
@@ -109,24 +119,39 @@ export const storefrontSocialIconVariants = cva([
 export const storefrontIllustratedLogoVariants = cva(
   [
     'inline-flex min-h-11 items-center justify-center justify-self-center rounded-sm text-center',
-    'font-display text-title-2 font-bold wrap-break-word text-foreground md:text-title-1',
-    'focus-visible:outline-2 focus-visible:outline-ring',
+    'font-display text-title-2 font-bold wrap-break-word md:text-title-1 focus-visible:outline-2',
     '[&_img]:h-28 [&_img]:w-auto md:[&_img]:h-40',
   ],
   {
     variants: {
+      // plain takes the row's text color, so its name and focus keep the AA pair of any row surface.
       surface: {
-        plain: 'focus-visible:outline-offset-2',
-        pattern: 'bg-background px-3 py-2 focus-visible:-outline-offset-2',
+        plain: 'focus-visible:outline-offset-2 focus-visible:outline-current',
+        pattern:
+          'bg-background px-3 py-2 text-foreground focus-visible:-outline-offset-2 focus-visible:outline-ring',
       },
     },
     defaultVariants: { surface: 'plain' },
   }
 );
 
+// The logo row: its links inherit the text color, the foreground paired with the chosen fill.
+export const storefrontIllustratedLogoRowVariants = cva('relative isolate overflow-hidden', {
+  variants: {
+    surface: {
+      background: 'bg-background text-foreground',
+      'primary-soft': 'bg-primary-soft text-primary-soft-foreground',
+      secondary: 'bg-secondary text-secondary-foreground',
+      accent: 'bg-accent text-accent-foreground',
+      muted: 'bg-muted text-muted-foreground',
+    },
+  },
+  defaultVariants: { surface: 'background' },
+});
+
 export const storefrontShortcutLinkVariants = cva([
   'grid w-full justify-items-center rounded-md text-center',
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current',
   '[&_img]:aspect-square [&_img]:w-full [&_img]:max-w-20 [&_img]:object-contain md:[&_img]:max-w-24',
 ]);
 

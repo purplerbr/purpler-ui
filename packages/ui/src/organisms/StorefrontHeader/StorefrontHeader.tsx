@@ -30,6 +30,7 @@ import {
   storefrontHeaderVariants,
   storefrontHomeLinkVariants,
   storefrontIllustratedBarVariants,
+  storefrontIllustratedLogoRowVariants,
   storefrontIllustratedLogoVariants,
   storefrontIllustratedNavLinkVariants,
   storefrontIllustratedNavListVariants,
@@ -40,6 +41,7 @@ import {
   storefrontSocialIconVariants,
   storefrontStripLinkVariants,
   storefrontSubmenuVariants,
+  type StorefrontHeaderSurface,
   type StorefrontHeaderVariant,
 } from './StorefrontHeader.variants';
 
@@ -107,6 +109,8 @@ export type StorefrontHeaderProps = ComponentProps<'header'> & {
   whatsappHref?: string;
   /** `illustrated`: tile repeated behind the logo row; keep it light, as the row text sits on it. */
   patternImageSrc?: string;
+  /** `illustrated`: fill of the logo row, under the pattern when there is one. */
+  surface?: StorefrontHeaderSurface;
   /** `illustrated`: up to 3 photo buttons next to the logo. */
   shortcuts?: readonly StorefrontShortcut[];
 };
@@ -301,6 +305,7 @@ function CartLink({
   });
 }
 
+// The pill keeps its focus outlines inside the field: the ring is not AA on every logo row surface.
 function SearchForm({
   action,
   onSubmit,
@@ -324,14 +329,18 @@ function SearchForm({
         aria-label={label}
         placeholder={label}
         className={
-          pill ? 'h-12 min-w-0 flex-1 rounded-full ps-5 pe-12 shadow-sm' : 'min-w-0 flex-1'
+          pill
+            ? 'h-12 min-w-0 flex-1 rounded-full ps-5 pe-12 shadow-sm focus-visible:-outline-offset-2'
+            : 'min-w-0 flex-1'
         }
       />
       <Button
         type="submit"
         variant="ghost"
         size="icon"
-        className={pill ? 'absolute end-0.5 size-11 rounded-full' : 'size-11'}
+        className={
+          pill ? 'absolute end-0.5 size-11 rounded-full focus-visible:-outline-offset-2' : 'size-11'
+        }
       >
         <Search aria-hidden="true" className="size-5" />
         <span className="sr-only">{buttonLabel}</span>
@@ -397,6 +406,7 @@ interface IllustratedBarsProps {
   instagramHref: string | undefined;
   whatsappHref: string | undefined;
   patternImageSrc: string | undefined;
+  surface: StorefrontHeaderSurface;
   shortcuts: readonly StorefrontShortcut[];
 }
 
@@ -443,7 +453,10 @@ function IllustratedBars(props: IllustratedBarsProps) {
           className="absolute inset-x-0 top-full text-primary-soft"
         />
       </div>
-      <div className="relative isolate overflow-hidden bg-background">
+      <div
+        data-surface={props.surface}
+        className={storefrontIllustratedLogoRowVariants({ surface: props.surface })}
+      >
         {props.patternImageSrc ? <PatternTiles src={props.patternImageSrc} /> : null}
         <div className="mx-auto grid w-full max-w-6xl items-center gap-4 px-4 pt-7 pb-4 md:gap-6 md:px-6 md:pt-10 md:pb-6 lg:grid-cols-3">
           {props.search}
@@ -540,6 +553,7 @@ export function StorefrontHeader({
   instagramHref,
   whatsappHref,
   patternImageSrc,
+  surface = 'background',
   shortcuts = [],
   ...props
 }: StorefrontHeaderProps) {
@@ -597,6 +611,7 @@ export function StorefrontHeader({
           instagramHref={instagramHref}
           whatsappHref={whatsappHref}
           patternImageSrc={patternImageSrc}
+          surface={surface}
           shortcuts={shortcuts}
         />
       </header>

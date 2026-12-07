@@ -8,7 +8,11 @@ import {
   type StorefrontMenuItem,
   type StorefrontShortcut,
 } from './StorefrontHeader';
-import { STOREFRONT_HEADER_VARIANTS } from './StorefrontHeader.variants';
+import {
+  STOREFRONT_HEADER_SURFACES,
+  STOREFRONT_HEADER_VARIANTS,
+  type StorefrontHeaderSurface,
+} from './StorefrontHeader.variants';
 
 // Fictional store: this Storybook is public, so no real merchant data goes here.
 const MENU: readonly StorefrontMenuItem[] = [
@@ -120,6 +124,11 @@ const meta = {
       control: 'text',
       description: '`illustrated`: ladrilho claro repetido atrás do logo, a 120 px (decorativo)',
     },
+    surface: {
+      control: 'select',
+      options: STOREFRONT_HEADER_SURFACES,
+      description: '`illustrated`: cor do fundo atrás do logo, embaixo do ladrilho quando houver',
+    },
     shortcuts: {
       control: 'object',
       description: '`illustrated`: até 3 botões com foto `{ href, label, imageSrc }`',
@@ -184,6 +193,24 @@ export const IllustratedPlainPhone: Story = {
   args: { variant: 'illustrated' },
   parameters: PHONE_360,
   globals: { viewport: { value: 'phone360', isRotated: false } },
+};
+
+// Solid fill in the store colors, with the store name in text, as a merchant without a pattern sees it.
+const onSurface = (surface: StorefrontHeaderSurface): Story => ({
+  args: { variant: 'illustrated', shortcuts: SHORTCUTS, instagramHref: '#instagram', surface },
+  parameters: PHONE_360,
+  globals: { store: 'algodao', viewport: { value: 'phone360', isRotated: false } },
+});
+
+export const IllustratedOnBackground = onSurface('background');
+export const IllustratedOnPrimarySoft = onSurface('primary-soft');
+export const IllustratedOnSecondary = onSurface('secondary');
+export const IllustratedOnAccent = onSurface('accent');
+export const IllustratedOnMuted = onSurface('muted');
+
+export const IllustratedPatternOnSurface: Story = {
+  args: { ...ILLUSTRATED, surface: 'primary-soft' },
+  globals: { store: 'algodao' },
 };
 
 export const AllVariants: Story = {

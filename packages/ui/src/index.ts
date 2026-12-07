@@ -264,6 +264,7 @@ export type {
   StorefrontFooterVariant,
 } from './organisms/StorefrontFooter';
 export {
+  STOREFRONT_HEADER_SURFACES,
   STOREFRONT_HEADER_VARIANTS,
   StorefrontHeader,
   renderStorefrontAnchor,
@@ -273,6 +274,7 @@ export {
   storefrontHeaderVariants,
   storefrontHomeLinkVariants,
   storefrontIllustratedBarVariants,
+  storefrontIllustratedLogoRowVariants,
   storefrontIllustratedLogoVariants,
   storefrontIllustratedNavLinkVariants,
   storefrontIllustratedNavListVariants,
@@ -286,6 +288,7 @@ export {
 } from './organisms/StorefrontHeader';
 export type {
   StorefrontHeaderProps,
+  StorefrontHeaderSurface,
   StorefrontHeaderVariant,
   StorefrontLink,
   StorefrontLinkProps,

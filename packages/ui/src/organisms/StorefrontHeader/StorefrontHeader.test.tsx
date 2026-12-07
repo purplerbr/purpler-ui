@@ -10,7 +10,10 @@ import {
   type StorefrontHeaderProps,
   type StorefrontShortcut,
 } from './StorefrontHeader';
-import { STOREFRONT_HEADER_VARIANTS } from './StorefrontHeader.variants';
+import {
+  STOREFRONT_HEADER_SURFACES,
+  STOREFRONT_HEADER_VARIANTS,
+} from './StorefrontHeader.variants';
 
 const PROPS: StorefrontHeaderProps = {
   storeName: 'Ateliê Fio de Seda',
@@ -325,6 +328,49 @@ describe('StorefrontHeader', () => {
     expect(patternImageSrc).toBe('/padrao/640.webp');
     rerender(<StorefrontHeader {...withoutPattern} />);
     expect(home()).not.toHaveClass('bg-background');
+  });
+
+  it('lists the logo row surfaces the API validates against', () => {
+    expect(STOREFRONT_HEADER_SURFACES).toEqual([
+      'background',
+      'primary-soft',
+      'secondary',
+      'accent',
+      'muted',
+    ]);
+  });
+
+  it('illustrated fills the logo row with the background by default', () => {
+    const { container } = render(<StorefrontHeader {...ILLUSTRATED} />);
+
+    expect(container.querySelector('[data-surface]')).toHaveAttribute('data-surface', 'background');
+  });
+
+  it.each(STOREFRONT_HEADER_SURFACES)(
+    'illustrated on %s pairs the row fill with its AA text, under the pattern, without a style attribute',
+    async (surface) => {
+      const text = surface === 'background' ? 'foreground' : `${surface}-foreground`;
+      const { container } = render(<StorefrontHeader {...ILLUSTRATED} surface={surface} />);
+      const row = container.querySelector(`[data-surface="${surface}"]`);
+
+      expect(row).toHaveClass(`bg-${surface}`, `text-${text}`);
+      expect(row?.querySelector('pattern image')).toHaveAttribute('href', '/padrao/640.webp');
+      expect(container.querySelector('[style]')).not.toBeInTheDocument();
+      expect(renderToString(<StorefrontHeader {...ILLUSTRATED} surface={surface} />)).not.toContain(
+        'style='
+      );
+      expect(await axe(container)).toHaveNoViolations();
+    }
+  );
+
+  it('illustrated lets the plain store name and its focus take the row text color', () => {
+    const { patternImageSrc, ...withoutPattern } = ILLUSTRATED;
+    expect(patternImageSrc).toBe('/padrao/640.webp');
+    render(<StorefrontHeader {...withoutPattern} surface="secondary" />);
+    const home = screen.getByRole('link', { name: 'Ateliê Fio de Seda' });
+
+    expect(home).toHaveClass('focus-visible:outline-current');
+    expect(home).not.toHaveClass('text-foreground', 'focus-visible:outline-ring');
   });
 
   it('illustrated keeps the GET search, the big logo, the current page and the cart count', () => {
