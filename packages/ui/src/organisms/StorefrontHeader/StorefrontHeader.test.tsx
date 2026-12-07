@@ -284,6 +284,35 @@ describe('StorefrontHeader', () => {
     expect(container.querySelector('pattern')).not.toBeInTheDocument();
   });
 
+  it('illustrated gives each header its own pattern id and hydrates it without a style attribute', async () => {
+    const { container } = render(
+      <>
+        <StorefrontHeader {...ILLUSTRATED} />
+        <StorefrontHeader {...ILLUSTRATED} />
+      </>
+    );
+    const patterns = [...container.querySelectorAll('pattern')];
+    const fills = patterns.map((pattern) =>
+      pattern.closest('svg')?.querySelector(':scope > rect')?.getAttribute('fill')
+    );
+    expect(new Set(patterns.map(({ id }) => id)).size).toBe(2);
+    expect(fills).toEqual(patterns.map(({ id }) => `url(#${id})`));
+
+    const element = <StorefrontHeader {...ILLUSTRATED} />;
+    const html = renderToString(element);
+    expect(html).not.toContain('style=');
+    const host = document.createElement('div');
+    host.innerHTML = html;
+    document.body.append(host);
+    const onRecoverableError = vi.fn();
+    const root = await act(() => hydrateRoot(host, element, { onRecoverableError }));
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    act(() => {
+      root.unmount();
+    });
+    host.remove();
+  });
+
   it('illustrated puts the text store name on a solid surface only over the pattern', () => {
     const { rerender } = render(<StorefrontHeader {...ILLUSTRATED} />);
     const home = () => screen.getByRole('link', { name: 'Ateliê Fio de Seda' });
