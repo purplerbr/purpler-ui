@@ -20,6 +20,12 @@ const fromJson = (json: string): StoreThemeInput => JSON.parse(json) as StoreThe
 
 const BEFORE = new Map(Object.entries(before));
 
+// Tokens added after the fixture was saved; every other value must stay byte for byte.
+const ADDED = new Set(['primary-soft', 'primary-soft-foreground']);
+const savedColors = (colors: Record<string, string>) =>
+  Object.fromEntries(Object.entries(colors).filter(([token]) => !ADDED.has(token)));
+const savedCss = (css: string) => css.replace(/^ {2}--primary-soft(-foreground)?: .*\n/gm, '');
+
 const RADII = Object.keys(STORE_RADIUS).filter((key): key is StoreRadius =>
   Object.hasOwn(STORE_RADIUS, key)
 );
@@ -87,9 +93,11 @@ describe('STORE_THEME_PRESETS', () => {
       const saved = BEFORE.get(id);
       const built = buildStoreTheme(input);
 
+      const kept = { ...built, light: savedColors(built.light), dark: savedColors(built.dark) };
+
       expect(input).toEqual(saved?.input);
-      expect(JSON.stringify(built)).toBe(JSON.stringify(saved?.theme));
-      expect(renderStoreThemeCss(built)).toBe(saved?.css);
+      expect(JSON.stringify(kept)).toBe(JSON.stringify(saved?.theme));
+      expect(savedCss(renderStoreThemeCss(built))).toBe(saved?.css);
     }
   );
 });
@@ -194,6 +202,14 @@ describe('buildStoreTheme', () => {
     expect(dark['card-foreground']).toBe(dark.foreground);
     expect(light['sidebar-accent-foreground']).toBe(light.foreground);
     expect(dark).not.toEqual(buildStoreTheme({ primary: '#a2586f' }).dark);
+  });
+
+  it('derives a light primary surface with the text color as its foreground', () => {
+    const { light } = buildStoreTheme({ primary: '#a2586f', foreground: '#61321e' });
+
+    expect(contrastRatio(light['primary-soft'], '#f2a0b7')).toBeLessThan(1.05);
+    expect(light['primary-soft-foreground']).toBe(light.foreground);
+    expect(contrastRatio(light['primary-soft'], light.primary)).toBeGreaterThan(1.5);
   });
 
   it('caps the text chroma at 0.08 and darkens a light text color until AA', () => {

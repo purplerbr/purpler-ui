@@ -399,6 +399,16 @@
         "oklch": "oklch(1 0 0)",
         "hex": "#ffffff"
       },
+      "primary-soft": {
+        "ref": "brand.200",
+        "oklch": "oklch(0.88 0.08 315.2)",
+        "hex": "#ecc8fc"
+      },
+      "primary-soft-foreground": {
+        "ref": "brand.900",
+        "oklch": "oklch(0.32 0.12 326.4)",
+        "hex": "#501452"
+      },
       "secondary": {
         "ref": "brand.100",
         "oklch": "oklch(0.94 0.04 313.6)",
@@ -590,6 +600,16 @@
         "ref": "brand.950",
         "oklch": "oklch(0.255 0.09 328)",
         "hex": "#380e38"
+      },
+      "primary-soft": {
+        "ref": "brand.800",
+        "oklch": "oklch(0.385 0.15 324.8)",
+        "hex": "#681b6f"
+      },
+      "primary-soft-foreground": {
+        "ref": "brand.100",
+        "oklch": "oklch(0.94 0.04 313.6)",
+        "hex": "#f5e4ff"
       },
       "secondary": {
         "ref": "brand.900",
