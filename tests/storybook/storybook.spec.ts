@@ -2530,3 +2530,53 @@ test('the video player takes M and F, and its fullscreen holds the overlay', asy
   await page.keyboard.press('f');
   await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull();
 });
+
+const HEADER_SURFACE_STORIES = [
+  'organisms-storefrontheader--illustrated-on-background',
+  'organisms-storefrontheader--illustrated-on-primary-soft',
+  'organisms-storefrontheader--illustrated-on-secondary',
+  'organisms-storefrontheader--illustrated-on-accent',
+  'organisms-storefrontheader--illustrated-on-muted',
+  'organisms-storefrontheader--illustrated-pattern-on-surface',
+] as const;
+
+for (const scheme of SCHEMES) {
+  for (const id of HEADER_SURFACE_STORIES) {
+    test(`${id} in ${scheme} outlines the focus in the row text color and has no WCAG violations`, async ({
+      page,
+    }) => {
+      await openStory(page, id, `scheme:${scheme}`);
+      const row = page.locator('[data-surface]');
+      const outlines = row.getByRole('link');
+
+      await expectNoAxeViolations(page);
+      for (const link of await outlines.all()) {
+        await link.focus();
+        // The pattern logo keeps its own background box and the ring, drawn inside it.
+        const focus = await link.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return {
+            style: style.outlineStyle,
+            matchesText: style.outlineColor === style.color,
+            boxed: style.backgroundColor !== 'rgba(0, 0, 0, 0)',
+          };
+        });
+        expect(focus.style).toBe('solid');
+        if (!focus.boxed) expect(focus.matchesText).toBe(true);
+      }
+      const search = row.getByRole('searchbox');
+      const border = await search.evaluate((element) => {
+        const surface = element.closest('[data-surface]');
+        return (
+          surface !== null &&
+          getComputedStyle(element).borderTopColor === getComputedStyle(surface).color
+        );
+      });
+      expect(border).toBe(!id.endsWith('on-background'));
+      await search.focus();
+      expect(await search.evaluate((element) => getComputedStyle(element).outlineOffset)).toBe(
+        '-2px'
+      );
+    });
+  }
+}

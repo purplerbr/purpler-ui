@@ -8,6 +8,7 @@ export type {
   StorefrontShortcut,
 } from './StorefrontHeader';
 export {
+  STOREFRONT_HEADER_SURFACES,
   STOREFRONT_HEADER_VARIANTS,
   storefrontAccountPillVariants,
   storefrontActionsVariants,
@@ -15,6 +16,7 @@ export {
   storefrontHeaderVariants,
   storefrontHomeLinkVariants,
   storefrontIllustratedBarVariants,
+  storefrontIllustratedLogoRowVariants,
   storefrontIllustratedLogoVariants,
   storefrontIllustratedNavLinkVariants,
   storefrontIllustratedNavListVariants,
@@ -26,4 +28,4 @@ export {
   storefrontStripLinkVariants,
   storefrontSubmenuVariants,
 } from './StorefrontHeader.variants';
-export type { StorefrontHeaderVariant } from './StorefrontHeader.variants';
+export type { StorefrontHeaderSurface, StorefrontHeaderVariant } from './StorefrontHeader.variants';
