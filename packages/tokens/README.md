@@ -60,7 +60,7 @@ const css = renderStoreThemeCss(theme); // vai num <style> depois do tokens.css
 
 ## Fontes
 
-Bricolage Grotesque e Figtree (marca) e Inter, Montserrat, Nunito, Lora e Space Grotesk (temas de loja), em woff2 variável dos pacotes Fontsource 5.3.0, subsets latin e latin-ext. Todas sob a SIL Open Font License 1.1; as licenças vão em `dist/fonts/OFL-*.txt`.
+Bricolage Grotesque e Figtree (marca) e Inter, Montserrat, Nunito, Lora e Space Grotesk (temas de loja) usam WOFF2 variável com os subconjuntos latin e latin-ext. A Fredoka One está disponível para temas de loja em WOFF2 de peso 400, no subconjunto latin. As fontes vêm do Fontsource 5.3.0 e usam a SIL Open Font License 1.1. As licenças ficam em `dist/fonts/OFL-*.txt`.
 
 ## Licença
 

@@ -16,7 +16,7 @@ Repo público do design system da Purpler. Em um workspace de desenvolvimento da
 - **CSS gerado do TypeScript:** `tokens.css`, `theme.css` e `fonts.css` saem de `src/css.ts` no `onSuccess` do tsup, direto em `dist/`. Não existe CSS escrito à mão.
 - **`theme.css`** usa `@theme inline` e zera as escalas literais do Tailwind (`--color-*`, `--font-*`, `--font-weight-*`, `--text-*`, `--radius-*`, `--shadow-*`, `--inset-shadow-*`, `--drop-shadow-*`, `--text-shadow-*` e `--ease-*`): só os tokens viram utilitários. Use `text-small`/`text-body`/`text-title-*`, nunca `text-sm`. Os pesos são os da marca (`font-normal` a `font-extrabold`). Os raios derivam de `--radius`, e os botões usam `rounded-button` (`--button-radius`). `packages/ui/test/tailwindTheme.test.ts` compila o `theme.css` com o Tailwind e confere o que existe e o que não existe.
 - **Tema de loja:** `buildStoreTheme()` deriva todos os tokens da cor do lojista e ajusta a luminosidade até cada par de `SEMANTIC_PAIRS` passar no AA (claro e escuro). Entrada fora do contrato (inclusive número malformado como `oklch(1.2.3 0 0)` ou valor que não é string) lança `TypeError`. `renderStoreThemeCss()` recusa valores que o builder não produziria e qualquer par abaixo do AA.
-- **Fontes:** woff2 variáveis do Fontsource 5.3.0 em `packages/tokens/fonts/`, com as licenças OFL. Família nova entra em `FONT_FAMILIES` (`src/fonts.ts`) e o teste confere arquivo × `@font-face` × licença.
+- **Fontes:** WOFF2 do Fontsource 5.3.0 em `packages/tokens/fonts/`, com as licenças OFL. Família nova entra em `FONT_FAMILIES` (`src/fonts.ts`) e o teste confere arquivo × `@font-face` × licença.
 - Código de `src/` não importa APIs do Node (regra do ESLint); só os testes e a config do tsup usam `node:*`.
 
 ## `@purplerbr/ui`

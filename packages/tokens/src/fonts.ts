@@ -1,6 +1,7 @@
 export type FontFamilyId =
   | 'bricolage-grotesque'
   | 'figtree'
+  | 'fredoka-one'
   | 'inter'
   | 'montserrat'
   | 'nunito'
@@ -13,7 +14,8 @@ export type FontStyle = 'normal' | 'italic';
 interface FontFamilyDefinition {
   name: string;
   weight: string;
-  axis: 'wght' | 'opsz';
+  axis?: 'wght' | 'opsz';
+  subsets?: readonly FontSubset[];
   italic: boolean;
   generic: 'sans-serif' | 'serif';
 }
@@ -29,7 +31,7 @@ export interface FontFace {
 const SANS_FALLBACK = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 const SERIF_FALLBACK = "ui-serif, Georgia, 'Times New Roman', serif";
 
-/** Self-hosted variable fonts (Fontsource 5.3.0, SIL OFL 1.1); `weight` is the range of the file. */
+/** Self-hosted fonts from Fontsource 5.3.0 (SIL OFL 1.1). */
 export const FONT_FAMILIES: Readonly<Record<FontFamilyId, FontFamilyDefinition>> = {
   'bricolage-grotesque': {
     name: 'Bricolage Grotesque',
@@ -43,6 +45,13 @@ export const FONT_FAMILIES: Readonly<Record<FontFamilyId, FontFamilyDefinition>>
     weight: '300 900',
     axis: 'wght',
     italic: true,
+    generic: 'sans-serif',
+  },
+  'fredoka-one': {
+    name: 'Fredoka One',
+    weight: '400',
+    subsets: ['latin'],
+    italic: false,
     generic: 'sans-serif',
   },
   inter: { name: 'Inter', weight: '100 900', axis: 'wght', italic: true, generic: 'sans-serif' },
@@ -82,10 +91,10 @@ export function fontStack(id: FontFamilyId): string {
 export function listFontFaces(): FontFace[] {
   return Object.entries(FONT_FAMILIES).flatMap(([id, family]) => {
     const styles: FontStyle[] = family.italic ? ['normal', 'italic'] : ['normal'];
-    return SUBSETS.flatMap((subset) =>
+    return (family.subsets ?? SUBSETS).flatMap((subset) =>
       styles.map((style) => ({
         family: family.name,
-        file: `${id}-${subset}-${family.axis}-${style}.woff2`,
+        file: `${id}-${subset}-${family.axis ?? family.weight}-${style}.woff2`,
         style,
         weight: family.weight,
         unicodeRange: UNICODE_RANGES[subset],

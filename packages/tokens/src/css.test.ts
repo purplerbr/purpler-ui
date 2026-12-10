@@ -146,6 +146,12 @@ describe('fonts.css', () => {
     for (const id of Object.keys(FONT_FAMILIES)) expect(shipped).toContain(`OFL-${id}.txt`);
   });
 
+  it('serves Fredoka One as a static font for the Latin subset', () => {
+    expect(css).toContain(
+      "font-family: 'Fredoka One';\n  font-style: normal;\n  font-display: swap;\n  font-weight: 400;\n  src: url('./fonts/fredoka-one-latin-400-normal.woff2') format('woff2');"
+    );
+  });
+
   it('declares the brand weights: Bricolage 600–800 and Figtree 400–700 are inside the ranges', () => {
     expect(css).toMatch(
       /font-family: 'Bricolage Grotesque';\n {2}font-style: normal;\n {2}font-display: swap;\n {2}font-weight: 200 800;/
@@ -169,6 +175,13 @@ describe('renderStoreThemeCss', () => {
     expect(blockOf(css, ".dark,\n[data-theme='dark']")).toContain(
       `  --primary: ${theme.dark.primary};`
     );
+  });
+
+  it('uses the selected Fredoka One family for text and headings', () => {
+    const css = renderStoreThemeCss(buildStoreTheme({ primary: '#2e6b3e', font: 'fredoka-one' }));
+
+    expect(blockOf(css, ':root')).toContain("  --font-body: 'Fredoka One', ");
+    expect(blockOf(css, ':root')).toContain("  --font-heading: 'Fredoka One', ");
   });
 
   it('never derives or writes the Purpler logo or skeleton colors', () => {
