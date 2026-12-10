@@ -1,5 +1,13 @@
 # @purplerbr/ui
 
+## 0.24.2
+
+### Patch Changes
+
+- 06ce225: Adiciona uma cor de destaque exata ao tema Algodão e usa o destaque no botão dos cards de produto centralizados.
+- Updated dependencies [06ce225]
+  - @purplerbr/tokens@0.6.0
+
 ## 0.24.1
 
 ### Patch Changes
