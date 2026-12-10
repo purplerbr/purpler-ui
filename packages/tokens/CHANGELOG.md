@@ -1,5 +1,11 @@
 # @purplerbr/tokens
 
+## 0.6.0
+
+### Minor Changes
+
+- 06ce225: Adiciona uma cor de destaque exata ao tema Algodão e usa o destaque no botão dos cards de produto centralizados.
+
 ## 0.5.0
 
 ### Minor Changes
