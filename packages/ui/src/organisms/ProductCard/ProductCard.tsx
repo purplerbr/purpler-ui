@@ -129,7 +129,7 @@ export function ProductCard({
               stacked && 'mt-auto w-full',
               // `centered`: a dashed label, like a stitched tag; a pill under the `full` radius.
               centered &&
-                'w-auto self-center border border-dashed border-primary-soft-foreground bg-primary-soft px-5 text-primary-soft-foreground hover:bg-primary-soft hover:underline'
+                'w-auto self-center border border-dashed border-accent-foreground bg-accent px-5 text-accent-foreground hover:bg-accent hover:underline'
             )}
             size={stacked ? 'md' : 'sm'}
             aria-describedby={nameId}

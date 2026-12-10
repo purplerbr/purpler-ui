@@ -2253,6 +2253,22 @@ for (const preset of ['floresta', 'grafite', 'mostarda', 'algodao']) {
   }
 }
 
+for (const scheme of SCHEMES) {
+  test(`the Algodão cart button keeps its exact accent while hovered in ${scheme}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 900 });
+    await openStory(page, 'organisms-productcard--centered', `scheme:${scheme};store:algodao`);
+    const addToCart = page.getByRole('button', { name: 'Adicionar ao carrinho' });
+
+    await expect(addToCart).toHaveCSS('background-color', 'rgb(255, 234, 165)');
+    await addToCart.hover();
+    await expect(addToCart).toHaveCSS('background-color', 'rgb(255, 234, 165)');
+    await expect(addToCart).toHaveCSS('text-decoration-line', 'underline');
+    await expectNoAxeViolations(page);
+  });
+}
+
 test('a storefront menu group opens with Enter, closes on Esc and returns the focus', async ({
   page,
 }) => {
