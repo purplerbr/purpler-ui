@@ -27,6 +27,7 @@ export type StoreRadius = keyof typeof STORE_RADIUS;
 /** Curated list of the families a merchant can choose (all self-hosted in `fonts.css`). */
 export const STORE_FONTS = [
   'figtree',
+  'fredoka-one',
   'inter',
   'montserrat',
   'nunito',
