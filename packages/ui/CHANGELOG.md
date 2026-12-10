@@ -1,5 +1,13 @@
 # @purplerbr/ui
 
+## 0.24.1
+
+### Patch Changes
+
+- 8ae687d: Adiciona Fredoka One às fontes autohospedadas de loja. O botão de adicionar ao carrinho do card centralizado usa o mesmo par de cores da faixa superior do cabeçalho ilustrado.
+- Updated dependencies [8ae687d]
+  - @purplerbr/tokens@0.5.0
+
 ## 0.24.0
 
 ### Minor Changes
