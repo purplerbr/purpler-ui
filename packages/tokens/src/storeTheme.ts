@@ -6,6 +6,7 @@ import {
   contrastRatio,
   formatOklch,
   isInSrgbGamut,
+  parseHexColor,
   parseOklch,
   pickForeground,
   toOklch,
@@ -39,6 +40,8 @@ export type StoreFont = (typeof STORE_FONTS)[number];
 export interface StoreThemeInput {
   primary: string;
   accent?: string | undefined;
+  /** Exact six-digit accent surface for both schemes, with a contrasting foreground. */
+  accentSurface?: string | undefined;
   /** Hue of the secondary surface (menu, footer); defaults to the primary. */
   secondary?: string | undefined;
   /** Hue and chroma (up to 0.08) of the text; its lightness is fitted to AA. */
@@ -254,11 +257,12 @@ function buildDark(primary: Oklch, accent: Oklch, surface: Oklch, ink?: Oklch): 
 
 /**
  * Derives every semantic token of a store from the merchant's choices; all pairs meet WCAG AA.
- * Colors are parsed into numbers and re-serialized, so raw input never reaches the CSS.
+ * Colors are validated and normalized, so raw input never reaches the CSS.
  */
 export function buildStoreTheme({
   primary,
   accent,
+  accentSurface,
   secondary,
   foreground,
   radius = 'lg',
@@ -267,6 +271,9 @@ export function buildStoreTheme({
   // Input may come from stored JSON, so the unions are checked at runtime too.
   if (!Object.hasOwn(STORE_RADIUS, radius)) throw new TypeError(`Unknown store radius: ${radius}`);
   if (!STORE_FONTS.includes(font)) throw new TypeError(`Unknown store font: ${font}`);
+  const exactAccent = accentSurface === undefined ? undefined : parseHexColor(accentSurface);
+  if (exactAccent === null)
+    throw new TypeError('Store accent surface must be a six-digit hex color');
   const brand = toOklch(primary);
   const highlight = accent === undefined ? brand : toOklch(accent);
   const surface = secondary === undefined ? brand : toOklch(secondary);
@@ -274,9 +281,23 @@ export function buildStoreTheme({
   const ink = text && { ...text, c: Math.min(text.c, MAX_TEXT_CHROMA) };
   const shape = STORE_RADIUS[radius];
   const family = fontStack(font);
+  const light = buildLight(brand, highlight, surface, ink);
+  const dark = buildDark(brand, highlight, surface, ink);
+  const accentOverride =
+    exactAccent === undefined
+      ? {}
+      : {
+          accent: exactAccent,
+          'accent-foreground': pickForeground(exactAccent, [
+            light['accent-foreground'],
+            dark['accent-foreground'],
+            BLACK,
+            WHITE,
+          ]),
+        };
   return {
-    light: buildLight(brand, highlight, surface, ink),
-    dark: buildDark(brand, highlight, surface, ink),
+    light: { ...light, ...accentOverride },
+    dark: { ...dark, ...accentOverride },
     radius: shape.base,
     buttonRadius: shape.button,
     fontBody: family,
@@ -347,6 +368,7 @@ export const STORE_THEME_PRESETS: readonly StoreThemePreset[] = [
     input: {
       primary: '#a2586f',
       accent: '#fff3b0',
+      accentSurface: '#ffeaa5',
       secondary: '#c5e6f2',
       foreground: '#61321e',
       radius: 'full',

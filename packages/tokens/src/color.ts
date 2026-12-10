@@ -45,6 +45,13 @@ function parseHex(value: string): Rgb | null {
   return [channel(0), channel(2), channel(4)];
 }
 
+/** Reads an exact six-digit sRGB color without allowing any CSS syntax around it. */
+export function parseHexColor(value: unknown): string | null {
+  return typeof value === 'string' && value.length === 7 && HEX_PATTERN.test(value)
+    ? value.toLowerCase()
+    : null;
+}
+
 /** Parses `oklch(L C H)` with L in 0–1; returns null for any other syntax or value. */
 export function parseOklch(value: unknown): Oklch | null {
   if (typeof value !== 'string') return null;

@@ -43,7 +43,9 @@ function failingPairs(theme: StoreTheme): string[] {
 function invalidColors(theme: StoreTheme): string[] {
   return (['light', 'dark'] as const).flatMap((scheme) =>
     SEMANTIC_TOKENS.filter((token) => {
-      const color = parseOklch(theme[scheme][token]);
+      const value = theme[scheme][token];
+      if (token === 'accent' && /^#[0-9a-f]{6}$/.test(value)) return false;
+      const color = parseOklch(value);
       return color === null || !isInSrgbGamut(color);
     }).map((token) => `${scheme}: ${token}`)
   );
@@ -80,6 +82,21 @@ describe('STORE_THEME_PRESETS', () => {
     }
   );
 
+  it('uses the exact Algodão accent while preserving the rest of the palette', () => {
+    const preset = STORE_THEME_PRESETS.find(({ id }) => id === 'algodao');
+    if (preset === undefined) throw new Error('Algodão preset is missing');
+    const derived = buildStoreTheme({ ...preset.input, accentSurface: undefined });
+    const theme = buildStoreTheme(preset.input);
+    for (const scheme of ['light', 'dark'] as const) {
+      expect(theme[scheme]).toEqual({
+        ...derived[scheme],
+        accent: '#ffeaa5',
+        'accent-foreground': derived.light['accent-foreground'],
+      });
+    }
+    expect(renderStoreThemeCss(theme).match(/--accent: #ffeaa5;/g)).toHaveLength(2);
+  });
+
   // The fixture was saved before `secondary` and `foreground` existed.
   it('still ships every preset saved in the fixture', () => {
     const ids = STORE_THEME_PRESETS.map(({ id }) => id);
@@ -110,10 +127,19 @@ describe('buildStoreTheme', () => {
         fc.option(hexColor, { nil: undefined }),
         fc.option(hexColor, { nil: undefined }),
         fc.option(hexColor, { nil: undefined }),
+        fc.option(hexColor, { nil: undefined }),
         fc.constantFrom(...RADII),
         fc.constantFrom(...STORE_FONTS),
-        (primary, accent, secondary, foreground, radius, font) => {
-          const theme = buildStoreTheme({ primary, accent, secondary, foreground, radius, font });
+        (primary, accent, secondary, foreground, accentSurface, radius, font) => {
+          const theme = buildStoreTheme({
+            primary,
+            accent,
+            secondary,
+            foreground,
+            accentSurface,
+            radius,
+            font,
+          });
           expect(failingPairs(theme)).toEqual([]);
           expect(invalidColors(theme)).toEqual([]);
         }

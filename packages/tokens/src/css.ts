@@ -1,4 +1,4 @@
-import { CONTRAST_MINIMUM, contrastRatio, formatOklch, parseOklch } from './color';
+import { CONTRAST_MINIMUM, contrastRatio, formatOklch, parseHexColor, parseOklch } from './color';
 import { fontStack, listFontFaces } from './fonts';
 import { motion } from './motion';
 import { RADIUS_STEPS, radius } from './radius';
@@ -152,13 +152,16 @@ const ALLOWED_FONTS = new Set<string>(STORE_FONTS.map(fontStack));
 
 type ColorSnapshot = Readonly<Record<SemanticToken, string>>;
 
-const COLORS_ERROR = 'Store theme colors must be the OKLCH values built by buildStoreTheme';
+const COLORS_ERROR = 'Store theme colors must be values built by buildStoreTheme';
 
 /** Reads each color once and keeps its canonical text, so a getter or padding cannot change the output. */
 function snapshotColors(colors: unknown): ColorSnapshot {
   if (typeof colors !== 'object' || colors === null) throw new TypeError(COLORS_ERROR);
   const entries = SEMANTIC_TOKENS.map((token): [SemanticToken, string] => {
-    const parsed = parseOklch(Reflect.get(colors, token));
+    const value: unknown = Reflect.get(colors, token);
+    const hex = token === 'accent' ? parseHexColor(value) : null;
+    if (hex !== null) return [token, hex];
+    const parsed = parseOklch(value);
     if (parsed === null) throw new TypeError(COLORS_ERROR);
     return [token, formatOklch(parsed)];
   });

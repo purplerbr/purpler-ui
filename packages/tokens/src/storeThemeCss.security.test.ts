@@ -26,7 +26,11 @@ const noise = fc
   })
   .map((parts) => parts.join(''));
 const nearValidColor = fc
-  .tuple(noise, fc.constantFrom(BASE.light.primary, BASE.dark.background, 'oklch(1 0 0)'), noise)
+  .tuple(
+    noise,
+    fc.constantFrom(BASE.light.primary, BASE.dark.background, 'oklch(1 0 0)', '#ffeaa5'),
+    noise
+  )
   .map(([before, color, after]) => `${before}${color}${after}`);
 const forgedValue = fc.oneof(nearValidColor, fc.string({ maxLength: 40 }), noise);
 
@@ -61,10 +65,10 @@ describe('renderStoreThemeCss against forged stored themes (security)', () => {
     );
   });
 
-  it('never lets a forged secondary or text color reach the CSS', () => {
+  it('never lets a forged surface or text color reach the CSS', () => {
     fc.assert(
       fc.property(
-        fc.constantFrom('secondary' as const, 'foreground' as const),
+        fc.constantFrom('accentSurface' as const, 'secondary' as const, 'foreground' as const),
         forgedValue,
         (field, value) => {
           let theme: StoreTheme;
@@ -79,6 +83,25 @@ describe('renderStoreThemeCss against forged stored themes (security)', () => {
       ),
       { numRuns: 1000, seed: 20261201 }
     );
+  });
+
+  it('keeps exact accent colors within the six-digit hex contract', () => {
+    const primary = '#0b6aa2';
+    const theme = buildStoreTheme({ primary, accentSurface: '#FFEAA5' });
+    expect(renderStoreThemeCss(theme).match(/--accent: #ffeaa5;/g)).toHaveLength(2);
+
+    for (const accentSurface of [
+      '#fea',
+      '#ffeaa5\n',
+      '#ffeaa5;}body{display:none',
+      'var(--color)',
+    ]) {
+      expect(() => buildStoreTheme({ primary, accentSurface })).toThrow(TypeError);
+      const forged = fromJson({ ...BASE, light: { ...BASE.light, accent: accentSurface } });
+      expect(() => renderStoreThemeCss(forged)).toThrow(TypeError);
+    }
+    const otherToken = fromJson({ ...BASE, light: { ...BASE.light, primary: '#ffeaa5' } });
+    expect(() => renderStoreThemeCss(otherToken)).toThrow(TypeError);
   });
 
   it('accepts only the exact radius and font values of the curated lists', () => {
