@@ -42,6 +42,15 @@ describe('ProductCard', () => {
     expect(price()).toBe(`R$${NBSP}14,90`);
   });
 
+  it('shows “Grátis” and hides the offer when the price is zero', () => {
+    render(<ProductCard product={{ ...PRODUCT, priceCents: 0 }} />);
+    const card = screen.getByRole('article');
+
+    expect(card.querySelector('p')?.textContent).toBe('Grátis');
+    expect(card.querySelector('s')).not.toBeInTheDocument();
+    expect(screen.queryByText('Oferta!')).not.toBeInTheDocument();
+  });
+
   it('gives the photo the pipeline widths and leaves its name to the link', () => {
     render(<ProductCard product={PRODUCT} />);
     const img = screen.getByRole('article').querySelector('img');

@@ -67,6 +67,10 @@ export const FullPrice: Story = {
   args: { product: { ...PRODUCT, compareAtPriceCents: 1490 } },
 };
 
+export const Free: Story = {
+  args: { product: { ...PRODUCT, priceCents: 0, compareAtPriceCents: 1990 } },
+};
+
 // A very narrow card, as in a small preview in the dashboard: the button still breaks only between words.
 export const Narrow: Story = {
   decorators: [
@@ -96,6 +100,7 @@ export const AllVariants: Story = {
         layout="vertical"
         product={{ ...PRODUCT, name: 'Matriz Casal de Passarinhos', compareAtPriceCents: 1490 }}
       />
+      <ProductCard {...args} product={{ ...PRODUCT, name: 'Matriz Grátis', priceCents: 0 }} />
     </div>
   ),
 };

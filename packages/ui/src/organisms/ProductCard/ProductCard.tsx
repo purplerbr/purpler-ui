@@ -44,7 +44,13 @@ export type ProductCardProps = Omit<ComponentProps<'article'>, 'children'> &
     /** Read before the struck price and before the current one. */
     wasLabel?: string;
     nowLabel?: string;
+    /** Shown instead of the price when the product costs nothing. */
+    freeLabel?: string;
   };
+
+function formatPrice(cents: number, freeLabel: string) {
+  return cents === 0 ? freeLabel : formatMoney(cents);
+}
 
 /** One product: image, name, price (with the offer when there is one) and add-to-cart, all from props;
  * `centered` centers the text and shows the offer as a round seal in the corner. */
@@ -61,11 +67,12 @@ export function ProductCard({
   addToCartLabel = 'Adicionar ao carrinho',
   wasLabel = 'De',
   nowLabel = 'por',
+  freeLabel = 'Grátis',
   ...props
 }: ProductCardProps) {
   const nameId = useId();
   const { compareAtPriceCents: was, priceCents } = product;
-  const onSale = was !== undefined && was > priceCents;
+  const onSale = priceCents > 0 && was !== undefined && was > priceCents;
   const centered = layout === 'centered';
   const stacked = layout !== 'horizontal';
 
@@ -117,7 +124,7 @@ export function ProductCard({
             </>
           ) : null}
           <span className={`${centered ? 'text-title-3' : 'text-body-lg'} font-bold text-primary`}>
-            {formatMoney(priceCents)}
+            {formatPrice(priceCents, freeLabel)}
           </span>
         </p>
         {onAddToCart ? (
