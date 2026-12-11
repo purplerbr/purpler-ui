@@ -132,6 +132,8 @@ export { Toaster, toast, toastButtonVariants, toastVariants } from './molecules/
 export type { ToasterProps } from './molecules/Toaster';
 export { BarChart, barChartPlotVariants, barChartVariants } from './organisms/BarChart';
 export type { BarChartDatum, BarChartProps, BarChartVariants } from './organisms/BarChart';
+export { PieChart, pieChartPlotVariants, pieChartVariants } from './organisms/PieChart';
+export type { PieChartDatum, PieChartProps, PieChartVariants } from './organisms/PieChart';
 export {
   CONSENT_BANNER_HEIGHT,
   ConsentBanner,

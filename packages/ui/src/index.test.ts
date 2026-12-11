@@ -53,6 +53,7 @@ describe('@purplerbr/ui public API', () => {
       'MarketingLayout',
       'PRODUCT_SHOWCASE_VARIANTS',
       'PasswordInput',
+      'PieChart',
       'PricingCard',
       'PricingTable',
       'ProductCard',
