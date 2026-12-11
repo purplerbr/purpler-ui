@@ -132,6 +132,22 @@ export { Toaster, toast, toastButtonVariants, toastVariants } from './molecules/
 export type { ToasterProps } from './molecules/Toaster';
 export { BarChart, barChartPlotVariants, barChartVariants } from './organisms/BarChart';
 export type { BarChartDatum, BarChartProps, BarChartVariants } from './organisms/BarChart';
+export {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  tabsContentVariants,
+  tabsListVariants,
+  tabsTriggerVariants,
+  tabsVariants,
+} from './molecules/Tabs';
+export type {
+  TabsContentProps,
+  TabsListProps,
+  TabsProps,
+  TabsTriggerProps,
+} from './molecules/Tabs';
 export { PieChart, pieChartPlotVariants, pieChartVariants } from './organisms/PieChart';
 export type { PieChartDatum, PieChartProps, PieChartVariants } from './organisms/PieChart';
 export {
