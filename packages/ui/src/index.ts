@@ -91,6 +91,12 @@ export type { CardProps } from './molecules/Card';
 export { EmptyState, emptyStateIconVariants, emptyStateVariants } from './molecules/EmptyState';
 export type { EmptyStateProps } from './molecules/EmptyState';
 export {
+  OrderBreakdown,
+  orderBreakdownRowVariants,
+  orderBreakdownVariants,
+} from './molecules/OrderBreakdown';
+export type { OrderBreakdownProps } from './molecules/OrderBreakdown';
+export {
   FormField,
   formFieldDescriptionVariants,
   formFieldErrorVariants,
