@@ -37,6 +37,30 @@ describe('Tabs', () => {
     expect(screen.queryByText('Conecte o Mercado Pago.')).not.toBeInTheDocument();
   });
 
+  it('scrolls a focused tab into view and still calls the consumer onFocus', async () => {
+    const user = userEvent.setup();
+    const onFocus = vi.fn();
+    const scrollIntoView = vi.fn();
+    window.HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    render(
+      <Tabs defaultValue="a">
+        <TabsList aria-label="Seções">
+          <TabsTrigger value="a">A</TabsTrigger>
+          <TabsTrigger value="b" onFocus={onFocus}>
+            B
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+    );
+
+    await user.tab();
+    await user.keyboard('{ArrowRight}');
+
+    expect(screen.getByRole('tab', { name: 'B' })).toHaveFocus();
+    expect(onFocus).toHaveBeenCalledOnce();
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ block: 'nearest', inline: 'nearest' });
+  });
+
   it('calls onValueChange when a tab is clicked, and follows `value` when controlled', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

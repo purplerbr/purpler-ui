@@ -13,7 +13,8 @@ export const tabsTriggerVariants = cva([
   'rounded-t-sm rounded-b-none border-b-2 border-transparent px-3 text-small font-semibold text-muted-foreground',
   'transition-colors motion-reduce:transition-none hover:text-foreground',
   'data-[state=active]:border-primary data-[state=active]:text-foreground',
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+  // Inset: the list scrolls (overflow clips both axes), so an outside outline would be cut.
+  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
   'disabled:cursor-not-allowed disabled:opacity-50',
 ]);
 

@@ -33,11 +33,17 @@ export function TabsList({ className, ...props }: TabsListProps) {
 }
 
 /** Children are free: add a dot or a badge next to the label. */
-export function TabsTrigger({ className, ...props }: TabsTriggerProps) {
+export function TabsTrigger({ className, onFocus, ...props }: TabsTriggerProps) {
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(tabsTriggerVariants(), className)}
+      onFocus={(event) => {
+        onFocus?.(event);
+        // Browsers leave a half-visible focused tab half-hidden; jsdom (consumer tests) lacks the API.
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+        event.currentTarget.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      }}
       {...props}
     />
   );
