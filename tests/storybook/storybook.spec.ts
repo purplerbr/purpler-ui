@@ -495,6 +495,43 @@ test('the accordion opens with Enter, closes with Space and shows the focus outl
   await expect(answer).toBeHidden();
 });
 
+test('the focused tab keeps its whole outline inside the scrolling list, with the keyboard and in a 360 px list', async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 408, height: 700 });
+  await openStory(page, 'molecules-tabs--all-variants', 'scheme:light');
+  const list = page.getByRole('tablist').nth(2);
+  const tab = list.getByRole('tab').first();
+
+  await tab.focus();
+  for (let step = 0; step < 4; step += 1) {
+    await page.keyboard.press('ArrowRight');
+    const focused = list.getByRole('tab').nth(step + 1);
+    await expect(focused).toBeFocused();
+    const style = await focused.evaluate((element) => getComputedStyle(element).outlineOffset);
+    expect(Number.parseFloat(style)).toBeLessThan(0);
+    const bounds = await list.boundingBox();
+    // The browser scrolls the focused tab into view; wait until it is whole inside the list.
+    await expect
+      .poll(async () => {
+        const box = await focused.boundingBox();
+        if (!box || !bounds) return false;
+        return (
+          box.x >= bounds.x &&
+          box.x + box.width <= bounds.x + bounds.width &&
+          box.y >= bounds.y &&
+          box.y + box.height <= bounds.y + bounds.height
+        );
+      })
+      .toBe(true);
+    await page.screenshot({
+      path: `test-results/screens/tabs-focus/${browserName}-${step}.png`,
+      ...(bounds && { clip: bounds }),
+    });
+  }
+});
+
 test('the accordion question announces whether its answer is expanded', async ({
   page,
   browserName,
