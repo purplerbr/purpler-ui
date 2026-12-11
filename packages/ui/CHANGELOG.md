@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.27.1
+
+### Patch Changes
+
+- 8cbbefa: Tabs: the active indicator is a straight line over the list border, with tighter spacing and the Button text size.
+
 ## 0.27.0
 
 ### Minor Changes
