@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.25.0
+
+### Minor Changes
+
+- 7e15454: `ProductCard`: com `priceCents` 0 mostra "Grátis" (novo prop `freeLabel`) e esconde o selo de oferta e o preço riscado. O `ProductShowcase` herda o comportamento.
+
 ## 0.24.2
 
 ### Patch Changes
