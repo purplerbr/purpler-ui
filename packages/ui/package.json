@@ -124,6 +124,10 @@
       "types": "./dist/molecules/Sheet/index.d.ts",
       "import": "./dist/molecules/Sheet/index.js"
     },
+    "./tabs": {
+      "types": "./dist/molecules/Tabs/index.d.ts",
+      "import": "./dist/molecules/Tabs/index.js"
+    },
     "./toaster": {
       "types": "./dist/molecules/Toaster/index.d.ts",
       "import": "./dist/molecules/Toaster/index.js"
