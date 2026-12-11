@@ -156,6 +156,10 @@
       "types": "./dist/organisms/MarketingHeader/index.d.ts",
       "import": "./dist/organisms/MarketingHeader/index.js"
     },
+    "./pie-chart": {
+      "types": "./dist/organisms/PieChart/index.d.ts",
+      "import": "./dist/organisms/PieChart/index.js"
+    },
     "./pricing-card": {
       "types": "./dist/organisms/PricingCard/index.d.ts",
       "import": "./dist/organisms/PricingCard/index.js"
