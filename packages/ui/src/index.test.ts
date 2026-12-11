@@ -143,6 +143,8 @@ describe('@purplerbr/ui public API', () => {
       'parseTableUrlState',
       'passwordInputControlVariants',
       'passwordInputToggleVariants',
+      'pieChartPlotVariants',
+      'pieChartVariants',
       'pricingCardVariants',
       'pricingTableCellVariants',
       'pricingTableVariants',
