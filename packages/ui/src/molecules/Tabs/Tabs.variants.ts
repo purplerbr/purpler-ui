@@ -8,8 +8,9 @@ export const tabsListVariants = cva(
 );
 
 export const tabsTriggerVariants = cva([
-  'inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap',
-  'rounded-sm border-b-2 border-transparent px-4 text-body font-semibold text-muted-foreground',
+  'relative -mb-px inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap',
+  // Square bottom: a rounded border-b curves into a "smile" under the label.
+  'rounded-t-sm rounded-b-none border-b-2 border-transparent px-3 text-small font-semibold text-muted-foreground',
   'transition-colors motion-reduce:transition-none hover:text-foreground',
   'data-[state=active]:border-primary data-[state=active]:text-foreground',
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
