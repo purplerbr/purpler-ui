@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";function t(e){if(!Number.isSafeInteger(e))throw RangeError(`Money must be integer cents: ${String(e)}`);return n.format(e/100)}var n;function r(){return(r=e((()=>{n=new Intl.NumberFormat(`pt-BR`,{style:`currency`,currency:`BRL`})})))()}export{r as n,t};
