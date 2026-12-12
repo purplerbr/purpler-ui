@@ -19,7 +19,8 @@ const meta = {
     subtotalCents: { control: 'number', description: 'Produtos, em centavos inteiros' },
     shippingCents: {
       control: 'number',
-      description: '`null` mostra "A calcular"; `0` mostra "Grátis"',
+      description:
+        'Ausente oculta a linha (só digital); `null` mostra "A calcular"; `0` mostra "Grátis"',
     },
     couponCode: { control: 'text', description: 'Código do cupom aplicado, ou `null`' },
     couponDiscountCents: { control: 'number', description: 'Desconto do cupom, em centavos' },
@@ -51,6 +52,8 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const FreeShipping: Story = { args: { shippingCents: 0, totalCents: 24900 } };
+
+export const DigitalOnly: Story = { args: { shippingCents: undefined, totalCents: 24900 } };
 
 export const ShippingNotQuoted: Story = { args: { shippingCents: null, totalCents: null } };
 

@@ -5,8 +5,8 @@ import { orderBreakdownRowVariants, orderBreakdownVariants } from './OrderBreakd
 
 export type OrderBreakdownProps = ComponentProps<'dl'> & {
   subtotalCents: number;
-  /** `null` while the shipping is not quoted yet; `0` reads as free. */
-  shippingCents: number | null;
+  /** Omit to hide the line (digital-only); `null` is not quoted yet; `0` reads as free. */
+  shippingCents?: number | null | undefined;
   couponCode: string | null;
   couponDiscountCents: number;
   paymentDiscountCents: number;
@@ -57,13 +57,13 @@ export function OrderBreakdown({
   ...props
 }: OrderBreakdownProps) {
   let shipping = 'A calcular';
-  if (shippingCents !== null)
+  if (shippingCents !== null && shippingCents !== undefined)
     shipping = shippingCents === 0 ? 'Grátis' : formatMoney(shippingCents);
 
   return (
     <dl data-slot="order-breakdown" className={cn(orderBreakdownVariants(), className)} {...props}>
       <Row label="Produtos" value={formatMoney(subtotalCents)} />
-      <Row label="Frete" value={shipping} />
+      {shippingCents === undefined ? null : <Row label="Frete" value={shipping} />}
       {couponCode || couponDiscountCents > 0 ? (
         <Row
           label={couponCode ? `Cupom ${couponCode}` : 'Cupom'}
