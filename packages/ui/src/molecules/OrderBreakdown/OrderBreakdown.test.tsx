@@ -51,6 +51,15 @@ describe('OrderBreakdown', () => {
     expect(value('Frete')).toBe('Grátis');
   });
 
+  it('hides the shipping line when the prop is omitted', () => {
+    const { container } = render(<OrderBreakdown {...base} shippingCents={undefined} />);
+
+    expect([...container.querySelectorAll('dt')].map((dt) => dt.textContent)).toEqual([
+      'Produtos',
+      'Total',
+    ]);
+  });
+
   it('shows the coupon with its code and a textual minus sign', () => {
     render(<OrderBreakdown {...base} couponCode="BEMVINDO10" couponDiscountCents={1000} />);
 
