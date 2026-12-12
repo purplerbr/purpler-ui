@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.29.0
+
+### Minor Changes
+
+- 6afae64: `OrderBreakdown`: `shippingCents` agora é opcional; sem a prop a linha "Frete" some (pedido só com produtos digitais ou cursos). `null` segue "A calcular" e `0` segue "Grátis".
+
 ## 0.28.0
 
 ### Minor Changes
