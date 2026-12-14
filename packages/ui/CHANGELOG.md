@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.30.0
+
+### Minor Changes
+
+- 51c40dd: `ProductCard` (e `ProductShowcase`): novo campo opcional `product.pricePeriod` (ex.: `mês`) mostra “A partir de R$ X/mês”, sem oferta e sem botão de carrinho, para venda por assinatura; no `ProductCard`, o texto muda por `fromLabel`.
+
 ## 0.29.0
 
 ### Minor Changes
