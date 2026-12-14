@@ -51,6 +51,18 @@ describe('ProductCard', () => {
     expect(screen.queryByText('Oferta!')).not.toBeInTheDocument();
   });
 
+  it('shows a subscription as “A partir de” with the period, no offer and no cart button', async () => {
+    const { container } = render(
+      <ProductCard product={{ ...PRODUCT, pricePeriod: '3 meses' }} onAddToCart={vi.fn()} />
+    );
+    const card = screen.getByRole('article', { name: PRODUCT.name });
+
+    expect(card.querySelector('p')?.textContent).toBe(`A partir deR$${NBSP}14,90/3 meses`);
+    expect(screen.queryByText('Oferta!')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it('gives the photo the pipeline widths and leaves its name to the link', () => {
     render(<ProductCard product={PRODUCT} />);
     const img = screen.getByRole('article').querySelector('img');

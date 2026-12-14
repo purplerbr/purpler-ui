@@ -28,7 +28,7 @@ const meta = {
     product: {
       control: 'object',
       description:
-        '`{ id?, name, priceCents, compareAtPriceCents?, imageSrc, imageSrcSet?, href }`, em centavos; o `id` volta no `onAddToCart`',
+        '`{ id?, name, priceCents, compareAtPriceCents?, imageSrc, imageSrcSet?, href, pricePeriod? }`, em centavos; o `id` volta no `onAddToCart`',
     },
     onAddToCart: { control: false, description: 'Mostra “Adicionar ao carrinho”' },
     addToCartDisabled: {
@@ -43,7 +43,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Card de produto da loja: foto, nome, preço e o botão de adicionar ao carrinho. O nome é o link e cobre o card todo, então o card ocupa uma parada do Tab; o botão fica por cima e é descrito pelo nome do produto. O preço chega em centavos e sai com `formatMoney`; com `compareAtPriceCents` maior, o card mostra o selo “Oferta!” e lê “De … por …”.',
+          'Card de produto da loja: foto, nome, preço e o botão de adicionar ao carrinho. O nome é o link e cobre o card todo, então o card ocupa uma parada do Tab; o botão fica por cima e é descrito pelo nome do produto. O preço chega em centavos e sai com `formatMoney`; com `compareAtPriceCents` maior, o card mostra o selo “Oferta!” e lê “De … por …”. Com `pricePeriod` (assinatura), mostra “A partir de R$ X/mês”, sem oferta e sem botão de carrinho.',
       },
     },
   },
@@ -84,6 +84,10 @@ export const Narrow: Story = {
 
 export const AddToCartDisabled: Story = { args: { addToCartDisabled: true } };
 
+export const Subscription: Story = {
+  args: { product: { ...PRODUCT, name: 'Curso de Matriz do Zero', pricePeriod: 'mês' } },
+};
+
 export const Centered: Story = {
   args: { layout: 'centered' },
 };
@@ -101,6 +105,10 @@ export const AllVariants: Story = {
         product={{ ...PRODUCT, name: 'Matriz Casal de Passarinhos', compareAtPriceCents: 1490 }}
       />
       <ProductCard {...args} product={{ ...PRODUCT, name: 'Matriz Grátis', priceCents: 0 }} />
+      <ProductCard
+        {...args}
+        product={{ ...PRODUCT, name: 'Curso de Matriz do Zero', pricePeriod: 'mês' }}
+      />
     </div>
   ),
 };
