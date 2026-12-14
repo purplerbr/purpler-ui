@@ -53,8 +53,15 @@ export type ProductCardProps = Omit<ComponentProps<'article'>, 'children'> &
   };
 
 function formatPrice({ priceCents, pricePeriod }: ProductCardProduct, freeLabel: string) {
-  if (pricePeriod) return `${formatMoney(priceCents)}/${pricePeriod}`;
-  return priceCents === 0 ? freeLabel : formatMoney(priceCents);
+  if (!pricePeriod) return priceCents === 0 ? freeLabel : formatMoney(priceCents);
+  // In a narrow card the period moves to the next line whole, instead of splitting “3 meses”.
+  return (
+    <>
+      {formatMoney(priceCents)}
+      <wbr />
+      <span className="whitespace-nowrap">/{pricePeriod}</span>
+    </>
+  );
 }
 
 function SaleBadge({ centered, label }: { centered: boolean; label: string }) {
