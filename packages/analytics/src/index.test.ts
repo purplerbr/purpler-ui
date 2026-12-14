@@ -195,6 +195,20 @@ describe('createAnalytics', () => {
     ]);
   });
 
+  it('hands the Purchase eventID to fbq as its fourth argument', () => {
+    const analytics = createAnalytics(OPTIONS);
+    analytics.start();
+    analytics.track('purchase', {
+      orderId: 'order-1',
+      items: [PLAN],
+      valueCents: 7999,
+      shippingCents: 0,
+    });
+
+    expect(pixelCalls().at(-1)?.slice(0, 2)).toEqual(['track', 'Purchase']);
+    expect(pixelCalls().at(-1)?.[3]).toEqual({ eventID: 'order-1' });
+  });
+
   it('stores the Ok of the notice with its version', () => {
     const analytics = createAnalytics(OPTIONS);
     expect(analytics.consent()).toBeUndefined();
@@ -369,8 +383,8 @@ describe('event map', () => {
         item_list_name: 'Planos',
         currency: 'BRL',
         items: [
-          { item_id: 'basic', item_name: 'Básico', price: 0 },
-          { item_id: 'professional', item_name: 'Profissional', price: 79.99 },
+          { item_id: 'basic', item_name: 'Básico', price: 0, quantity: 1 },
+          { item_id: 'professional', item_name: 'Profissional', price: 79.99, quantity: 1 },
         ],
       },
     ]);
@@ -379,7 +393,7 @@ describe('event map', () => {
       {
         item_list_id: 'plans',
         currency: 'BRL',
-        items: [{ item_id: 'professional', item_name: 'Profissional', price: 79.99 }],
+        items: [{ item_id: 'professional', item_name: 'Profissional', price: 79.99, quantity: 1 }],
       },
     ]);
     expect(toGa4('generate_lead', { location: 'header' })).toEqual([
@@ -410,5 +424,91 @@ describe('event map', () => {
     expect(toPixel('generate_lead', { location: 'header' })).toEqual(['track', 'Lead', {}]);
     expect(toPixel('contact', { method: 'whatsapp' })).toEqual(['track', 'Contact', {}]);
     expect(toPixel('faq_open', { question: 'Posso cancelar?' })).toBeNull();
+  });
+  const SHIRT = { id: 'shirt', name: 'Camiseta', priceCents: 4990, quantity: 2 };
+  const CART = { items: [SHIRT, PLAN], valueCents: 17979 };
+  const GA4_SHIRT = { item_id: 'shirt', item_name: 'Camiseta', price: 49.9, quantity: 2 };
+  const GA4_CART = {
+    currency: 'BRL',
+    value: 179.79,
+    items: [
+      GA4_SHIRT,
+      { item_id: 'professional', item_name: 'Profissional', price: 79.99, quantity: 1 },
+    ],
+  };
+  const GA4_SINGLE = { currency: 'BRL', value: 99.8, items: [GA4_SHIRT] };
+  const PIXEL_CART = {
+    content_type: 'product',
+    content_ids: ['shirt', 'professional'],
+    contents: [
+      { id: 'shirt', quantity: 2 },
+      { id: 'professional', quantity: 1 },
+    ],
+    value: 179.79,
+    currency: 'BRL',
+  };
+  const PIXEL_SINGLE = {
+    content_type: 'product',
+    content_ids: ['shirt'],
+    contents: [{ id: 'shirt', quantity: 2 }],
+    value: 99.8,
+    currency: 'BRL',
+  };
+
+  it.each(['view_item', 'add_to_cart', 'remove_from_cart'] as const)(
+    'sends %s to GA4 with the value of its quantity',
+    (name) => {
+      expect(toGa4(name, { item: SHIRT })).toEqual([name, GA4_SINGLE]);
+    }
+  );
+
+  it('translates the search and the cart steps to GA4', () => {
+    expect(toGa4('search', { term: 'camiseta' })).toEqual(['search', { search_term: 'camiseta' }]);
+    expect(toGa4('view_cart', CART)).toEqual(['view_cart', GA4_CART]);
+    expect(toGa4('begin_checkout', CART)).toEqual(['begin_checkout', GA4_CART]);
+    expect(toGa4('add_shipping_info', { ...CART, shippingTier: 'PAC' })).toEqual([
+      'add_shipping_info',
+      { ...GA4_CART, shipping_tier: 'PAC' },
+    ]);
+    expect(toGa4('add_payment_info', { ...CART, paymentType: 'pix' })).toEqual([
+      'add_payment_info',
+      { ...GA4_CART, payment_type: 'pix' },
+    ]);
+  });
+
+  it('sends the order id as transaction_id, with the coupon only when there is one', () => {
+    const order = { ...CART, orderId: 'order-1', shippingCents: 1500 };
+    const sent = { ...GA4_CART, transaction_id: 'order-1', shipping: 15 };
+
+    expect(toGa4('purchase', order)).toStrictEqual(['purchase', sent]);
+    expect(toGa4('purchase', { ...order, couponCode: 'BEMVINDO' })).toStrictEqual([
+      'purchase',
+      { ...sent, coupon: 'BEMVINDO' },
+    ]);
+  });
+
+  it('translates the store events to the Pixel standard events', () => {
+    expect(toPixel('view_item', { item: SHIRT })).toEqual(['track', 'ViewContent', PIXEL_SINGLE]);
+    expect(toPixel('search', { term: 'camiseta' })).toEqual([
+      'track',
+      'Search',
+      { search_string: 'camiseta' },
+    ]);
+    expect(toPixel('add_to_cart', { item: SHIRT })).toEqual(['track', 'AddToCart', PIXEL_SINGLE]);
+    expect(toPixel('begin_checkout', CART)).toEqual(['track', 'InitiateCheckout', PIXEL_CART]);
+    expect(toPixel('add_payment_info', { ...CART, paymentType: 'pix' })).toEqual([
+      'track',
+      'AddPaymentInfo',
+      PIXEL_CART,
+    ]);
+    expect(toPixel('purchase', { ...CART, orderId: 'order-1', shippingCents: 1500 })).toStrictEqual(
+      ['track', 'Purchase', PIXEL_CART, { eventID: 'order-1' }]
+    );
+  });
+
+  it('keeps the GA4-only events out of the Pixel', () => {
+    expect(toPixel('view_cart', CART)).toBeNull();
+    expect(toPixel('remove_from_cart', { item: SHIRT })).toBeNull();
+    expect(toPixel('add_shipping_info', { ...CART, shippingTier: 'PAC' })).toBeNull();
   });
 });
