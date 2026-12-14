@@ -26,6 +26,8 @@ export interface ProductCardProduct {
   /** Widths of the pipeline, such as `…/320.webp 320w, …/640.webp 640w`. */
   imageSrcSet?: string;
   href: string;
+  /** Subscription period, such as `mês` or `3 meses`: “A partir de R$ X/mês”, no offer, no cart button. */
+  pricePeriod?: string | undefined;
 }
 
 export type ProductCardProps = Omit<ComponentProps<'article'>, 'children'> &
@@ -46,10 +48,35 @@ export type ProductCardProps = Omit<ComponentProps<'article'>, 'children'> &
     nowLabel?: string;
     /** Shown instead of the price when the product costs nothing. */
     freeLabel?: string;
+    /** Read before the price of a product with `pricePeriod`. */
+    fromLabel?: string;
   };
 
-function formatPrice(cents: number, freeLabel: string) {
-  return cents === 0 ? freeLabel : formatMoney(cents);
+function formatPrice({ priceCents, pricePeriod }: ProductCardProduct, freeLabel: string) {
+  if (!pricePeriod) return priceCents === 0 ? freeLabel : formatMoney(priceCents);
+  // In a narrow card the period moves to the next line whole, instead of splitting “3 meses”.
+  return (
+    <>
+      {formatMoney(priceCents)}
+      <wbr />
+      <span className="whitespace-nowrap">/{pricePeriod}</span>
+    </>
+  );
+}
+
+function SaleBadge({ centered, label }: { centered: boolean; label: string }) {
+  if (!centered)
+    return (
+      <Badge variant="accent" className="absolute top-5 left-5">
+        {label}
+      </Badge>
+    );
+  // A round seal poking out of the top corner, like a sticker on the photo.
+  return (
+    <Badge className="absolute -top-2 -right-2 size-14 justify-center rounded-full px-1 text-center text-small whitespace-normal">
+      {label}
+    </Badge>
+  );
 }
 
 /** One product: image, name, price (with the offer when there is one) and add-to-cart, all from props;
@@ -68,11 +95,12 @@ export function ProductCard({
   wasLabel = 'De',
   nowLabel = 'por',
   freeLabel = 'Grátis',
+  fromLabel = 'A partir de',
   ...props
 }: ProductCardProps) {
   const nameId = useId();
-  const { compareAtPriceCents: was, priceCents } = product;
-  const onSale = priceCents > 0 && was !== undefined && was > priceCents;
+  const { compareAtPriceCents: was, priceCents, pricePeriod } = product;
+  const onSale = !pricePeriod && priceCents > 0 && was !== undefined && was > priceCents;
   const centered = layout === 'centered';
   const stacked = layout !== 'horizontal';
 
@@ -92,17 +120,7 @@ export function ProductCard({
         loading="lazy"
         className={productCardImageVariants({ layout })}
       />
-      {onSale && centered ? (
-        // A round seal poking out of the top corner, like a sticker on the photo.
-        <Badge className="absolute -top-2 -right-2 size-14 justify-center rounded-full px-1 text-center text-small whitespace-normal">
-          {saleLabel}
-        </Badge>
-      ) : null}
-      {onSale && !centered ? (
-        <Badge variant="accent" className="absolute top-5 left-5">
-          {saleLabel}
-        </Badge>
-      ) : null}
+      {onSale ? <SaleBadge centered={centered} label={saleLabel} /> : null}
       <div className="flex grow flex-col gap-2">
         <Heading
           id={nameId}
@@ -123,11 +141,14 @@ export function ProductCard({
               <span className="sr-only">{nowLabel}</span>
             </>
           ) : null}
+          {pricePeriod ? (
+            <span className="text-small text-muted-foreground">{fromLabel}</span>
+          ) : null}
           <span className={`${centered ? 'text-title-3' : 'text-body-lg'} font-bold text-primary`}>
-            {formatPrice(priceCents, freeLabel)}
+            {formatPrice(product, freeLabel)}
           </span>
         </p>
-        {onAddToCart ? (
+        {onAddToCart && !pricePeriod ? (
           <Button
             // Above the stretched name link, so it takes its own clicks. Breaks only between words,
             // never inside one, also in a narrow card (the Button default breaks anywhere).
