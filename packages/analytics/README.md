@@ -7,7 +7,7 @@ GA4 e Meta Pixel da Purpler, com eventos tipados e a escolha do visitante. Sem d
 O pacote fica no GitHub Packages. Veja o [README do repositório](https://github.com/purplerbr/purpler-ui#consumo) para configurar o `.yarnrc.yml`.
 
 ```sh
-yarn add @purplerbr/analytics@0.2.0
+yarn add @purplerbr/analytics@0.1.0
 ```
 
 ## Uso
