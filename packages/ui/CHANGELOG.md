@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.31.0
+
+### Minor Changes
+
+- 6cf98c6: Novos `PlanCard` (card de plano do clube com capa, menor preço, ciclo e link "Assinar") e `ClubProductList` (produtos vinculados ao plano).
+
 ## 0.30.0
 
 ### Minor Changes
