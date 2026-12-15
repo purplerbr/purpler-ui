@@ -100,6 +100,10 @@
       "types": "./dist/molecules/Card/index.d.ts",
       "import": "./dist/molecules/Card/index.js"
     },
+    "./club-product-list": {
+      "types": "./dist/molecules/ClubProductList/index.d.ts",
+      "import": "./dist/molecules/ClubProductList/index.js"
+    },
     "./empty-state": {
       "types": "./dist/molecules/EmptyState/index.d.ts",
       "import": "./dist/molecules/EmptyState/index.js"
@@ -167,6 +171,10 @@
     "./pie-chart": {
       "types": "./dist/organisms/PieChart/index.d.ts",
       "import": "./dist/organisms/PieChart/index.js"
+    },
+    "./plan-card": {
+      "types": "./dist/organisms/PlanCard/index.d.ts",
+      "import": "./dist/organisms/PlanCard/index.js"
     },
     "./pricing-card": {
       "types": "./dist/organisms/PricingCard/index.d.ts",
