@@ -87,7 +87,7 @@ export function PlanCard({
           <span className="text-body-lg font-bold text-primary">
             {formatMoney(plan.minPriceCents)}
           </span>
-          <Badge variant="outline">{cycleLabels[plan.cycle]}</Badge>
+          <Badge variant="secondary">{cycleLabels[plan.cycle]}</Badge>
         </p>
         <Button asChild className="mt-auto w-full">
           {renderLink({

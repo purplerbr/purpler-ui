@@ -48,7 +48,9 @@ export function ClubProductList({
             className={clubProductImageVariants()}
           />
           <span className="grow text-body font-semibold text-pretty">{product.name}</span>
-          <Badge variant="outline">{product.typeLabel}</Badge>
+          <Badge variant="secondary" className="min-w-20 justify-center">
+            {product.typeLabel}
+          </Badge>
         </ListItem>
       ))}
     </List>
