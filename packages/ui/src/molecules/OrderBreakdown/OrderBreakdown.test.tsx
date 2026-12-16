@@ -60,6 +60,13 @@ describe('OrderBreakdown', () => {
     ]);
   });
 
+  it('uses the custom items label instead of "Produtos"', () => {
+    render(<OrderBreakdown {...base} itemsLabel="Plano" />);
+
+    expect(value('Plano')).toBe(money('R$ 100,00'));
+    expect(screen.queryByText('Produtos')).toBeNull();
+  });
+
   it('shows the coupon with its code and a textual minus sign', () => {
     render(<OrderBreakdown {...base} couponCode="BEMVINDO10" couponDiscountCents={1000} />);
 

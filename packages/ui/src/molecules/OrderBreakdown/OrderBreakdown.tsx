@@ -5,6 +5,8 @@ import { orderBreakdownRowVariants, orderBreakdownVariants } from './OrderBreakd
 
 export type OrderBreakdownProps = ComponentProps<'dl'> & {
   subtotalCents: number;
+  /** Label of the subtotal line, such as "Plano" for a club order. */
+  itemsLabel?: string;
   /** Omit to hide the line (digital-only); `null` is not quoted yet; `0` reads as free. */
   shippingCents?: number | null | undefined;
   couponCode: string | null;
@@ -47,6 +49,7 @@ const discount = (cents: number) => `${cents > 0 ? MINUS : ''}${formatMoney(cent
 export function OrderBreakdown({
   className,
   subtotalCents,
+  itemsLabel = 'Produtos',
   shippingCents,
   couponCode,
   couponDiscountCents,
@@ -62,7 +65,7 @@ export function OrderBreakdown({
 
   return (
     <dl data-slot="order-breakdown" className={cn(orderBreakdownVariants(), className)} {...props}>
-      <Row label="Produtos" value={formatMoney(subtotalCents)} />
+      <Row label={itemsLabel} value={formatMoney(subtotalCents)} />
       {shippingCents === undefined ? null : <Row label="Frete" value={shipping} />}
       {couponCode || couponDiscountCents > 0 ? (
         <Row
