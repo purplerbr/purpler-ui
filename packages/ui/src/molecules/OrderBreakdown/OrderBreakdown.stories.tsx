@@ -17,6 +17,7 @@ const meta = {
   },
   argTypes: {
     subtotalCents: { control: 'number', description: 'Produtos, em centavos inteiros' },
+    itemsLabel: { control: 'text', description: 'Rótulo do subtotal; padrão "Produtos"' },
     shippingCents: {
       control: 'number',
       description:
@@ -54,6 +55,10 @@ export const Default: Story = {};
 export const FreeShipping: Story = { args: { shippingCents: 0, totalCents: 24900 } };
 
 export const DigitalOnly: Story = { args: { shippingCents: undefined, totalCents: 24900 } };
+
+export const ClubPlan: Story = {
+  args: { itemsLabel: 'Plano', shippingCents: undefined, totalCents: 24900 },
+};
 
 export const ShippingNotQuoted: Story = { args: { shippingCents: null, totalCents: null } };
 
