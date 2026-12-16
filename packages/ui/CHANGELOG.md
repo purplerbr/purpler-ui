@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.32.0
+
+### Minor Changes
+
+- bfddae4: `OrderBreakdown`: nova prop opcional `itemsLabel` para o rótulo do subtotal (padrão "Produtos"); o pedido do clube usa "Plano".
+
 ## 0.31.0
 
 ### Minor Changes
