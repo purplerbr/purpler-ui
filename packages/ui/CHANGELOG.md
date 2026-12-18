@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.33.0
+
+### Minor Changes
+
+- 4b01009: Novo `BarList`: ranking horizontal para dados categóricos com nomes longos (barra proporcional, valor em coluna fixa e nome empilhado no mobile).
+
 ## 0.32.0
 
 ### Minor Changes
