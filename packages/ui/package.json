@@ -144,6 +144,10 @@
       "types": "./dist/organisms/BarChart/index.d.ts",
       "import": "./dist/organisms/BarChart/index.js"
     },
+    "./bar-list": {
+      "types": "./dist/organisms/BarList/index.d.ts",
+      "import": "./dist/organisms/BarList/index.js"
+    },
     "./consent-banner": {
       "types": "./dist/organisms/ConsentBanner/index.d.ts",
       "import": "./dist/organisms/ConsentBanner/index.js"
