@@ -42,6 +42,50 @@ describe('BarList', () => {
     expect(widths(container)).toEqual(['100%', '50%', '2%']);
   });
 
+  it('draws all-zero, negative and single-item lists without NaN widths', () => {
+    const zeros = render(
+      <BarList
+        caption="Zeros"
+        data={[
+          { label: 'A', value: 0 },
+          { label: 'B', value: 0 },
+        ]}
+      />
+    );
+    expect(widths(zeros.container)).toEqual(['2%', '2%']);
+    zeros.unmount();
+
+    const negative = render(
+      <BarList
+        caption="Negativo"
+        data={[
+          { label: 'A', value: -5 },
+          { label: 'B', value: 10 },
+        ]}
+      />
+    );
+    expect(widths(negative.container)).toEqual(['2%', '100%']);
+    negative.unmount();
+
+    const single = render(<BarList caption="Um" data={[{ label: 'A', value: 7 }]} />);
+    expect(widths(single.container)).toEqual(['100%']);
+  });
+
+  it('keeps a long name whole in the row header and title', () => {
+    const label = 'N'.repeat(300);
+    render(<BarList caption="Longo" data={[{ label, value: 1 }]} />);
+
+    expect(screen.getByRole('rowheader')).toHaveTextContent(label);
+    expect(screen.getByTitle(`${label} — 1`)).toBeInTheDocument();
+  });
+
+  it('keeps the table and headers when data is empty', () => {
+    render(<BarList caption="Vazio" data={[]} />);
+
+    expect(screen.getByRole('table', { name: 'Vazio' })).toBeInTheDocument();
+    expect(screen.queryAllByRole('rowheader')).toEqual([]);
+  });
+
   it('formats values in pt-BR by default and renders no rows without data', () => {
     const { rerender } = render(
       <BarList caption="Lista" data={[{ label: 'A', value: 1234567 }]} />
