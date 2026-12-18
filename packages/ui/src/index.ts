@@ -144,6 +144,8 @@ export { Toaster, toast, toastButtonVariants, toastVariants } from './molecules/
 export type { ToasterProps } from './molecules/Toaster';
 export { BarChart, barChartPlotVariants, barChartVariants } from './organisms/BarChart';
 export type { BarChartDatum, BarChartProps, BarChartVariants } from './organisms/BarChart';
+export { BarList, barListVariants } from './organisms/BarList';
+export type { BarListDatum, BarListProps } from './organisms/BarList';
 export {
   Tabs,
   TabsContent,
