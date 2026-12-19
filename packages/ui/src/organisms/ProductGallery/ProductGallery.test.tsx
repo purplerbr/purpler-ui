@@ -265,6 +265,9 @@ describe('ProductGallery showcase', () => {
     render(gallery(2));
 
     expect(screen.getAllByText('Foto indisponível')).toHaveLength(2);
+    const thumbs = document.querySelectorAll('img[data-kind="thumb"]');
+    expect(thumbs).toHaveLength(2);
+    for (const thumb of thumbs) expect(thumb).toHaveAttribute('src', '/placeholder.svg');
     complete.mockRestore();
   });
 
@@ -448,9 +451,14 @@ describe('ProductGallery viewer', () => {
     await user.click(screen.getByRole('link', { name: 'Matriz Safari' }));
     await user.click(within(dialog()).getByRole('button', { name: 'Ampliar foto' }));
 
-    fireEvent.load(within(dialog()).getByRole('img', { name: /foto 1 de 2/ }));
-
-    expect(within(dialog()).getByRole('img', { name: /foto 1 de 2/ })).toHaveClass('w-[200%]');
+    for (let load = 0; load < 3; load += 1) {
+      fireEvent.load(within(dialog()).getByRole('img', { name: /foto 1 de 2/ }));
+      expect(within(dialog()).getByRole('img', { name: /foto 1 de 2/ })).toHaveClass('w-[200%]');
+      expect(within(dialog()).getByRole('button', { name: 'Reduzir foto' })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
+    }
   });
 
   it('hides zoom for a small file and toggles it with a double click when it fits', () => {
@@ -477,6 +485,10 @@ describe('ProductGallery viewer', () => {
 
     const thumbs = within(dialog()).getAllByRole('button', { name: /^Ver foto/ });
     expect(thumbs.map((thumb) => thumb.getAttribute('tabindex'))).toEqual(['0', '-1', '-1']);
+
+    await user.keyboard('{ArrowRight}');
+    const moved = within(dialog()).getAllByRole('button', { name: /^Ver foto/ });
+    expect(moved.map((thumb) => thumb.getAttribute('tabindex'))).toEqual(['-1', '0', '-1']);
   });
 
   it('marks only the thumbnail broken when a 320 px file fails in the viewer', async () => {

@@ -4,8 +4,7 @@ const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 
 export const productGalleryVariants = cva('flex min-w-0 flex-col gap-2 self-start font-sans');
 
-// No JS: the native scrollbar shows. Hydrated, the counter and the thumbnails show the position.
-// Relative: the sr-only text of a failed photo is absolute and must not widen the page.
+// Relative: the absolute sr-only text of a failed photo must not widen the page.
 // The ring is inset because the strip clips an outline that sits outside it.
 export const productGalleryStripVariants = cva(
   'relative flex snap-x snap-mandatory overflow-x-auto rounded-md bg-muted scroll-smooth motion-reduce:scroll-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',

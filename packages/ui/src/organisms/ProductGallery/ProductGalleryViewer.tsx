@@ -120,7 +120,7 @@ function ViewerContent({
     setZoomed((value) => !value);
   };
   const broken = failed.has(index);
-  // The 1x box does not change with the zoom, so reading it while rendering is stable.
+  // The 1x box does not change with the zoom, so reading it in render is stable.
   const canZoom = Boolean(stage && image && !broken && canZoomPhoto(stage, image));
   const isZoomed = zoomed && canZoom;
 
