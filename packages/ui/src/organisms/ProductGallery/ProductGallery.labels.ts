@@ -1,3 +1,5 @@
+import { safeSrcSetUrl } from '../../utils/url';
+
 export interface ProductGalleryImage {
   /** Stable key of the photo in the app. */
   id: string;
@@ -17,7 +19,7 @@ export interface ProductGalleryLabels {
   slide: (position: number, total: number) => string;
   photoAlt: (name: string, position: number) => string;
   thumbnail: (position: number, total: number) => string;
-  viewAll: (total: number) => string;
+  viewAll: (total: number, hidden: number) => string;
   counter: (position: number, total: number) => string;
   status: (position: number, total: number) => string;
   unavailable: string;
@@ -40,7 +42,7 @@ export const DEFAULT_PRODUCT_GALLERY_LABELS: ProductGalleryLabels = {
   slide: (position, total) => `${position} de ${total}`,
   photoAlt: (name, position) => (position === 1 ? name : `${name}, foto ${position}`),
   thumbnail: (position, total) => `Ver foto ${position} de ${total}`,
-  viewAll: (total) => `Ver todas as ${total} fotos`,
+  viewAll: (total, hidden) => `+${hidden}, ver todas as ${total} fotos`,
   counter: (position, total) => `${position} / ${total}`,
   status: (position, total) => `Foto ${position} de ${total}`,
   unavailable: 'Foto indisponível',
@@ -57,5 +59,9 @@ export const DEFAULT_PRODUCT_GALLERY_LABELS: ProductGalleryLabels = {
 };
 
 export function srcSetOf({ urls }: ProductGalleryImage, widths: readonly (320 | 640 | 1280)[]) {
-  return widths.map((width) => `${urls[width]} ${width}w`).join(', ');
+  const candidates = widths.flatMap((width) => {
+    const url = safeSrcSetUrl(urls[width]);
+    return url ? [`${url} ${width}w`] : [];
+  });
+  return candidates.length > 0 ? candidates.join(', ') : undefined;
 }

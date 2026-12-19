@@ -14,10 +14,10 @@ export const productGalleryStripVariants = cva(
 export const productGallerySlideVariants = cva('aspect-square w-full shrink-0 snap-center');
 
 export const productGalleryLinkVariants = cva(
-  'block size-full rounded-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+  'relative block size-full rounded-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
 );
 
-export const productGalleryImageVariants = cva('size-full object-cover');
+export const productGalleryImageVariants = cva('relative size-full object-cover');
 
 export const productGalleryPlaceholderVariants = cva(
   'flex size-full items-center justify-center bg-muted'
@@ -30,7 +30,7 @@ export const productGalleryCounterVariants = cva(
 export const productGalleryThumbsVariants = cva('grid grid-cols-5 gap-2');
 
 export const productGalleryThumbVariants = cva(
-  `block aspect-square overflow-hidden rounded-md ${focus}`,
+  `relative block aspect-square overflow-hidden rounded-md ${focus}`,
   {
     variants: {
       active: {

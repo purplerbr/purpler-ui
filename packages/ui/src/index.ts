@@ -376,3 +376,4 @@ export { MarketingLayout, marketingLayoutVariants } from './templates/MarketingL
 export type { MarketingLayoutProps } from './templates/MarketingLayout';
 export { cn } from './utils/cn';
 export { formatMoney } from './utils/money';
+export { safeImageSrc, safeSrcSet, safeSrcSetUrl, safeUrl } from './utils/url';
