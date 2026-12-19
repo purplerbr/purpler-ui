@@ -14,7 +14,7 @@ import {
   storeBannerVariants,
   type StoreBannerVariant,
 } from './StoreBanner.variants';
-import { safeUrl } from '../../utils/url';
+import { safeImageSrc, safeSrcSet, safeUrl } from '../../utils/url';
 
 export interface StoreBannerItem {
   /** Image from md up, recommended 3:1; it falls back here when there is no `desktopSrcSet`. */
@@ -61,12 +61,12 @@ function Banner({
     <picture className="block h-full">
       <source
         media="(min-width: 48rem)"
-        srcSet={banner.desktopSrcSet ?? safeUrl(banner.desktopSrc)}
+        srcSet={safeSrcSet(banner.desktopSrcSet) ?? safeImageSrc(banner.desktopSrc)}
         sizes={sizes}
       />
       <img
-        src={safeUrl(banner.mobileSrc)}
-        srcSet={banner.mobileSrcSet}
+        src={safeImageSrc(banner.mobileSrc)}
+        srcSet={safeSrcSet(banner.mobileSrcSet)}
         sizes="100vw"
         alt={banner.alt}
         // The first banner is the usual LCP of the home, so it loads first and never lazily.
@@ -76,8 +76,9 @@ function Banner({
       />
     </picture>
   );
-  if (!banner.href) return picture;
-  return renderLink({ href: banner.href, className: storeBannerLinkVariants(), children: picture });
+  const href = safeUrl(banner.href);
+  if (!href) return picture;
+  return renderLink({ href, className: storeBannerLinkVariants(), children: picture });
 }
 
 function Carousel({

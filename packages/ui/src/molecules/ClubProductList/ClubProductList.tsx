@@ -3,7 +3,7 @@ import { Badge } from '../../atoms/Badge/Badge';
 import { List, ListItem } from '../../atoms/List/List';
 import { cn } from '../../utils/cn';
 import { clubProductImageVariants, clubProductItemVariants } from './ClubProductList.variants';
-import { safeUrl } from '../../utils/url';
+import { safeImageSrc, safeSrcSet } from '../../utils/url';
 
 export interface ClubProductListItem {
   id: string;
@@ -41,8 +41,8 @@ export function ClubProductList({
       {products.map((product) => (
         <ListItem key={product.id} className={clubProductItemVariants()}>
           <img
-            src={safeUrl(product.imageSrc)}
-            srcSet={product.imageSrcSet}
+            src={safeImageSrc(product.imageSrc)}
+            srcSet={safeSrcSet(product.imageSrcSet)}
             sizes={imageSizes}
             alt=""
             loading="lazy"

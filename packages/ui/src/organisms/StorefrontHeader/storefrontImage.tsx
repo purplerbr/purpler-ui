@@ -1,4 +1,4 @@
-import { safeUrl } from '../../utils/url';
+import { safeImageSrc, safeSrcSet } from '../../utils/url';
 
 /** Optional extras for the store logo; the markup only gains `decoding="async"` without them. */
 export interface StorefrontLogoImage {
@@ -43,9 +43,9 @@ export function LogoImage({
     : undefined;
   return (
     <img
-      src={safeUrl(src)}
+      src={safeImageSrc(src)}
       alt={alt}
-      srcSet={logoSrcSet}
+      srcSet={safeSrcSet(logoSrcSet)}
       sizes={sizes}
       width={ratio ? logoWidth : undefined}
       height={ratio ? logoHeight : undefined}

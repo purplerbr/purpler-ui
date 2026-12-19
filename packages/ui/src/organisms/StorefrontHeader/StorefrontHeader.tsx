@@ -45,7 +45,7 @@ import {
   type StorefrontHeaderSurface,
   type StorefrontHeaderVariant,
 } from './StorefrontHeader.variants';
-import { safeUrl } from '../../utils/url';
+import { safeImageSrc, safeSrcSet, safeUrl } from '../../utils/url';
 
 export interface StorefrontLink {
   href: string;
@@ -389,7 +389,7 @@ function PatternTiles({ src }: { src: string }) {
     <svg aria-hidden="true" focusable="false" className="absolute inset-0 -z-10 size-full">
       <defs>
         <pattern id={id} width={PATTERN_TILE} height={PATTERN_TILE} patternUnits="userSpaceOnUse">
-          <image href={safeUrl(src)} width={PATTERN_TILE} height={PATTERN_TILE} />
+          <image href={safeImageSrc(src)} width={PATTERN_TILE} height={PATTERN_TILE} />
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill={`url(#${id})`} />
@@ -492,13 +492,13 @@ function IllustratedBars(props: IllustratedBarsProps) {
                   className="max-w-24 min-w-0 flex-1 lg:w-28 lg:max-w-none lg:flex-none"
                 >
                   {renderLink({
-                    href,
+                    href: safeUrl(href) ?? '#',
                     className: storefrontShortcutLinkVariants(),
                     children: (
                       <>
                         <img
-                          src={safeUrl(imageSrc)}
-                          srcSet={imageSrcSet}
+                          src={safeImageSrc(imageSrc)}
+                          srcSet={safeSrcSet(imageSrcSet)}
                           sizes={imageSrcSet ? SHORTCUT_SIZES : undefined}
                           alt=""
                           decoding="async"
