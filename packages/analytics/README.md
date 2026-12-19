@@ -47,4 +47,6 @@ analytics.track('page_view', { title: document.title });
 | `add_payment_info`  | `items`, `valueCents`, `paymentType`                             | `add_payment_info`  | `AddPaymentInfo`   |
 | `purchase`          | `orderId`, `items`, `valueCents`, `shippingCents`, `couponCode?` | `purchase`          | `Purchase`         |
 
+`view_item` e `add_to_cart` levam `content_name` (nome do item) no Pixel, e todo `contents` leva `item_price` em reais. `select_item`, `view_item_list` e `login` vão só ao GA4; `sign_up` vai ao GA4 (`sign_up`, com `method`) e ao Pixel como `CompleteRegistration`.
+
 O `orderId` vira `transaction_id` no GA4 e `eventID` no Pixel. O pacote não evita repetição: quem chama dispara o `purchase` uma vez por pedido.
