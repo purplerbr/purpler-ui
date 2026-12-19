@@ -104,7 +104,9 @@ describe('ProductGallery server HTML', () => {
   });
 
   it('loads the first photo eagerly with high priority and the others lazily', () => {
-    const slides = [...html.matchAll(/<img [^>]*\/1280\.webp"[^>]*>/g)].map((match) => match[0]);
+    const slides = [...html.matchAll(/<img [^>]*data-kind="slide"[^>]*>/g)].map(
+      (match) => match[0]
+    );
 
     expect(slides).toHaveLength(7);
     expect(slides[0]).toContain('loading="eager"');
@@ -277,10 +279,10 @@ describe('ProductGallery showcase', () => {
 
   it('marks a cover that failed before hydration as broken, and still shows the others', () => {
     const complete = vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
-    render(gallery(2));
+    render(gallery(3));
 
-    expect(screen.getAllByText('Foto indisponível')).toHaveLength(1);
-    expect(screen.getByRole('img', { name: 'Matriz Safari, foto 2' })).toBeInTheDocument();
+    expect(screen.getAllByText('Foto indisponível')).toHaveLength(2);
+    expect(screen.getByRole('img', { name: 'Matriz Safari, foto 3' })).toBeInTheDocument();
     complete.mockRestore();
   });
 
@@ -302,10 +304,10 @@ describe('ProductGallery photo loading', () => {
   const slideImgs = () => [...document.querySelectorAll('img[data-kind="slide"]')];
   const thumbImgs = () => [...document.querySelectorAll('img[data-kind="thumb"]')];
 
-  it('keeps the photos after the cover and the thumbnails out of the DOM until the cover loads', () => {
+  it('keeps photos 3+ and the thumbnails out of the DOM until the cover loads', () => {
     render(gallery(7));
 
-    expect(slideImgs()).toHaveLength(1);
+    expect(slideImgs()).toHaveLength(2);
     expect(thumbImgs()).toHaveLength(0);
     loadCover();
     expect(slideImgs()).toHaveLength(7);
@@ -316,9 +318,9 @@ describe('ProductGallery photo loading', () => {
     const html = renderToString(gallery(7));
     const hidden = [...html.matchAll(/<noscript>(.*?)<\/noscript>/g)].map((match) => match[1]);
 
-    expect(hidden).toHaveLength(6 + 4);
-    expect(hidden.filter((markup) => markup?.includes('/1280.webp"'))).toHaveLength(6);
-    expect(html.split('<noscript>')[0]).toContain('/img/1/1280.webp');
+    expect(hidden).toHaveLength(5 + 4);
+    expect(hidden.filter((markup) => markup?.includes('/1280.webp"'))).toHaveLength(5);
+    expect(html.split('<noscript>')[0]).toContain('/img/2/320.webp');
   });
 
   it('starts the other photos with the 320 file and gives the next one the full set', () => {
@@ -355,11 +357,55 @@ describe('ProductGallery photo loading', () => {
     vi.useFakeTimers();
     render(gallery(3));
 
-    expect(slideImgs()).toHaveLength(1);
+    expect(slideImgs()).toHaveLength(2);
     act(() => {
       vi.advanceTimersByTime(3000);
     });
     expect(slideImgs()).toHaveLength(3);
+  });
+
+  it('puts a light real image of photo 2 in the server HTML, lazy and low priority', () => {
+    const html = renderToString(gallery(7));
+    const second = /<img [^>]*\/img\/2\/320\.webp"[^>]*data-kind="slide"[^>]*>/.exec(html)?.[0];
+
+    expect(second).toContain('loading="lazy"');
+    expect(second).toContain('fetchPriority="low"');
+    expect(second).not.toContain('1280.webp');
+  });
+
+  it('names every link of a photo that has no image yet, so no Tab stop is unnamed', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    container.innerHTML = renderToString(gallery(7));
+    // jsdom has no scripting: drop the noscript copies, as a browser with JS would ignore them.
+    for (const copy of container.querySelectorAll('noscript')) copy.replaceChildren();
+
+    const names = [...container.querySelectorAll('[data-gallery-link]')].map((link) =>
+      link.getAttribute('aria-label')
+    );
+    expect(names.slice(2)).toEqual([3, 4, 5, 6, 7].map((n) => `Matriz Safari, foto ${n}`));
+    expect(await axe(container)).toHaveNoViolations();
+    container.remove();
+  });
+
+  it('opens the viewer on the photo tapped before hydration', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    container.innerHTML = renderToString(gallery(3));
+    container.querySelectorAll('[data-gallery-link]')[1]?.setAttribute('data-pending', '');
+
+    const root = await act(() => hydrateRoot(container, gallery(3)));
+
+    expect(screen.getByRole('dialog', { name: 'Fotos de Matriz Safari' })).toBeInTheDocument();
+    expect(container.querySelector('[data-pending]')).toBeNull();
+    expect(container.querySelector('[data-slot="product-gallery"]')).toHaveAttribute(
+      'data-hydrated',
+      'true'
+    );
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
   });
 
   it('gives every thumbnail a box before it loads', () => {

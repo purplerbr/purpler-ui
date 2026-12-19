@@ -46,11 +46,26 @@ const MAX_THUMBS = 5;
 const LIGHT_WIDTHS = [320] as const;
 const FULL_WIDTHS = [320, 640, 1280] as const;
 const THUMB_SIZE = 320;
+// The first photos have a real light <img> in the server HTML, so a quick swipe finds them.
+const SERVER_PHOTOS = 2;
 // A cover that never settles must not hold back the other photos for good.
 const COVER_WAIT_MS = 3000;
 const THUMB_SIZES = '(min-width: 48rem) 100px, 20vw';
 const SCROLL_DEBOUNCE_MS = 250;
 const ACTIVE_RATIO = 0.6;
+
+/** Photos past the server ones have no <img> until the cover settles, only a noscript copy. */
+const isDeferred = (position: number, ready: boolean) => position >= SERVER_PHOTOS && !ready;
+
+/** A link with no <img> yet still needs a name, or it is an unnamed Tab stop. */
+function deferredLabel(
+  image: ProductGalleryImage,
+  position: number,
+  ready: boolean,
+  photoAlt: string
+) {
+  return isDeferred(position, ready) ? (image.alt ?? photoAlt) : undefined;
+}
 
 const subscribe = () => () => undefined;
 
@@ -70,6 +85,34 @@ function Placeholder({ src, label }: { src: string; label?: string }) {
       {label ? <span className="sr-only">{label}</span> : null}
     </span>
   );
+}
+
+// A tap before hydration is held by the boot script of the app (`data-pending`); it opens the viewer now.
+function usePendingTap(
+  hydrated: boolean,
+  links: RefObject<(HTMLAnchorElement | null)[]>,
+  open: (position: number) => void
+) {
+  useEffect(() => {
+    if (!hydrated) return;
+    const pending = links.current.findIndex((link) => link?.hasAttribute('data-pending'));
+    if (pending < 0) return;
+    links.current[pending]?.removeAttribute('data-pending');
+    open(pending);
+    // `open` only sets state; the tap is consumed once per hydration.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
+}
+
+function useTimeout(ms: number, callback: () => void) {
+  useEffect(() => {
+    const timer = setTimeout(callback, ms);
+    return () => {
+      clearTimeout(timer);
+    };
+    // Runs once per mount: `callback` only sets state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ms]);
 }
 
 function useActiveSlide(
@@ -156,17 +199,17 @@ export function ProductGallery({
     }
   }, [images]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setReady(true);
-    }, COVER_WAIT_MS);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, []);
+  useTimeout(COVER_WAIT_MS, () => {
+    setReady(true);
+  });
 
   // Once the cover is there, the photo in view and the next one get the full-size candidates.
   if (ready && warmed < active + 1) setWarmed(active + 1);
+
+  usePendingTap(hydrated, links, (position) => {
+    setViewerIndex(position);
+    setViewerOpen(true);
+  });
 
   if (total === 0) {
     return (
@@ -256,6 +299,7 @@ export function ProductGallery({
     <div
       ref={root}
       data-slot="product-gallery"
+      data-hydrated={String(hydrated)}
       className={cn(productGalleryVariants(), className)}
       {...props}
     >
@@ -286,6 +330,13 @@ export function ProductGallery({
                   links.current[position] = node;
                 }}
                 href={image.urls[1280]}
+                data-gallery-link=""
+                aria-label={deferredLabel(
+                  image,
+                  position,
+                  ready,
+                  labels.photoAlt(name, position + 1)
+                )}
                 tabIndex={hydrated && position !== active ? -1 : undefined}
                 className={productGalleryLinkVariants()}
                 onClick={(event) => {
@@ -295,7 +346,7 @@ export function ProductGallery({
               >
                 {broken.has(image.id) ? (
                   <Placeholder src={placeholderSrc} label={labels.unavailable} />
-                ) : position > 0 && !ready ? (
+                ) : isDeferred(position, ready) ? (
                   <noscript>{slideImage(image, position, true)}</noscript>
                 ) : (
                   slideImage(image, position, position <= warmed)
