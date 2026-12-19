@@ -1,5 +1,12 @@
 # @purplerbr/ui
 
+## 0.34.0
+
+### Minor Changes
+
+- f248f00: Novo `ProductGallery`: galeria do produto com faixa `scroll-snap`, contador, linha fixa de miniaturas com tile "+N" e visualizador em tela cheia (foco preso e devolvido, setas, Home/End, Esc, swipe e zoom só com resolução). Todas as fotos saem no HTML do servidor, sem `style=`, e a capa carrega com `fetchPriority="high"`.
+- 42b51e1: Imagens da loja mais leves, sem mudar o layout. `StorefrontHeader` e `StorefrontFooter` aceitam `logoSrcSet`, `logoWidth`, `logoHeight` e `logoSizes` (o `sizes` sai da proporção e da altura fixa do logo, e a caixa fica reservada, sem salto de layout); o logo do rodapé carrega com `loading="lazy"` e `fetchPriority="low"`. `StorefrontShortcut` aceita `imageSrcSet`, e as fotos de atalho usam `decoding="async"` e `fetchPriority="low"`. `ProductCard` ganha `imagePriority` (eager na primeira linha) e usa `decoding="async"` e `fetchPriority="low"` nas fotos lazy; `ProductShowcase` ganha `priorityCount`. O `sizes` padrão dos cards agora desconta o padding da seção e do card (`calc(50vw - 2.875rem)` no mobile), para o navegador escolher a largura certa.
+
 ## 0.33.0
 
 ### Minor Changes
