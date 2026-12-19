@@ -184,15 +184,30 @@ describe('createAnalytics', () => {
     const analytics = createAnalytics(OPTIONS);
     analytics.start();
     analytics.track('select_item', { listId: 'plans', item: PLAN });
+    analytics.track('sign_up', { method: 'google' });
     analytics.track('faq_open', { question: 'Preciso de CNPJ?' });
 
     expect(gtagCalls().slice(3)).toEqual([
       ['event', ...toGa4('select_item', { listId: 'plans', item: PLAN })],
+      ['event', 'sign_up', { method: 'google' }],
       ['event', 'faq_open', { question: 'Preciso de CNPJ?' }],
     ]);
-    expect(pixelCalls().slice(2)).toEqual([
-      ['track', 'Lead', { content_name: 'Profissional', value: 79.99, currency: 'BRL' }],
-    ]);
+    expect(pixelCalls().slice(2)).toEqual([['track', 'CompleteRegistration', { status: true }]]);
+  });
+
+  it('sends nothing to the Pixel for select_item, view_item_list and login', () => {
+    const analytics = createAnalytics(OPTIONS);
+    analytics.start();
+    analytics.track('select_item', { listId: 'plans', item: PLAN });
+    analytics.track('view_item_list', { listId: 'plans', listName: 'Planos', items: [PLAN] });
+    analytics.track('login', { method: 'google' });
+
+    expect(pixelCalls().slice(2)).toEqual([]);
+    expect(
+      gtagCalls()
+        .slice(3)
+        .map(([, name]) => name)
+    ).toEqual(['select_item', 'view_item_list', 'login']);
   });
 
   it('hands the Purchase eventID to fbq as its fourth argument', () => {
@@ -396,6 +411,8 @@ describe('event map', () => {
         items: [{ item_id: 'professional', item_name: 'Profissional', price: 79.99, quantity: 1 }],
       },
     ]);
+    expect(toGa4('sign_up', { method: 'google' })).toEqual(['sign_up', { method: 'google' }]);
+    expect(toGa4('login', { method: 'google' })).toEqual(['login', { method: 'google' }]);
     expect(toGa4('generate_lead', { location: 'header' })).toEqual([
       'generate_lead',
       { lead_source: 'header' },
@@ -411,15 +428,13 @@ describe('event map', () => {
     expect(toPixel('page_view', { title: 'Planos' })).toEqual(['track', 'PageView', {}]);
     expect(
       toPixel('view_item_list', { listId: 'plans', listName: 'Planos', items: ITEMS })
-    ).toEqual([
+    ).toBeNull();
+    expect(toPixel('select_item', { listId: 'plans', item: PLAN })).toBeNull();
+    expect(toPixel('login', { method: 'google' })).toBeNull();
+    expect(toPixel('sign_up', { method: 'google' })).toEqual([
       'track',
-      'ViewContent',
-      { content_type: 'product', content_ids: ['basic', 'professional'], currency: 'BRL' },
-    ]);
-    expect(toPixel('select_item', { listId: 'plans', item: PLAN })).toEqual([
-      'track',
-      'Lead',
-      { content_name: 'Profissional', value: 79.99, currency: 'BRL' },
+      'CompleteRegistration',
+      { status: true },
     ]);
     expect(toPixel('generate_lead', { location: 'header' })).toEqual(['track', 'Lead', {}]);
     expect(toPixel('contact', { method: 'whatsapp' })).toEqual(['track', 'Contact', {}]);
@@ -441,8 +456,8 @@ describe('event map', () => {
     content_type: 'product',
     content_ids: ['shirt', 'professional'],
     contents: [
-      { id: 'shirt', quantity: 2 },
-      { id: 'professional', quantity: 1 },
+      { id: 'shirt', quantity: 2, item_price: 49.9 },
+      { id: 'professional', quantity: 1, item_price: 79.99 },
     ],
     value: 179.79,
     currency: 'BRL',
@@ -450,7 +465,8 @@ describe('event map', () => {
   const PIXEL_SINGLE = {
     content_type: 'product',
     content_ids: ['shirt'],
-    contents: [{ id: 'shirt', quantity: 2 }],
+    contents: [{ id: 'shirt', quantity: 2, item_price: 49.9 }],
+    content_name: 'Camiseta',
     value: 99.8,
     currency: 'BRL',
   };

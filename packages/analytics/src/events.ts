@@ -27,6 +27,8 @@ export interface AnalyticsEvents {
   add_shipping_info: Cart & { shippingTier: string };
   add_payment_info: Cart & { paymentType: string };
   purchase: Cart & { orderId: string; shippingCents: number; couponCode?: string };
+  sign_up: { method: string };
+  login: { method: string };
   generate_lead: { location: string };
   contact: { method: 'whatsapp' };
   faq_open: { question: string };
@@ -65,9 +67,18 @@ const toGa4Cart = ({ items, valueCents }: Cart) => ({
 const toPixelCart = ({ items, valueCents }: Cart) => ({
   content_type: 'product',
   content_ids: items.map(({ id }) => id),
-  contents: items.map(({ id, quantity = 1 }) => ({ id, quantity })),
+  contents: items.map(({ id, priceCents, quantity = 1 }) => ({
+    id,
+    quantity,
+    item_price: priceCents / 100,
+  })),
   value: valueCents / 100,
   currency: CURRENCY,
+});
+
+const toPixelItem = (item: AnalyticsItem) => ({
+  ...toPixelCart(singleItemCart(item)),
+  content_name: item.name,
 });
 
 const GA4: { [N in AnalyticsEventName]: (params: AnalyticsEvents[N]) => Ga4Call } = {
@@ -108,6 +119,8 @@ const GA4: { [N in AnalyticsEventName]: (params: AnalyticsEvents[N]) => Ga4Call 
       ...(couponCode && { coupon: couponCode }),
     },
   ],
+  sign_up: ({ method }) => ['sign_up', { method }],
+  login: ({ method }) => ['login', { method }],
   generate_lead: ({ location }) => ['generate_lead', { lead_source: location }],
   contact: ({ method }) => ['contact', { method }],
   faq_open: ({ question }) => ['faq_open', { question }],
@@ -115,19 +128,11 @@ const GA4: { [N in AnalyticsEventName]: (params: AnalyticsEvents[N]) => Ga4Call 
 
 const PIXEL: { [N in AnalyticsEventName]: (params: AnalyticsEvents[N]) => PixelCall | null } = {
   page_view: () => ['track', 'PageView', {}],
-  view_item_list: ({ items }) => [
-    'track',
-    'ViewContent',
-    { content_type: 'product', content_ids: items.map(({ id }) => id), currency: CURRENCY },
-  ],
-  select_item: ({ item }) => [
-    'track',
-    'Lead',
-    { content_name: item.name, value: item.priceCents / 100, currency: CURRENCY },
-  ],
-  view_item: ({ item }) => ['track', 'ViewContent', toPixelCart(singleItemCart(item))],
+  view_item_list: () => null,
+  select_item: () => null,
+  view_item: ({ item }) => ['track', 'ViewContent', toPixelItem(item)],
   search: ({ term }) => ['track', 'Search', { search_string: term }],
-  add_to_cart: ({ item }) => ['track', 'AddToCart', toPixelCart(singleItemCart(item))],
+  add_to_cart: ({ item }) => ['track', 'AddToCart', toPixelItem(item)],
   remove_from_cart: () => null,
   view_cart: () => null,
   begin_checkout: (cart) => ['track', 'InitiateCheckout', toPixelCart(cart)],
@@ -140,6 +145,8 @@ const PIXEL: { [N in AnalyticsEventName]: (params: AnalyticsEvents[N]) => PixelC
     toPixelCart(cart),
     { eventID: orderId },
   ],
+  sign_up: () => ['track', 'CompleteRegistration', { status: true }],
+  login: () => null,
   generate_lead: () => ['track', 'Lead', {}],
   contact: () => ['track', 'Contact', {}],
   faq_open: () => null,
