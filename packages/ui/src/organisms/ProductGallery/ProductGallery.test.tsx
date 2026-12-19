@@ -61,6 +61,21 @@ function setBoxSize(size: number) {
 const sized = (count: number, width: number) =>
   photos(count).map((image) => ({ ...image, width, height: width }));
 
+function loadCover() {
+  const cover = document.querySelector('img[data-kind="slide"]');
+  if (!cover) throw new Error('cover not found');
+  act(() => {
+    fireEvent.load(cover);
+  });
+}
+
+// The photos after the first wait for the cover, so most tests start once it has loaded.
+function renderGallery(...args: Parameters<typeof render>) {
+  const result = render(...args);
+  loadCover();
+  return result;
+}
+
 beforeEach(() => {
   observers.length = 0;
   scrollTo.mockClear();
@@ -142,7 +157,7 @@ describe('ProductGallery hydration', () => {
 describe('ProductGallery showcase', () => {
   it('shows the counter and follows the photo in view, announcing it after the scroll stops', () => {
     vi.useFakeTimers();
-    render(gallery(7));
+    renderGallery(gallery(7));
     const status = screen.getByRole('status');
 
     expect(screen.getByText('1 / 7')).toBeInTheDocument();
@@ -158,7 +173,7 @@ describe('ProductGallery showcase', () => {
   });
 
   it('keeps only the photo in view in the tab order, and marks its thumbnail', () => {
-    render(gallery(7));
+    renderGallery(gallery(7));
     showSlide(1);
 
     const links = screen.getAllByRole('link', { name: /Matriz Safari/ });
@@ -181,7 +196,7 @@ describe('ProductGallery showcase', () => {
   });
 
   it('names the photos: product name first, then “name, foto n”', () => {
-    render(gallery(3));
+    renderGallery(gallery(3));
 
     expect(screen.getAllByRole('img').map((img) => img.getAttribute('alt'))).toEqual([
       'Matriz Safari',
@@ -201,13 +216,13 @@ describe('ProductGallery showcase', () => {
     [6, 4, '+2'],
     [25, 4, '+21'],
   ])('with %i photos shows %i thumbnails and the tile %s', (count, thumbs, tile) => {
-    render(gallery(count));
+    renderGallery(gallery(count));
 
     expect(screen.getAllByRole('link', { name: /^Ver foto \d+ de / })).toHaveLength(thumbs);
     if (tile) {
-      expect(screen.getByRole('link', { name: `Ver todas as ${count} fotos` })).toHaveTextContent(
-        tile
-      );
+      expect(
+        screen.getByRole('link', { name: `${tile}, ver todas as ${count} fotos` })
+      ).toHaveTextContent(tile);
     } else {
       expect(screen.queryByRole('link', { name: /Ver todas/ })).not.toBeInTheDocument();
     }
@@ -233,7 +248,7 @@ describe('ProductGallery showcase', () => {
   it('scrolls the strip to the photo of a thumbnail without following its link', async () => {
     const user = userEvent.setup();
     Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: 400 });
-    render(gallery(7));
+    renderGallery(gallery(7));
 
     await user.click(screen.getByRole('link', { name: 'Ver foto 3 de 7' }));
 
@@ -243,7 +258,7 @@ describe('ProductGallery showcase', () => {
   });
 
   it('swaps a photo that fails for the placeholder, still counted, with a hidden notice', () => {
-    render(gallery(3));
+    renderGallery(gallery(3));
     fireEvent.error(screen.getByRole('img', { name: 'Matriz Safari, foto 2' }));
 
     expect(screen.getByText('Foto indisponível')).toHaveClass('sr-only');
@@ -252,7 +267,7 @@ describe('ProductGallery showcase', () => {
   });
 
   it('keeps the big photo when only its thumbnail fails', () => {
-    render(gallery(3));
+    renderGallery(gallery(3));
     const thumb = screen.getByRole('link', { name: 'Ver foto 2 de 3' });
     fireEvent.error(within(thumb).getByRole('presentation'));
 
@@ -260,14 +275,12 @@ describe('ProductGallery showcase', () => {
     expect(screen.getByRole('img', { name: 'Matriz Safari, foto 2' })).toBeInTheDocument();
   });
 
-  it('marks a photo that failed before hydration as broken after mount', () => {
+  it('marks a cover that failed before hydration as broken, and still shows the others', () => {
     const complete = vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
     render(gallery(2));
 
-    expect(screen.getAllByText('Foto indisponível')).toHaveLength(2);
-    const thumbs = document.querySelectorAll('img[data-kind="thumb"]');
-    expect(thumbs).toHaveLength(2);
-    for (const thumb of thumbs) expect(thumb).toHaveAttribute('src', '/placeholder.svg');
+    expect(screen.getAllByText('Foto indisponível')).toHaveLength(1);
+    expect(screen.getByRole('img', { name: 'Matriz Safari, foto 2' })).toBeInTheDocument();
     complete.mockRestore();
   });
 
@@ -285,13 +298,95 @@ describe('ProductGallery showcase', () => {
   });
 });
 
+describe('ProductGallery photo loading', () => {
+  const slideImgs = () => [...document.querySelectorAll('img[data-kind="slide"]')];
+  const thumbImgs = () => [...document.querySelectorAll('img[data-kind="thumb"]')];
+
+  it('keeps the photos after the cover and the thumbnails out of the DOM until the cover loads', () => {
+    render(gallery(7));
+
+    expect(slideImgs()).toHaveLength(1);
+    expect(thumbImgs()).toHaveLength(0);
+    loadCover();
+    expect(slideImgs()).toHaveLength(7);
+    expect(thumbImgs()).toHaveLength(4);
+  });
+
+  it('serves the server HTML of the other photos and thumbnails inside noscript', () => {
+    const html = renderToString(gallery(7));
+    const hidden = [...html.matchAll(/<noscript>(.*?)<\/noscript>/g)].map((match) => match[1]);
+
+    expect(hidden).toHaveLength(6 + 4);
+    expect(hidden.filter((markup) => markup?.includes('/1280.webp"'))).toHaveLength(6);
+    expect(html.split('<noscript>')[0]).toContain('/img/1/1280.webp');
+  });
+
+  it('starts the other photos with the 320 file and gives the next one the full set', () => {
+    renderGallery(gallery(7));
+    const [cover, next, later] = slideImgs();
+
+    expect(cover).toHaveAttribute('src', '/img/1/1280.webp');
+    expect(next).toHaveAttribute('src', '/img/2/1280.webp');
+    expect(next?.getAttribute('srcset')).toContain('640w');
+    expect(later).toHaveAttribute('src', '/img/3/320.webp');
+    expect(later).toHaveAttribute('srcset', '/img/3/320.webp 320w');
+    expect(later).toHaveAttribute('fetchpriority', 'low');
+  });
+
+  it('warms the photo after the one in view and never downgrades one already warmed', () => {
+    renderGallery(gallery(7));
+
+    showSlide(3);
+    expect(slideImgs()[4]).toHaveAttribute('src', '/img/5/1280.webp');
+    expect(slideImgs()[5]).toHaveAttribute('src', '/img/6/320.webp');
+    showSlide(0);
+    expect(slideImgs()[4]).toHaveAttribute('src', '/img/5/1280.webp');
+  });
+
+  it('releases the other photos when the cover fails', () => {
+    render(gallery(3));
+    fireEvent.error(screen.getByRole('img', { name: 'Matriz Safari' }));
+
+    expect(screen.getByRole('img', { name: 'Matriz Safari, foto 2' })).toBeInTheDocument();
+    expect(thumbImgs()).toHaveLength(3);
+  });
+
+  it('releases the other photos after a wait when the cover never settles', () => {
+    vi.useFakeTimers();
+    render(gallery(3));
+
+    expect(slideImgs()).toHaveLength(1);
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(slideImgs()).toHaveLength(3);
+  });
+
+  it('gives every thumbnail a box before it loads', () => {
+    renderGallery(gallery(3));
+
+    for (const thumb of thumbImgs()) {
+      expect(thumb).toHaveAttribute('width', '320');
+      expect(thumb).toHaveAttribute('height', '320');
+    }
+  });
+
+  it('names the +N tile with its visible text', () => {
+    renderGallery(gallery(7));
+    const tile = screen.getByRole('link', { name: /^\+3/ });
+
+    expect(tile).toHaveTextContent('+3');
+    expect(tile.getAttribute('aria-label')).toContain(tile.textContent);
+  });
+});
+
 describe('ProductGallery viewer', () => {
   const dialog = () => screen.getByRole('dialog', { name: 'Fotos de Matriz Safari' });
   const position = () => within(dialog()).getByRole('status');
 
   it('opens on the photo clicked, announces its position and names the image', async () => {
     const user = userEvent.setup();
-    render(gallery(7));
+    renderGallery(gallery(7));
     await user.click(screen.getByRole('link', { name: 'Matriz Safari, foto 3' }));
 
     expect(dialog()).toHaveAccessibleDescription(/setas do teclado/);
@@ -304,7 +399,7 @@ describe('ProductGallery viewer', () => {
 
   it('opens from the keyboard with Enter on the photo', async () => {
     const user = userEvent.setup();
-    render(gallery(3));
+    renderGallery(gallery(3));
     screen.getByRole('link', { name: 'Matriz Safari' }).focus();
     await user.keyboard('{Enter}');
 
@@ -313,15 +408,15 @@ describe('ProductGallery viewer', () => {
 
   it('opens on the first photo without a thumbnail from the +N tile', async () => {
     const user = userEvent.setup();
-    render(gallery(7));
-    await user.click(screen.getByRole('link', { name: 'Ver todas as 7 fotos' }));
+    renderGallery(gallery(7));
+    await user.click(screen.getByRole('link', { name: '+3, ver todas as 7 fotos' }));
 
     expect(position()).toHaveTextContent('Foto 5 de 7');
   });
 
   it('moves with the arrows, wrapping around, and with Home and End', async () => {
     const user = userEvent.setup();
-    render(gallery(4));
+    renderGallery(gallery(4));
     await user.click(screen.getByRole('link', { name: 'Matriz Safari' }));
 
     await user.keyboard('{ArrowLeft}');
@@ -337,7 +432,7 @@ describe('ProductGallery viewer', () => {
 
   it('moves with the buttons and the thumbnails of the viewer', async () => {
     const user = userEvent.setup();
-    render(gallery(4));
+    renderGallery(gallery(4));
     await user.click(screen.getByRole('link', { name: 'Matriz Safari' }));
 
     await user.click(within(dialog()).getByRole('button', { name: 'Próxima foto' }));
@@ -354,7 +449,7 @@ describe('ProductGallery viewer', () => {
   });
 
   it('swipes horizontally, ignoring short and mostly vertical moves', () => {
-    render(gallery(4));
+    renderGallery(gallery(4));
     fireEvent.click(screen.getByRole('link', { name: 'Matriz Safari' }));
     const stage = dialog().querySelector('[data-slot="product-gallery-stage"]');
     if (!stage) throw new Error('stage not found');
@@ -374,8 +469,8 @@ describe('ProductGallery viewer', () => {
 
   it('closes with Esc and returns the focus to the photo where the user stopped', async () => {
     const user = userEvent.setup();
-    render(gallery(7));
-    await user.click(screen.getByRole('link', { name: 'Ver todas as 7 fotos' }));
+    renderGallery(gallery(7));
+    await user.click(screen.getByRole('link', { name: '+3, ver todas as 7 fotos' }));
     await user.keyboard('{ArrowRight}');
     await user.keyboard('{Escape}');
 
@@ -386,7 +481,7 @@ describe('ProductGallery viewer', () => {
 
   it('traps the Tab inside while open', async () => {
     const user = userEvent.setup();
-    render(gallery(2));
+    renderGallery(gallery(2));
     await user.click(screen.getByRole('link', { name: 'Matriz Safari' }));
 
     for (let press = 0; press < 12; press += 1) {
@@ -399,7 +494,7 @@ describe('ProductGallery viewer', () => {
 
   it('with one photo has no arrows or thumbnails but still opens and closes', async () => {
     const user = userEvent.setup();
-    render(gallery(1));
+    renderGallery(gallery(1));
     await user.click(screen.getByRole('link', { name: 'Matriz Safari' }));
 
     expect(
@@ -414,7 +509,7 @@ describe('ProductGallery viewer', () => {
   it('offers zoom from the file width, and resets it on the next photo', async () => {
     const user = userEvent.setup();
     setBoxSize(800);
-    render(gallery(3, { images: sized(3, 1280) }));
+    renderGallery(gallery(3, { images: sized(3, 1280) }));
     await user.click(screen.getByRole('link', { name: 'Matriz Safari' }));
 
     const zoom = within(dialog()).getByRole('button', { name: 'Ampliar foto' });
@@ -437,7 +532,7 @@ describe('ProductGallery viewer', () => {
   it('starts the focus on Close even when the zoom button comes first', async () => {
     const user = userEvent.setup();
     setBoxSize(800);
-    render(gallery(2, { images: sized(2, 1280) }));
+    renderGallery(gallery(2, { images: sized(2, 1280) }));
     await user.click(screen.getByRole('link', { name: 'Matriz Safari' }));
 
     expect(within(dialog()).getByRole('button', { name: 'Ampliar foto' })).toBeInTheDocument();
@@ -447,7 +542,7 @@ describe('ProductGallery viewer', () => {
   it('does not undo the zoom when the image fires load again', async () => {
     const user = userEvent.setup();
     setBoxSize(800);
-    render(gallery(2, { images: sized(2, 1280) }));
+    renderGallery(gallery(2, { images: sized(2, 1280) }));
     await user.click(screen.getByRole('link', { name: 'Matriz Safari' }));
     await user.click(within(dialog()).getByRole('button', { name: 'Ampliar foto' }));
 
@@ -463,14 +558,14 @@ describe('ProductGallery viewer', () => {
 
   it('hides zoom for a small file and toggles it with a double click when it fits', () => {
     setBoxSize(800);
-    const { unmount } = render(gallery(2, { images: sized(2, 900) }));
+    const { unmount } = renderGallery(gallery(2, { images: sized(2, 900) }));
     fireEvent.click(screen.getByRole('link', { name: 'Matriz Safari' }));
     expect(
       within(dialog()).queryByRole('button', { name: 'Ampliar foto' })
     ).not.toBeInTheDocument();
     unmount();
 
-    render(gallery(2, { images: sized(2, 1280) }));
+    renderGallery(gallery(2, { images: sized(2, 1280) }));
     fireEvent.click(screen.getByRole('link', { name: 'Matriz Safari' }));
     const stage = dialog().querySelector('[data-slot="product-gallery-stage"]');
     if (!stage) throw new Error('stage not found');
@@ -480,7 +575,7 @@ describe('ProductGallery viewer', () => {
 
   it('keeps only the current thumbnail of the viewer in the tab order', async () => {
     const user = userEvent.setup();
-    render(gallery(3));
+    renderGallery(gallery(3));
     await user.click(screen.getByRole('link', { name: 'Matriz Safari' }));
 
     const thumbs = within(dialog()).getAllByRole('button', { name: /^Ver foto/ });
@@ -493,7 +588,7 @@ describe('ProductGallery viewer', () => {
 
   it('marks only the thumbnail broken when a 320 px file fails in the viewer', async () => {
     const user = userEvent.setup();
-    render(gallery(3));
+    renderGallery(gallery(3));
     await user.click(screen.getByRole('link', { name: 'Matriz Safari' }));
     const thumb = within(dialog()).getByRole('button', { name: 'Ver foto 2 de 3' });
     fireEvent.error(within(thumb).getByRole('presentation'));
@@ -507,7 +602,7 @@ describe('ProductGallery viewer', () => {
 
   it('shows a visible message and the placeholder when the photo fails', async () => {
     const user = userEvent.setup();
-    render(gallery(3));
+    renderGallery(gallery(3));
     await user.click(screen.getByRole('link', { name: 'Matriz Safari' }));
     fireEvent.error(within(dialog()).getByRole('img', { name: /foto 1 de 3/ }));
 
@@ -518,7 +613,7 @@ describe('ProductGallery viewer', () => {
 
   it('locks the page scroll through CSSOM only, and releases it on close', async () => {
     const user = userEvent.setup();
-    const { container } = render(gallery(2));
+    const { container } = renderGallery(gallery(2));
     await user.click(screen.getByRole('link', { name: 'Matriz Safari' }));
 
     expect(document.documentElement.style.overflow).toBe('hidden');
@@ -532,10 +627,10 @@ describe('ProductGallery viewer', () => {
 describe('ProductGallery accessibility', () => {
   it('has no axe violations on the showcase or in the viewer', async () => {
     const user = userEvent.setup();
-    const { container } = render(gallery(7));
+    const { container } = renderGallery(gallery(7));
     expect(await axe(container)).toHaveNoViolations();
 
-    await user.click(screen.getByRole('link', { name: 'Ver todas as 7 fotos' }));
+    await user.click(screen.getByRole('link', { name: '+3, ver todas as 7 fotos' }));
     expect(await axe(document.body)).toHaveNoViolations();
   });
 
@@ -546,7 +641,7 @@ describe('ProductGallery accessibility', () => {
   });
 
   it('has no axe violations with a broken photo', async () => {
-    const { container } = render(gallery(3));
+    const { container } = renderGallery(gallery(3));
     fireEvent.error(screen.getByRole('img', { name: 'Matriz Safari, foto 2' }));
 
     expect(await axe(container)).toHaveNoViolations();
@@ -555,7 +650,7 @@ describe('ProductGallery accessibility', () => {
   it('has no axe violations in the viewer with the zoom on', async () => {
     const user = userEvent.setup();
     setBoxSize(800);
-    render(gallery(3, { images: sized(3, 1280) }));
+    renderGallery(gallery(3, { images: sized(3, 1280) }));
     await user.click(screen.getByRole('link', { name: 'Matriz Safari' }));
     await user.click(screen.getByRole('button', { name: 'Ampliar foto' }));
 

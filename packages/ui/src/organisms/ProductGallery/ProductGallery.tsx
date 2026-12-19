@@ -42,6 +42,12 @@ export type ProductGalleryProps = Omit<ComponentProps<'div'>, 'children'> & {
 };
 
 const MAX_THUMBS = 5;
+// Photos after the first start light, so they never compete with the LCP image for bandwidth.
+const LIGHT_WIDTHS = [320] as const;
+const FULL_WIDTHS = [320, 640, 1280] as const;
+const THUMB_SIZE = 320;
+// A cover that never settles must not hold back the other photos for good.
+const COVER_WAIT_MS = 3000;
 const THUMB_SIZES = '(min-width: 48rem) 100px, 20vw';
 const SCROLL_DEBOUNCE_MS = 250;
 const ACTIVE_RATIO = 0.6;
@@ -132,18 +138,35 @@ export function ProductGallery({
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerIndex, setViewerIndex] = useState(0);
   const root = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  const [warmed, setWarmed] = useState(0);
   const [broken, setBroken] = useState<ReadonlySet<string>>(new Set());
   const [brokenThumbs, setBrokenThumbs] = useState<ReadonlySet<string>>(new Set());
 
   // An image can fail before React attaches `onError`; its `complete` flag still tells.
   useEffect(() => {
     for (const img of root.current?.querySelectorAll('img[data-photo]') ?? []) {
-      if (!(img instanceof HTMLImageElement) || !img.complete || img.naturalWidth > 0) continue;
+      if (!(img instanceof HTMLImageElement) || !img.complete) continue;
+      const isCover = img.dataset.kind === 'slide' && img.closest('[data-index="0"]') !== null;
+      if (isCover) setReady(true);
+      if (img.naturalWidth > 0) continue;
       const id = img.dataset.photo ?? '';
       const mark = img.dataset.kind === 'thumb' ? setBrokenThumbs : setBroken;
       mark((current) => new Set(current).add(id));
     }
   }, [images]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setReady(true);
+    }, COVER_WAIT_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, []);
+
+  // Once the cover is there, the photo in view and the next one get the full-size candidates.
+  if (ready && warmed < active + 1) setWarmed(active + 1);
 
   if (total === 0) {
     return (
@@ -183,7 +206,52 @@ export function ProductGallery({
   };
   const shown = total > MAX_THUMBS ? MAX_THUMBS - 1 : total;
   const hiddenCount = total - shown;
-
+  const slideImage = (image: ProductGalleryImage, position: number, full: boolean) => (
+    <img
+      src={full ? image.urls[1280] : image.urls[320]}
+      srcSet={srcSetOf(image, full ? FULL_WIDTHS : LIGHT_WIDTHS)}
+      sizes={sizes}
+      data-photo={image.id}
+      data-kind="slide"
+      alt={image.alt ?? labels.photoAlt(name, position + 1)}
+      width={image.width ?? 1280}
+      height={image.height ?? 1280}
+      loading={position === 0 ? 'eager' : 'lazy'}
+      fetchPriority={position === 0 ? 'high' : 'low'}
+      decoding="async"
+      className={productGalleryImageVariants()}
+      onLoad={
+        position === 0
+          ? () => {
+              setReady(true);
+            }
+          : undefined
+      }
+      onError={() => {
+        if (position === 0) setReady(true);
+        setBroken((current) => new Set(current).add(image.id));
+      }}
+    />
+  );
+  const thumbImage = (image: ProductGalleryImage) => (
+    <img
+      src={brokenThumbs.has(image.id) ? placeholderSrc : image.urls[320]}
+      srcSet={brokenThumbs.has(image.id) ? undefined : srcSetOf(image, [320, 640])}
+      sizes={THUMB_SIZES}
+      data-photo={image.id}
+      data-kind="thumb"
+      width={THUMB_SIZE}
+      height={THUMB_SIZE}
+      alt=""
+      loading="lazy"
+      fetchPriority="low"
+      decoding="async"
+      className={productGalleryImageVariants()}
+      onError={() => {
+        setBrokenThumbs((current) => new Set(current).add(image.id));
+      }}
+    />
+  );
   return (
     <div
       ref={root}
@@ -227,24 +295,10 @@ export function ProductGallery({
               >
                 {broken.has(image.id) ? (
                   <Placeholder src={placeholderSrc} label={labels.unavailable} />
+                ) : position > 0 && !ready ? (
+                  <noscript>{slideImage(image, position, true)}</noscript>
                 ) : (
-                  <img
-                    src={image.urls[1280]}
-                    srcSet={srcSetOf(image, [320, 640, 1280])}
-                    sizes={sizes}
-                    data-photo={image.id}
-                    data-kind="slide"
-                    alt={image.alt ?? labels.photoAlt(name, position + 1)}
-                    width={image.width ?? 1280}
-                    height={image.height ?? 1280}
-                    loading={position === 0 ? 'eager' : 'lazy'}
-                    fetchPriority={position === 0 ? 'high' : undefined}
-                    decoding="async"
-                    className={productGalleryImageVariants()}
-                    onError={() => {
-                      setBroken((current) => new Set(current).add(image.id));
-                    }}
-                  />
+                  slideImage(image, position, position <= warmed)
                 )}
               </a>
             </li>
@@ -276,21 +330,7 @@ export function ProductGallery({
                   scrollTo(position);
                 }}
               >
-                <img
-                  src={brokenThumbs.has(image.id) ? placeholderSrc : image.urls[320]}
-                  srcSet={brokenThumbs.has(image.id) ? undefined : srcSetOf(image, [320, 640])}
-                  sizes={THUMB_SIZES}
-                  data-photo={image.id}
-                  data-kind="thumb"
-                  alt=""
-                  loading="lazy"
-                  fetchPriority="low"
-                  decoding="async"
-                  className={productGalleryImageVariants()}
-                  onError={() => {
-                    setBrokenThumbs((current) => new Set(current).add(image.id));
-                  }}
-                />
+                {ready ? thumbImage(image) : <noscript>{thumbImage(image)}</noscript>}
               </a>
             </li>
           ))}
@@ -298,7 +338,7 @@ export function ProductGallery({
             <li>
               <a
                 href={`#${slideId(shown)}`}
-                aria-label={labels.viewAll(total)}
+                aria-label={labels.viewAll(total, hiddenCount)}
                 className={productGalleryMoreVariants()}
                 onClick={(event) => {
                   event.preventDefault();

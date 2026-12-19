@@ -30,7 +30,7 @@ export const productGalleryCounterVariants = cva(
 export const productGalleryThumbsVariants = cva('grid grid-cols-5 gap-2');
 
 export const productGalleryThumbVariants = cva(
-  `block aspect-square overflow-hidden rounded-md ${focus}`,
+  `block aspect-square overflow-hidden rounded-md bg-muted ${focus}`,
   {
     variants: {
       active: {
