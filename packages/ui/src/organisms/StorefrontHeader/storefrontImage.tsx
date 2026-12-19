@@ -1,4 +1,4 @@
-/** Optional extras for the store logo; without them the logo renders exactly as before. */
+/** Optional extras for the store logo; the markup only gains `decoding="async"` without them. */
 export interface StorefrontLogoImage {
   /** Widths of the pipeline, such as `…/320.webp 320w, …/640.webp 640w`. */
   logoSrcSet?: string | undefined;
