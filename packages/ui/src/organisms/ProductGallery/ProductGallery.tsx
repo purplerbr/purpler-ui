@@ -190,7 +190,6 @@ export function ProductGallery({
               key={image.id}
               id={slideId(position)}
               data-index={position}
-              role={multiple ? 'group' : undefined}
               aria-roledescription={multiple ? labels.slideRole : undefined}
               aria-label={multiple ? labels.slide(position + 1, total) : undefined}
               className={productGallerySlideVariants()}
@@ -283,7 +282,7 @@ export function ProductGallery({
                   openViewer(shown);
                 }}
               >
-                +{hiddenCount}
+                {`+${hiddenCount}`}
               </a>
             </li>
           ) : null}
