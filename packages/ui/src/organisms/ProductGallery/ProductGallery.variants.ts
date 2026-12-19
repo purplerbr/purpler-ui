@@ -17,7 +17,7 @@ export const productGalleryLinkVariants = cva(
   'relative block size-full rounded-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
 );
 
-export const productGalleryImageVariants = cva('size-full object-cover');
+export const productGalleryImageVariants = cva('relative size-full object-cover');
 
 export const productGalleryPlaceholderVariants = cva(
   'flex size-full items-center justify-center bg-muted'

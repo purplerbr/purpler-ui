@@ -57,6 +57,11 @@ const SCROLL_DEBOUNCE_MS = 250;
 const ACTIVE_RATIO = 0.6;
 
 /** Photos past the server ones have no <img> until the cover settles, only a noscript copy. */
+// Sits under the photo (which is `relative`, so it paints above), until that photo has loaded.
+function PhotoSkeleton({ shown }: { shown: boolean }) {
+  return shown ? <Skeleton className="absolute inset-0 size-full" /> : null;
+}
+
 const isDeferred = (position: number, ready: boolean) => position >= SERVER_PHOTOS && !ready;
 
 /** A link with no <img> yet still needs a name, or it is an unnamed Tab stop. */
@@ -186,6 +191,7 @@ export function ProductGallery({
   const [ready, setReady] = useState(false);
   const [warmed, setWarmed] = useState(0);
   const [broken, setBroken] = useState<ReadonlySet<string>>(new Set());
+  const [loaded, setLoaded] = useState<ReadonlySet<string>>(new Set());
   const [brokenThumbs, setBrokenThumbs] = useState<ReadonlySet<string>>(new Set());
 
   // An image can fail before React attaches `onError`; its `complete` flag still tells.
@@ -251,6 +257,9 @@ export function ProductGallery({
   };
   const shown = total > MAX_THUMBS ? MAX_THUMBS - 1 : total;
   const hiddenCount = total - shown;
+  const markLoaded = (key: string) => {
+    setLoaded((current) => (current.has(key) ? current : new Set(current).add(key)));
+  };
   const slideImage = (image: ProductGalleryImage, position: number, full: boolean) => (
     <img
       src={safeUrl(full ? image.urls[1280] : image.urls[320])}
@@ -265,13 +274,10 @@ export function ProductGallery({
       fetchPriority={position === 0 ? 'high' : 'low'}
       decoding="async"
       className={productGalleryImageVariants()}
-      onLoad={
-        position === 0
-          ? () => {
-              setReady(true);
-            }
-          : undefined
-      }
+      onLoad={() => {
+        if (position === 0) setReady(true);
+        markLoaded(`slide:${image.id}`);
+      }}
       onError={() => {
         if (position === 0) setReady(true);
         setBroken((current) => new Set(current).add(image.id));
@@ -292,6 +298,9 @@ export function ProductGallery({
       fetchPriority="low"
       decoding="async"
       className={productGalleryImageVariants()}
+      onLoad={() => {
+        markLoaded(`thumb:${image.id}`);
+      }}
       onError={() => {
         setBrokenThumbs((current) => new Set(current).add(image.id));
       }}
@@ -348,10 +357,14 @@ export function ProductGallery({
               >
                 {broken.has(image.id) ? (
                   <Placeholder src={placeholderSrc} label={labels.unavailable} />
-                ) : isDeferred(position, ready) ? (
+                ) : position >= SERVER_PHOTOS ? (
                   <>
-                    <Skeleton className="absolute inset-0 size-full" />
-                    <noscript>{slideImage(image, position, true)}</noscript>
+                    <PhotoSkeleton shown={!loaded.has(`slide:${image.id}`)} />
+                    {ready ? (
+                      slideImage(image, position, position <= warmed)
+                    ) : (
+                      <noscript>{slideImage(image, position, true)}</noscript>
+                    )}
                   </>
                 ) : (
                   slideImage(image, position, position <= warmed)
@@ -386,14 +399,8 @@ export function ProductGallery({
                   scrollTo(position);
                 }}
               >
-                {ready ? (
-                  thumbImage(image)
-                ) : (
-                  <>
-                    <Skeleton className="absolute inset-0 size-full" />
-                    <noscript>{thumbImage(image)}</noscript>
-                  </>
-                )}
+                <PhotoSkeleton shown={!loaded.has(`thumb:${image.id}`)} />
+                {ready ? thumbImage(image) : <noscript>{thumbImage(image)}</noscript>}
               </a>
             </li>
           ))}

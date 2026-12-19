@@ -469,13 +469,27 @@ describe('ProductGallery hostile URLs', () => {
 });
 
 describe('ProductGallery loading state', () => {
-  it('shows a skeleton on the unloaded photos and thumbnails, and drops it once they mount', () => {
+  const skeletons = () => document.querySelectorAll('[data-slot="skeleton"]');
+
+  it('shows a skeleton per unloaded photo and thumbnail and keeps it until that image loads', () => {
     render(gallery(7));
-    const skeletons = () => document.querySelectorAll('[data-slot="skeleton"]');
 
     expect(skeletons()).toHaveLength(5 + 4);
     loadCover();
+    expect(skeletons()).toHaveLength(9);
+    for (const img of document.querySelectorAll('img[data-kind="slide"], img[data-kind="thumb"]')) {
+      fireEvent.load(img);
+    }
     expect(skeletons()).toHaveLength(0);
+  });
+
+  it('paints every photo above its skeleton, so a skeleton never covers an image', () => {
+    const html = renderToString(gallery(7));
+
+    for (const tag of html.match(/<img [^>]*>/g) ?? []) {
+      expect(tag).toMatch(/class="[^"]*\brelative\b/);
+    }
+    expect(html).toMatch(/data-slot="skeleton"[^>]*class="[^"]*\babsolute\b/);
   });
 });
 

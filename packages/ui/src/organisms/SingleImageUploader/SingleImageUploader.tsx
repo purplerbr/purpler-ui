@@ -18,6 +18,7 @@ import {
   singleImageUploaderPreviewVariants,
   singleImageUploaderVariants,
 } from './SingleImageUploader.variants';
+import { safeImageSrc } from '../../utils/url';
 
 export type SingleImageUploaderProps = Omit<ComponentProps<'div'>, 'children'> & {
   /** The current image; without it the drop zone shows. */
@@ -142,7 +143,7 @@ export function SingleImageUploader({
           className={singleImageUploaderPreviewVariants()}
         >
           <img
-            src={image.src}
+            src={safeImageSrc(image.src)}
             alt={image.alt || 'Imagem atual'}
             className={singleImageUploaderImageVariants()}
           />

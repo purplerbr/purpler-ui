@@ -21,6 +21,7 @@ import {
   imageUploaderTileVariants,
   imageUploaderVariants,
 } from './ImageUploader.variants';
+import { safeImageSrc } from '../../utils/url';
 
 export type ImageUploaderStatus = 'uploading' | 'processing' | 'ready' | 'error';
 
@@ -259,7 +260,7 @@ export function ImageUploader({
               >
                 <div className="relative">
                   <img
-                    src={image.src}
+                    src={safeImageSrc(image.src)}
                     alt={image.alt || `Imagem ${String(index + 1)}`}
                     draggable={false}
                     className="aspect-square w-full rounded-md bg-muted object-cover"
