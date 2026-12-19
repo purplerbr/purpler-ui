@@ -27,6 +27,8 @@ import {
   productGalleryVariants,
 } from './ProductGallery.variants';
 import { ProductGalleryViewer } from './ProductGalleryViewer';
+import { safeUrl } from '../../utils/url';
+import { Skeleton } from '../../atoms/Skeleton/Skeleton';
 
 export type ProductGalleryProps = Omit<ComponentProps<'div'>, 'children'> & {
   /** Photos already in display order; the first one is the LCP image. */
@@ -251,7 +253,7 @@ export function ProductGallery({
   const hiddenCount = total - shown;
   const slideImage = (image: ProductGalleryImage, position: number, full: boolean) => (
     <img
-      src={full ? image.urls[1280] : image.urls[320]}
+      src={safeUrl(full ? image.urls[1280] : image.urls[320])}
       srcSet={srcSetOf(image, full ? FULL_WIDTHS : LIGHT_WIDTHS)}
       sizes={sizes}
       data-photo={image.id}
@@ -278,7 +280,7 @@ export function ProductGallery({
   );
   const thumbImage = (image: ProductGalleryImage) => (
     <img
-      src={brokenThumbs.has(image.id) ? placeholderSrc : image.urls[320]}
+      src={brokenThumbs.has(image.id) ? placeholderSrc : safeUrl(image.urls[320])}
       srcSet={brokenThumbs.has(image.id) ? undefined : srcSetOf(image, [320, 640])}
       sizes={THUMB_SIZES}
       data-photo={image.id}
@@ -329,7 +331,7 @@ export function ProductGallery({
                 ref={(node) => {
                   links.current[position] = node;
                 }}
-                href={image.urls[1280]}
+                href={safeUrl(image.urls[1280])}
                 data-gallery-link=""
                 aria-label={deferredLabel(
                   image,
@@ -347,7 +349,10 @@ export function ProductGallery({
                 {broken.has(image.id) ? (
                   <Placeholder src={placeholderSrc} label={labels.unavailable} />
                 ) : isDeferred(position, ready) ? (
-                  <noscript>{slideImage(image, position, true)}</noscript>
+                  <>
+                    <Skeleton className="absolute inset-0 size-full" />
+                    <noscript>{slideImage(image, position, true)}</noscript>
+                  </>
                 ) : (
                   slideImage(image, position, position <= warmed)
                 )}
@@ -381,7 +386,14 @@ export function ProductGallery({
                   scrollTo(position);
                 }}
               >
-                {ready ? thumbImage(image) : <noscript>{thumbImage(image)}</noscript>}
+                {ready ? (
+                  thumbImage(image)
+                ) : (
+                  <>
+                    <Skeleton className="absolute inset-0 size-full" />
+                    <noscript>{thumbImage(image)}</noscript>
+                  </>
+                )}
               </a>
             </li>
           ))}

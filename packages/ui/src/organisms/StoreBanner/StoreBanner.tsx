@@ -14,6 +14,7 @@ import {
   storeBannerVariants,
   type StoreBannerVariant,
 } from './StoreBanner.variants';
+import { safeUrl } from '../../utils/url';
 
 export interface StoreBannerItem {
   /** Image from md up, recommended 3:1; it falls back here when there is no `desktopSrcSet`. */
@@ -60,11 +61,11 @@ function Banner({
     <picture className="block h-full">
       <source
         media="(min-width: 48rem)"
-        srcSet={banner.desktopSrcSet ?? banner.desktopSrc}
+        srcSet={banner.desktopSrcSet ?? safeUrl(banner.desktopSrc)}
         sizes={sizes}
       />
       <img
-        src={banner.mobileSrc}
+        src={safeUrl(banner.mobileSrc)}
         srcSet={banner.mobileSrcSet}
         sizes="100vw"
         alt={banner.alt}

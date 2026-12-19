@@ -1,3 +1,5 @@
+import { safeSrcSetUrl } from '../../utils/url';
+
 export interface ProductGalleryImage {
   /** Stable key of the photo in the app. */
   id: string;
@@ -57,5 +59,9 @@ export const DEFAULT_PRODUCT_GALLERY_LABELS: ProductGalleryLabels = {
 };
 
 export function srcSetOf({ urls }: ProductGalleryImage, widths: readonly (320 | 640 | 1280)[]) {
-  return widths.map((width) => `${urls[width]} ${width}w`).join(', ');
+  const candidates = widths.flatMap((width) => {
+    const url = safeSrcSetUrl(urls[width]);
+    return url ? [`${url} ${width}w`] : [];
+  });
+  return candidates.length > 0 ? candidates.join(', ') : undefined;
 }

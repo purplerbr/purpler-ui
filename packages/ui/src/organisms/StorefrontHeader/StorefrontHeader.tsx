@@ -45,6 +45,7 @@ import {
   type StorefrontHeaderSurface,
   type StorefrontHeaderVariant,
 } from './StorefrontHeader.variants';
+import { safeUrl } from '../../utils/url';
 
 export interface StorefrontLink {
   href: string;
@@ -388,7 +389,7 @@ function PatternTiles({ src }: { src: string }) {
     <svg aria-hidden="true" focusable="false" className="absolute inset-0 -z-10 size-full">
       <defs>
         <pattern id={id} width={PATTERN_TILE} height={PATTERN_TILE} patternUnits="userSpaceOnUse">
-          <image href={src} width={PATTERN_TILE} height={PATTERN_TILE} />
+          <image href={safeUrl(src)} width={PATTERN_TILE} height={PATTERN_TILE} />
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill={`url(#${id})`} />
@@ -496,7 +497,7 @@ function IllustratedBars(props: IllustratedBarsProps) {
                     children: (
                       <>
                         <img
-                          src={imageSrc}
+                          src={safeUrl(imageSrc)}
                           srcSet={imageSrcSet}
                           sizes={imageSrcSet ? SHORTCUT_SIZES : undefined}
                           alt=""

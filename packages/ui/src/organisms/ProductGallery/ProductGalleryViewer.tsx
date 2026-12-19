@@ -18,6 +18,7 @@ import {
   type ProductGalleryImage,
   type ProductGalleryLabels,
 } from './ProductGallery.labels';
+import { safeUrl } from '../../utils/url';
 
 const SWIPE_DISTANCE = 50;
 const SWIPE_RATIO = 1.5;
@@ -45,8 +46,8 @@ function wrap(index: number, total: number) {
 function preload(image: ProductGalleryImage) {
   const probe = new Image();
   probe.sizes = '100vw';
-  probe.srcset = srcSetOf(image, [640, 1280]);
-  probe.src = image.urls[1280];
+  probe.srcset = srcSetOf(image, [640, 1280]) ?? '';
+  probe.src = safeUrl(image.urls[1280]) ?? '';
 }
 
 // Decided from the 1x box and the file width, never from `load`: zoom swaps `sizes` and reloads.
@@ -200,7 +201,7 @@ function ViewerContent({
             {image && !broken ? (
               <img
                 key={image.id}
-                src={image.urls[1280]}
+                src={safeUrl(image.urls[1280])}
                 srcSet={srcSetOf(image, [640, 1280])}
                 sizes={isZoomed ? '200vw' : '100vw'}
                 alt={labels.viewerPhotoAlt(name, index + 1, total)}
@@ -257,7 +258,7 @@ function ViewerContent({
                   }}
                 >
                   <img
-                    src={failedThumbs.has(position) ? placeholderSrc : item.urls[320]}
+                    src={failedThumbs.has(position) ? placeholderSrc : safeUrl(item.urls[320])}
                     alt=""
                     loading="lazy"
                     decoding="async"

@@ -14,6 +14,7 @@ import {
   productCardVariants,
   type ProductCardVariants,
 } from './ProductCard.variants';
+import { safeUrl } from '../../utils/url';
 
 // Photo width: half the viewport minus the section padding, the gap and the card padding.
 const GRID_SIZES = '(min-width: 48rem) min(25vw, 15rem), calc(50vw - 2.875rem)';
@@ -131,7 +132,7 @@ export function ProductCard({
     >
       {/* The name already says what the photo shows, and it is the link text. */}
       <img
-        src={product.imageSrc}
+        src={safeUrl(product.imageSrc)}
         srcSet={product.imageSrcSet}
         sizes={imageSizes}
         alt=""

@@ -9,6 +9,7 @@ import {
   type StorefrontRenderLink,
 } from '../StorefrontHeader/StorefrontHeader';
 import { planCardImageVariants, planCardVariants } from './PlanCard.variants';
+import { safeUrl } from '../../utils/url';
 
 export type PlanCardCycle = 'monthly' | 'quarterly' | 'semiannual' | 'annual';
 
@@ -67,7 +68,7 @@ export function PlanCard({
     >
       {/* The name already says what the cover shows. */}
       <img
-        src={plan.imageSrc}
+        src={safeUrl(plan.imageSrc)}
         srcSet={plan.imageSrcSet}
         sizes={imageSizes}
         alt=""

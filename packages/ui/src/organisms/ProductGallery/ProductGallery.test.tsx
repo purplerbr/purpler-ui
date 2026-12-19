@@ -426,6 +426,59 @@ describe('ProductGallery photo loading', () => {
   });
 });
 
+describe('ProductGallery hostile URLs', () => {
+  const HOSTILE = [
+    'javascript:alert(1)',
+    'x, https://evil.example/x.jpg 2w',
+    'a b',
+    'data:image/svg+xml,<svg onload=alert(1)>',
+  ];
+  const evil = (url: string): ProductGalleryImage => ({
+    id: 'e1',
+    urls: { 320: url, 640: url, 1280: url },
+    alt: '</noscript><script>alert(1)</script>',
+  });
+
+  it.each(HOSTILE)('emits no href, src or candidate for %s', (url) => {
+    const html = renderToString(gallery(2, { images: [evil(url), { ...evil(url), id: 'e2' }] }));
+
+    expect(html).not.toMatch(/\shref="(?!#)/);
+    expect(html).not.toContain('javascript:');
+    expect(html).not.toContain('evil.example');
+    expect(html).not.toContain('data:image');
+    expect(html).not.toMatch(/\ssrc="(?!\/placeholder)/);
+    expect(html).not.toMatch(/srcSet="/);
+  });
+
+  it('keeps the safe candidates of a photo and drops only the hostile one', () => {
+    const image: ProductGalleryImage = {
+      id: 'm',
+      urls: { 320: '/img/m/320.webp', 640: 'a, b 2w', 1280: 'https://cdn.example/m/1280.webp' },
+    };
+    const html = renderToString(gallery(1, { images: [image] }));
+
+    expect(html).toContain('srcSet="/img/m/320.webp 320w, https://cdn.example/m/1280.webp 1280w"');
+  });
+
+  it('keeps a hostile name or alt inert in the server HTML', () => {
+    const html = renderToString(gallery(3, { name: '</noscript><script>alert(1)</script>' }));
+
+    expect(html).not.toContain('<script>');
+    expect(html).not.toContain('</noscript><script');
+  });
+});
+
+describe('ProductGallery loading state', () => {
+  it('shows a skeleton on the unloaded photos and thumbnails, and drops it once they mount', () => {
+    render(gallery(7));
+    const skeletons = () => document.querySelectorAll('[data-slot="skeleton"]');
+
+    expect(skeletons()).toHaveLength(5 + 4);
+    loadCover();
+    expect(skeletons()).toHaveLength(0);
+  });
+});
+
 describe('ProductGallery viewer', () => {
   const dialog = () => screen.getByRole('dialog', { name: 'Fotos de Matriz Safari' });
   const position = () => within(dialog()).getByRole('status');
