@@ -257,6 +257,19 @@ export type {
   ProductCardVariants,
 } from './organisms/ProductCard';
 export {
+  DEFAULT_PRODUCT_GALLERY_LABELS,
+  ProductGallery,
+  productGalleryMoreVariants,
+  productGalleryStripVariants,
+  productGalleryThumbVariants,
+  productGalleryVariants,
+} from './organisms/ProductGallery';
+export type {
+  ProductGalleryImage,
+  ProductGalleryLabels,
+  ProductGalleryProps,
+} from './organisms/ProductGallery';
+export {
   PRODUCT_SHOWCASE_VARIANTS,
   ProductShowcase,
   productShowcaseListVariants,
