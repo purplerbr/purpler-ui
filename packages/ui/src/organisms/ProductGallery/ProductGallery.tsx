@@ -93,15 +93,13 @@ function useActiveSlide(
   return [active, setActive] as const;
 }
 
-// Announces the position once the scroll settles, and never on the first render.
+// Announces only a real change of photo, never the first value (mount, hydration, StrictMode).
 function useAnnouncement(active: number, enabled: boolean) {
   const [announced, setAnnounced] = useState<number | null>(null);
-  const first = useRef(true);
+  const previous = useRef(active);
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    if (previous.current === active) return;
+    previous.current = active;
     if (!enabled) return;
     const timer = setTimeout(() => {
       setAnnounced(active);
@@ -133,11 +131,27 @@ export function ProductGallery({
   const announced = useAnnouncement(active, hydrated && multiple);
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerIndex, setViewerIndex] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
   const [broken, setBroken] = useState<ReadonlySet<string>>(new Set());
+  const [brokenThumbs, setBrokenThumbs] = useState<ReadonlySet<string>>(new Set());
+
+  // An image can fail before React attaches `onError`; its `complete` flag still tells.
+  useEffect(() => {
+    for (const img of root.current?.querySelectorAll('img[data-photo]') ?? []) {
+      if (!(img instanceof HTMLImageElement) || !img.complete || img.naturalWidth > 0) continue;
+      const id = img.dataset.photo ?? '';
+      const mark = img.dataset.kind === 'thumb' ? setBrokenThumbs : setBroken;
+      mark((current) => new Set(current).add(id));
+    }
+  }, [images]);
 
   if (total === 0) {
     return (
-      <div className={cn(productGalleryVariants(), className)} {...props}>
+      <div
+        data-slot="product-gallery"
+        className={cn(productGalleryVariants(), className)}
+        {...props}
+      >
         <div className="aspect-square w-full overflow-hidden rounded-md">
           <Placeholder src={placeholderSrc} />
         </div>
@@ -154,7 +168,7 @@ export function ProductGallery({
     if (!list) return;
     list.scrollTo({
       left: position * list.clientWidth,
-      behavior: instant || reducedMotion() ? 'auto' : 'smooth',
+      behavior: instant ? 'instant' : reducedMotion() ? 'auto' : 'smooth',
     });
   };
   const openViewer = (position: number) => {
@@ -171,7 +185,12 @@ export function ProductGallery({
   const hiddenCount = total - shown;
 
   return (
-    <div data-slot="product-gallery" className={cn(productGalleryVariants(), className)} {...props}>
+    <div
+      ref={root}
+      data-slot="product-gallery"
+      className={cn(productGalleryVariants(), className)}
+      {...props}
+    >
       <section
         aria-roledescription={multiple ? labels.carousel : undefined}
         aria-label={labels.gallery(name)}
@@ -213,6 +232,8 @@ export function ProductGallery({
                     src={image.urls[1280]}
                     srcSet={srcSetOf(image, [320, 640, 1280])}
                     sizes={sizes}
+                    data-photo={image.id}
+                    data-kind="slide"
                     alt={image.alt ?? labels.photoAlt(name, position + 1)}
                     width={image.width ?? 1280}
                     height={image.height ?? 1280}
@@ -256,16 +277,18 @@ export function ProductGallery({
                 }}
               >
                 <img
-                  src={broken.has(image.id) ? placeholderSrc : image.urls[320]}
-                  srcSet={broken.has(image.id) ? undefined : srcSetOf(image, [320, 640])}
+                  src={brokenThumbs.has(image.id) ? placeholderSrc : image.urls[320]}
+                  srcSet={brokenThumbs.has(image.id) ? undefined : srcSetOf(image, [320, 640])}
                   sizes={THUMB_SIZES}
+                  data-photo={image.id}
+                  data-kind="thumb"
                   alt=""
                   loading="lazy"
                   fetchPriority="low"
                   decoding="async"
                   className={productGalleryImageVariants()}
                   onError={() => {
-                    setBroken((current) => new Set(current).add(image.id));
+                    setBrokenThumbs((current) => new Set(current).add(image.id));
                   }}
                 />
               </a>

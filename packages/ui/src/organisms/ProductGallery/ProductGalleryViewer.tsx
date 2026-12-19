@@ -1,13 +1,6 @@
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { Dialog } from 'radix-ui';
-import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type PointerEvent,
-  type SyntheticEvent,
-} from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Text } from '../../atoms/Text/Text';
 import { useScrollLock } from '../../utils/scrollLock';
 import {
@@ -56,12 +49,13 @@ function preload(image: ProductGalleryImage) {
   probe.src = image.urls[1280];
 }
 
-function canZoomImage(img: HTMLImageElement) {
-  const { naturalWidth, naturalHeight, clientWidth, clientHeight } = img;
-  if (!naturalWidth || !naturalHeight) return false;
+// Decided from the 1x box and the file width, never from `load`: zoom swaps `sizes` and reloads.
+function canZoomPhoto(stage: HTMLElement, photo: ProductGalleryImage) {
+  const fileWidth = photo.width ?? 1280;
+  const fileHeight = photo.height ?? 1280;
   // object-contain: the photo is shown at the smaller of the two fits, not at the box width.
-  const shown = Math.min(clientWidth, (clientHeight * naturalWidth) / naturalHeight);
-  return naturalWidth >= ZOOM_MIN_RATIO * shown;
+  const shown = Math.min(stage.clientWidth, (stage.clientHeight * fileWidth) / fileHeight);
+  return shown > 0 && fileWidth >= ZOOM_MIN_RATIO * shown;
 }
 
 function ViewerContent({
@@ -76,15 +70,17 @@ function ViewerContent({
   useScrollLock();
   const total = images.length;
   const [zoomed, setZoomed] = useState(false);
-  const [canZoom, setCanZoom] = useState(false);
   const [failed, setFailed] = useState<ReadonlySet<number>>(new Set());
+  const [failedThumbs, setFailedThumbs] = useState<ReadonlySet<number>>(new Set());
+  // State, not a ref: Radix mounts the content after the first commit, so the effect must re-run.
+  const [stage, setStage] = useState<HTMLDivElement | null>(null);
+  const close = useRef<HTMLButtonElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const thumbs = useRef<(HTMLButtonElement | null)[]>([]);
   const image = images[index];
 
   const go = (target: number) => {
     setZoomed(false);
-    setCanZoom(false);
     onIndexChange(wrap(target, total));
   };
 
@@ -124,6 +120,8 @@ function ViewerContent({
     setZoomed((value) => !value);
   };
   const broken = failed.has(index);
+  // The 1x box does not change with the zoom, so reading it while rendering is stable.
+  const canZoom = Boolean(stage && image && !broken && canZoomPhoto(stage, image));
   const isZoomed = zoomed && canZoom;
 
   return (
@@ -137,6 +135,11 @@ function ViewerContent({
         data-slot="product-gallery-viewer"
         className={productGalleryViewerVariants()}
         onKeyDown={onKeyDown}
+        onOpenAutoFocus={(event) => {
+          // The zoom button can come first in the DOM; the focus still starts on Close.
+          event.preventDefault();
+          close.current?.focus();
+        }}
         onCloseAutoFocus={onCloseAutoFocus}
       >
         <Dialog.Title className="sr-only">{labels.viewerTitle(name)}</Dialog.Title>
@@ -162,6 +165,7 @@ function ViewerContent({
               </button>
             ) : null}
             <Dialog.Close
+              ref={close}
               className={productGalleryViewerButtonVariants()}
               aria-label={labels.close}
             >
@@ -173,6 +177,7 @@ function ViewerContent({
           {/* The zoom button is the keyboard path; double click and swipe are pointer shortcuts. */}
           {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
           <div
+            ref={setStage}
             data-slot="product-gallery-stage"
             className={productGalleryStageVariants({ zoomed: isZoomed })}
             onPointerDown={(event) => {
@@ -202,9 +207,6 @@ function ViewerContent({
                 decoding="async"
                 draggable={false}
                 className={productGalleryViewerImageVariants({ zoomed: isZoomed })}
-                onLoad={(event: SyntheticEvent<HTMLImageElement>) => {
-                  setCanZoom(canZoomImage(event.currentTarget));
-                }}
                 onError={() => {
                   setFailed((current) => new Set(current).add(index));
                 }}
@@ -247,17 +249,22 @@ function ViewerContent({
                   }}
                   aria-label={labels.thumbnail(position + 1, total)}
                   aria-current={position === index ? 'true' : undefined}
+                  // Roving tabindex: the arrows already move between photos, so Tab skips the strip.
+                  tabIndex={position === index ? 0 : -1}
                   className={productGalleryViewerThumbVariants({ active: position === index })}
                   onClick={() => {
                     go(position);
                   }}
                 >
                   <img
-                    src={failed.has(position) ? placeholderSrc : item.urls[320]}
+                    src={failedThumbs.has(position) ? placeholderSrc : item.urls[320]}
                     alt=""
                     loading="lazy"
                     decoding="async"
                     className={productGalleryImageVariants()}
+                    onError={() => {
+                      setFailedThumbs((current) => new Set(current).add(position));
+                    }}
                   />
                 </button>
               </li>

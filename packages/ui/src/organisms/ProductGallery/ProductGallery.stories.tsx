@@ -22,6 +22,37 @@ function photos(count: number): ProductGalleryImage[] {
   });
 }
 
+// Real JPEGs at 320, 640 and 1280 px, drawn once in the browser: the zoom and the srcset need
+// rasters with an intrinsic size, which the SVG stand-ins above do not have.
+function raster(position: number, size: number) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext('2d');
+  if (!context) return stand(position, size, size);
+  const shade = SHADES[position % SHADES.length] ?? 100;
+  context.fillStyle = palette.brand[shade].hex;
+  context.fillRect(0, 0, size, size);
+  context.fillStyle = palette.brand[900].hex;
+  context.font = `${Math.round(size / 3)}px sans-serif`;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText(String(position), size / 2, size / 2);
+  return canvas.toDataURL('image/jpeg', 0.8);
+}
+
+function rasterPhotos(count: number): ProductGalleryImage[] {
+  return Array.from({ length: count }, (_, index) => {
+    const position = index + 1;
+    const urls = {
+      320: raster(position, 320),
+      640: raster(position, 640),
+      1280: raster(position, 1280),
+    };
+    return { id: `raster-${position}`, urls, width: 1280, height: 1280 };
+  });
+}
+
 const BROKEN = '/nao-existe/foto.webp';
 const PLACEHOLDER = stand(0, 4, 4);
 
@@ -82,6 +113,18 @@ export const TwoPhotos: Story = { args: { images: photos(2) } };
 export const FivePhotos: Story = { args: { images: photos(5) } };
 
 export const ManyPhotos: Story = { args: { images: photos(25) } };
+
+export const Raster: Story = {
+  args: { images: rasterPhotos(7) },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Fotos JPEG reais de 320, 640 e 1280 px com `width` e `height`: aqui o zoom 2× aparece no visualizador.',
+      },
+    },
+  },
+};
 
 export const NoPhotos: Story = { args: { images: [] } };
 
