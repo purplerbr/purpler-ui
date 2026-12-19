@@ -192,6 +192,10 @@
       "types": "./dist/organisms/ProductCard/index.d.ts",
       "import": "./dist/organisms/ProductCard/index.js"
     },
+    "./product-gallery": {
+      "types": "./dist/organisms/ProductGallery/index.d.ts",
+      "import": "./dist/organisms/ProductGallery/index.js"
+    },
     "./product-showcase": {
       "types": "./dist/organisms/ProductShowcase/index.d.ts",
       "import": "./dist/organisms/ProductShowcase/index.js"
