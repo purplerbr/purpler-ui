@@ -10,6 +10,7 @@ import {
   type StorefrontRenderLink,
 } from '../StorefrontHeader/StorefrontHeader';
 import { storefrontSocialIconVariants } from '../StorefrontHeader/StorefrontHeader.variants';
+import { LogoImage, type StorefrontLogoImage } from '../StorefrontHeader/storefrontImage';
 import {
   storefrontFooterInnerVariants,
   storefrontFooterLinkVariants,
@@ -22,26 +23,27 @@ export interface StorefrontFooterColumn {
   links: readonly StorefrontLink[];
 }
 
-export type StorefrontFooterProps = ComponentProps<'footer'> & {
-  variant?: StorefrontFooterVariant;
-  storeName: string;
-  logoSrc?: string;
-  homeHref: string;
-  /** Store pages, such as "Páginas" and "Ajuda"; `centered` and `minimal` show the links in one row. */
-  columns: readonly StorefrontFooterColumn[];
-  /** External profiles, such as Instagram and WhatsApp, as plain links. */
-  socialLinks?: readonly StorefrontLink[];
-  /** Title of the social column in `columns`. */
-  socialTitle?: string;
-  /** Last line, such as the copyright. */
-  note?: string;
-  renderLink?: StorefrontRenderLink;
-  /** Accessible name of the nav landmark. */
-  navLabel?: string;
-  /** `wave`: profile links, built by the app; each round button shows only when given. */
-  instagramHref?: string;
-  whatsappHref?: string;
-};
+export type StorefrontFooterProps = ComponentProps<'footer'> &
+  StorefrontLogoImage & {
+    variant?: StorefrontFooterVariant;
+    storeName: string;
+    logoSrc?: string;
+    homeHref: string;
+    /** Store pages, such as "Páginas" and "Ajuda"; `centered` and `minimal` show the links in one row. */
+    columns: readonly StorefrontFooterColumn[];
+    /** External profiles, such as Instagram and WhatsApp, as plain links. */
+    socialLinks?: readonly StorefrontLink[];
+    /** Title of the social column in `columns`. */
+    socialTitle?: string;
+    /** Last line, such as the copyright. */
+    note?: string;
+    renderLink?: StorefrontRenderLink;
+    /** Accessible name of the nav landmark. */
+    navLabel?: string;
+    /** `wave`: profile links, built by the app; each round button shows only when given. */
+    instagramHref?: string;
+    whatsappHref?: string;
+  };
 
 // Fixed in the lib, never a prop, and with nothing that names the store (security review).
 const PURPLER_HREF = 'https://purpler.com.br';
@@ -120,6 +122,7 @@ function LinkList({
 interface WaveContentProps {
   storeName: string;
   logoSrc: string | undefined;
+  logoImage: StorefrontLogoImage;
   homeHref: string;
   columns: readonly StorefrontFooterColumn[];
   socialLinks: readonly StorefrontLink[];
@@ -141,7 +144,13 @@ function WaveContent(props: WaveContentProps) {
           'w-fit font-display text-title-2 font-bold md:self-center [&_img]:h-28 [&_img]:w-auto md:[&_img]:h-36'
         ),
         children: props.logoSrc ? (
-          <img src={props.logoSrc} alt={props.storeName} />
+          <LogoImage
+            {...props.logoImage}
+            src={props.logoSrc}
+            alt={props.storeName}
+            heightRem={[7, 9]}
+            lazy
+          />
         ) : (
           props.storeName
         ),
@@ -183,6 +192,10 @@ export function StorefrontFooter({
   variant = 'columns',
   storeName,
   logoSrc,
+  logoSrcSet,
+  logoWidth,
+  logoHeight,
+  logoSizes,
   homeHref,
   columns,
   socialLinks = [],
@@ -194,6 +207,7 @@ export function StorefrontFooter({
   whatsappHref,
   ...props
 }: StorefrontFooterProps) {
+  const logoImage = { logoSrcSet, logoWidth, logoHeight, logoSizes };
   const pages = columns.flatMap((column) => column.links);
 
   if (variant === 'wave') {
@@ -210,6 +224,7 @@ export function StorefrontFooter({
           <WaveContent
             storeName={storeName}
             logoSrc={logoSrc}
+            logoImage={logoImage}
             homeHref={homeHref}
             columns={columns}
             socialLinks={socialLinks}
@@ -246,7 +261,11 @@ export function StorefrontFooter({
                 storefrontFooterLinkVariants(),
                 'w-fit self-start font-display text-title-3 font-bold [&_img]:h-12 [&_img]:w-auto'
               ),
-              children: logoSrc ? <img src={logoSrc} alt={storeName} /> : storeName,
+              children: logoSrc ? (
+                <LogoImage {...logoImage} src={logoSrc} alt={storeName} heightRem={[3, 3]} lazy />
+              ) : (
+                storeName
+              ),
             })}
         {variant === 'columns' ? (
           <nav aria-label={navLabel} className="grid gap-8 sm:grid-cols-3 md:col-span-3">

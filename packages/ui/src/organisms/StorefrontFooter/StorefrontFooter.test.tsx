@@ -29,6 +29,42 @@ const PROPS: StorefrontFooterProps = {
   note: '© 2026 Ateliê Fio de Seda',
 };
 
+describe('StorefrontFooter logo image', () => {
+  it.each([
+    ['columns', '(min-width: 48rem) 6rem, 6rem'],
+    ['wave', '(min-width: 48rem) 18rem, 14rem'],
+  ] as const)('%s sizes the logo and loads it lazily with low priority', (variant, sizes) => {
+    render(
+      <StorefrontFooter
+        {...PROPS}
+        variant={variant}
+        logoSrc="/logo/640.webp"
+        logoSrcSet="/logo/320.webp 320w, /logo/640.webp 640w"
+        logoWidth={640}
+        logoHeight={320}
+      />
+    );
+    const logo = screen.getByRole('img', { name: 'Ateliê Fio de Seda' });
+
+    expect(logo).toHaveAttribute('srcset', '/logo/320.webp 320w, /logo/640.webp 640w');
+    expect(logo).toHaveAttribute('sizes', sizes);
+    expect(logo).toHaveAttribute('width', '640');
+    expect(logo).toHaveAttribute('height', '320');
+    expect(logo).toHaveAttribute('loading', 'lazy');
+    expect(logo).toHaveAttribute('fetchpriority', 'low');
+    expect(logo).toHaveAttribute('decoding', 'async');
+  });
+
+  it('keeps a bare logo free of srcset and sizes', () => {
+    render(<StorefrontFooter {...PROPS} logoSrc="/logo.webp" />);
+    const logo = screen.getByRole('img', { name: 'Ateliê Fio de Seda' });
+
+    expect(logo).not.toHaveAttribute('srcset');
+    expect(logo).not.toHaveAttribute('sizes');
+    expect(logo).not.toHaveAttribute('width');
+  });
+});
+
 describe('StorefrontFooter', () => {
   it('lists the variants the API validates against', () => {
     expect(STOREFRONT_FOOTER_VARIANTS).toEqual(['columns', 'centered', 'minimal', 'wave']);

@@ -91,6 +91,87 @@ describe('StorefrontHeader', () => {
     );
   });
 
+  it('keeps the logo without srcset, sizes or dimensions when the store gives none', () => {
+    render(<StorefrontHeader {...PROPS} logoSrc="/logo.webp" />);
+    const logo = screen.getByRole('img', { name: 'Ateliê Fio de Seda' });
+
+    expect(logo).not.toHaveAttribute('srcset');
+    expect(logo).not.toHaveAttribute('sizes');
+    expect(logo).not.toHaveAttribute('width');
+    expect(logo).toHaveAttribute('decoding', 'async');
+  });
+
+  it('sizes the logo by the ratio at its fixed height, with the box reserved', () => {
+    const { rerender } = render(
+      <StorefrontHeader
+        {...PROPS}
+        logoSrc="/logo/640.webp"
+        logoSrcSet="/logo/320.webp 320w, /logo/640.webp 640w"
+        logoWidth={640}
+        logoHeight={320}
+      />
+    );
+    const logo = () => screen.getByRole('img', { name: 'Ateliê Fio de Seda' });
+
+    expect(logo()).toHaveAttribute('srcset', '/logo/320.webp 320w, /logo/640.webp 640w');
+    expect(logo()).toHaveAttribute('sizes', '(min-width: 48rem) 6rem, 5rem');
+    expect(logo()).toHaveAttribute('width', '640');
+    expect(logo()).toHaveAttribute('height', '320');
+    expect(logo()).not.toHaveAttribute('loading');
+
+    rerender(
+      <StorefrontHeader
+        {...ILLUSTRATED}
+        logoSrc="/logo/640.webp"
+        logoSrcSet="/logo/320.webp 320w, /logo/640.webp 640w"
+        logoWidth={640}
+        logoHeight={556}
+        logoSizes="8rem"
+      />
+    );
+    expect(logo()).toHaveAttribute('sizes', '8rem');
+  });
+
+  it('illustrated sizes the logo for its 7rem and 10rem heights', () => {
+    render(
+      <StorefrontHeader
+        {...ILLUSTRATED}
+        logoSrc="/logo/640.webp"
+        logoSrcSet="/logo/320.webp 320w, /logo/640.webp 640w"
+        logoWidth={640}
+        logoHeight={640}
+      />
+    );
+
+    expect(screen.getByRole('img', { name: 'Ateliê Fio de Seda' })).toHaveAttribute(
+      'sizes',
+      '(min-width: 48rem) 10rem, 7rem'
+    );
+  });
+
+  it('illustrated shortcut photos take srcset and sizes only when given, never lazily', () => {
+    render(
+      <StorefrontHeader
+        {...ILLUSTRATED}
+        shortcuts={[
+          { href: '/a', label: 'A', imageSrc: '/a/640.webp', imageSrcSet: '/a/320.webp 320w' },
+          { href: '/b', label: 'B', imageSrc: '/b.webp' },
+        ]}
+      />
+    );
+    const [first, second] = screen
+      .getAllByRole('link', { name: /^[AB]$/ })
+      .map((link) => link.querySelector('img'));
+
+    expect(first).toHaveAttribute('srcset', '/a/320.webp 320w');
+    expect(first).toHaveAttribute('sizes', '(min-width: 48rem) 6rem, 5rem');
+    expect(first).toHaveAttribute('decoding', 'async');
+    expect(first).toHaveAttribute('fetchpriority', 'low');
+    expect(first).not.toHaveAttribute('loading');
+    expect(second).not.toHaveAttribute('srcset');
+    expect(second).not.toHaveAttribute('sizes');
+  });
+
   it('uses the logo image, named by the store, when there is one', () => {
     render(<StorefrontHeader {...PROPS} logoSrc="/logo.webp" />);
 

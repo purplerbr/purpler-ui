@@ -93,6 +93,11 @@ const meta = {
         '`{ name, priceCents, compareAtPriceCents?, imageSrc, imageSrcSet?, href }`, em centavos',
     },
     onAddToCart: { control: false, description: 'Mostra “Adicionar ao carrinho” em cada card' },
+    priorityCount: {
+      control: 'number',
+      description:
+        'Quantas primeiras fotos carregam já (vitrine acima da dobra); as demais ficam `lazy`',
+    },
     renderLink: { control: false, description: 'Renderiza os links (ex.: `Link`)' },
   },
   parameters: {

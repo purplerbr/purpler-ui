@@ -16,6 +16,8 @@ const FULL_PRICE: ProductCardProduct = {
 
 const PRODUCT: ProductCardProduct = { ...FULL_PRICE, compareAtPriceCents: 1990 };
 
+const GRID = '(min-width: 48rem) min(25vw, 15rem), calc(50vw - 2.875rem)';
+
 describe('ProductCard', () => {
   it('links the name to the product and reads the offer as “De … por …”', () => {
     render(<ProductCard product={PRODUCT} />);
@@ -69,9 +71,20 @@ describe('ProductCard', () => {
 
     expect(img).toHaveAttribute('src', PRODUCT.imageSrc);
     expect(img).toHaveAttribute('srcset', PRODUCT.imageSrcSet);
-    expect(img).toHaveAttribute('sizes', '(min-width: 48rem) 25vw, 50vw');
+    expect(img).toHaveAttribute('sizes', GRID);
     expect(img).toHaveAttribute('alt', '');
     expect(img).toHaveAttribute('loading', 'lazy');
+    expect(img).toHaveAttribute('fetchpriority', 'low');
+    expect(img).toHaveAttribute('decoding', 'async');
+  });
+
+  it('imagePriority loads the photo at once with the default fetch priority', () => {
+    render(<ProductCard product={PRODUCT} imagePriority />);
+    const img = screen.getByRole('article').querySelector('img');
+
+    expect(img).toHaveAttribute('loading', 'eager');
+    expect(img).not.toHaveAttribute('fetchpriority');
+    expect(img).toHaveAttribute('decoding', 'async');
   });
 
   it('adds to the cart with the keyboard, describing the button by the product', async () => {
@@ -105,7 +118,10 @@ describe('ProductCard', () => {
     expect(screen.getByRole('heading', { level: 4 })).toBeInTheDocument();
     expect(screen.getByText('Promoção')).toBeInTheDocument();
     expect(screen.getByRole('article').querySelector('p')?.textContent).toContain('Antes');
-    expect(screen.getByRole('article').querySelector('img')).toHaveAttribute('sizes', '7rem');
+    expect(screen.getByRole('article').querySelector('img')).toHaveAttribute(
+      'sizes',
+      '(min-width: 48rem) 7rem, 6rem'
+    );
   });
 
   it('hands the product id back to the cart handler', async () => {
@@ -144,7 +160,7 @@ describe('ProductCard', () => {
 
     expect(within(card).getByText('Oferta!')).toBeInTheDocument();
     expect(card.querySelector('p')?.textContent).toBe(`DeR$${NBSP}19,90porR$${NBSP}14,90`);
-    expect(card.querySelector('img')).toHaveAttribute('sizes', '(min-width: 48rem) 25vw, 50vw');
+    expect(card.querySelector('img')).toHaveAttribute('sizes', GRID);
     expect(
       within(card).getByRole('button', { name: 'Adicionar ao carrinho' })
     ).toHaveAccessibleDescription(PRODUCT.name);
