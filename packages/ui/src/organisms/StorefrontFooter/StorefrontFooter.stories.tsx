@@ -64,6 +64,20 @@ const meta = {
     },
     storeName: { control: 'text', description: 'Nome da loja; vira o texto alternativo do logo' },
     logoSrc: { control: 'text', description: 'Logo da loja; sem ele, o nome aparece em texto' },
+    logoSrcSet: {
+      control: 'text',
+      description:
+        'Larguras do pipeline do logo (`…/320.webp 320w, …/640.webp 640w`); com `logoWidth` e `logoHeight`, o `sizes` sai da proporção',
+    },
+    logoWidth: {
+      control: 'number',
+      description: 'Largura intrínseca do `logoSrc`; reserva a caixa, sem salto de layout',
+    },
+    logoHeight: { control: 'number', description: 'Altura intrínseca do `logoSrc`' },
+    logoSizes: {
+      control: 'text',
+      description: 'Substitui o `sizes` calculado pela proporção do logo',
+    },
     columns: { control: 'object', description: 'Grupos de páginas, como “Páginas” e “Ajuda”' },
     socialLinks: { control: 'object', description: 'Redes, em links comuns' },
     socialTitle: { control: 'text', description: 'Título da coluna de redes no `columns`' },
@@ -87,6 +101,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+// Logo with srcset, ratio and sizes: lazy, low priority and a reserved box.
+export const SizedLogo: Story = {
+  args: { logoSrcSet: `${LOGO} 320w`, logoWidth: 240, logoHeight: 120 },
+};
 
 export const Centered: Story = { args: { variant: 'centered' } };
 

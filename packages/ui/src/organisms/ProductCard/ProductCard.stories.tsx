@@ -30,6 +30,14 @@ const meta = {
       description:
         '`{ id?, name, priceCents, compareAtPriceCents?, imageSrc, imageSrcSet?, href, pricePeriod? }`, em centavos; o `id` volta no `onAddToCart`',
     },
+    imageSizes: {
+      control: 'text',
+      description: '`sizes` da foto: a largura que ela tem no layout',
+    },
+    imagePriority: {
+      control: 'boolean',
+      description: 'Foto acima da dobra (primeira linha): carrega já, sem `lazy`',
+    },
     onAddToCart: { control: false, description: 'Mostra “Adicionar ao carrinho”' },
     addToCartDisabled: {
       control: 'boolean',
@@ -60,6 +68,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const PriorityImage: Story = { args: { imagePriority: true } };
 
 export const Horizontal: Story = { args: { layout: 'horizontal' } };
 

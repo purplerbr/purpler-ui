@@ -113,6 +113,20 @@ const meta = {
     },
     storeName: { control: 'text', description: 'Nome da loja; vira o texto alternativo do logo' },
     logoSrc: { control: 'text', description: 'Logo da loja; sem ele, o nome aparece em texto' },
+    logoSrcSet: {
+      control: 'text',
+      description:
+        'Larguras do pipeline do logo (`…/320.webp 320w, …/640.webp 640w`); com `logoWidth` e `logoHeight`, o `sizes` sai da proporção',
+    },
+    logoWidth: {
+      control: 'number',
+      description: 'Largura intrínseca do `logoSrc`; reserva a caixa, sem salto de layout',
+    },
+    logoHeight: { control: 'number', description: 'Altura intrínseca do `logoSrc`' },
+    logoSizes: {
+      control: 'text',
+      description: 'Substitui o `sizes` calculado pela proporção do logo',
+    },
     menu: { control: 'object', description: 'Links e grupos (como “Loja” com as categorias)' },
     searchHref: { control: 'text', description: 'Página de busca, que recebe `?q=`' },
     cartCount: { control: 'number', description: 'Itens no carrinho, só no navegador' },
@@ -158,6 +172,11 @@ export const Centered: Story = { args: { variant: 'centered' } };
 export const Minimal: Story = { args: { variant: 'minimal' } };
 
 export const Illustrated: Story = { args: ILLUSTRATED };
+
+// Logo with srcset, ratio and sizes: the 240x120 art stands in for a pipeline file.
+export const IllustratedSizedLogo: Story = {
+  args: { ...ILLUSTRATED, logoSrcSet: `${LOGO} 320w`, logoWidth: 240, logoHeight: 120 },
+};
 
 export const IllustratedPhone: Story = {
   args: ILLUSTRATED,

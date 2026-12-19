@@ -23,6 +23,7 @@ import {
   skipLinkVariants,
 } from '../../organisms/MarketingHeader/MarketingHeader.variants';
 import { cn } from '../../utils/cn';
+import { LogoImage, type StorefrontLogoImage } from './storefrontImage';
 import {
   storefrontAccountPillVariants,
   storefrontActionsVariants,
@@ -71,49 +72,52 @@ export interface StorefrontShortcut {
   href: string;
   label: string;
   imageSrc: string;
+  /** Widths of the pipeline for `imageSrc`; the photo shows at most 6rem wide. */
+  imageSrcSet?: string;
 }
 
 /** Renders every link to a store page, so the app can pass its router `Link`. */
 export type StorefrontRenderLink = (props: StorefrontLinkProps) => ReactElement;
 
-export type StorefrontHeaderProps = ComponentProps<'header'> & {
-  variant?: StorefrontHeaderVariant;
-  storeName: string;
-  /** Store logo; without it the store name shows in the heading font. */
-  logoSrc?: string;
-  homeHref: string;
-  menu: readonly StorefrontMenuItem[];
-  /** Search page; the form sends `?q=` there with a plain GET, so it works without JS. */
-  searchHref: string;
-  accountHref: string;
-  cartHref: string;
-  /** Items in the cart, known only in the browser; leave it out in the server render. */
-  cartCount?: number;
-  /** Instagram, WhatsApp and the like, shown in the contact strip of `classic`. */
-  socialLinks?: readonly StorefrontLink[];
-  onSearchSubmit?: SubmitEventHandler<HTMLFormElement>;
-  renderLink?: StorefrontRenderLink;
-  navLabel?: string;
-  menuLabel?: string;
-  searchLabel?: string;
-  searchButtonLabel?: string;
-  /** Text of the account link: "Entrar" ("Faça login ou Cadastre-se" in `illustrated`), or the name once signed in. */
-  accountLabel?: string;
-  cartLabel?: string;
-  skipLinkLabel?: string;
-  contentId?: string;
-  /** `illustrated`: text in the middle of the top strip. */
-  topBarText?: string;
-  /** `illustrated`: profile links, built by the app; each icon shows only when given. */
-  instagramHref?: string;
-  whatsappHref?: string;
-  /** `illustrated`: tile repeated behind the logo row; keep it light, as the row text sits on it. */
-  patternImageSrc?: string;
-  /** `illustrated`: fill of the logo row, under the pattern when there is one. */
-  surface?: StorefrontHeaderSurface;
-  /** `illustrated`: up to 3 photo buttons next to the logo. */
-  shortcuts?: readonly StorefrontShortcut[];
-};
+export type StorefrontHeaderProps = ComponentProps<'header'> &
+  StorefrontLogoImage & {
+    variant?: StorefrontHeaderVariant;
+    storeName: string;
+    /** Store logo; without it the store name shows in the heading font. */
+    logoSrc?: string;
+    homeHref: string;
+    menu: readonly StorefrontMenuItem[];
+    /** Search page; the form sends `?q=` there with a plain GET, so it works without JS. */
+    searchHref: string;
+    accountHref: string;
+    cartHref: string;
+    /** Items in the cart, known only in the browser; leave it out in the server render. */
+    cartCount?: number;
+    /** Instagram, WhatsApp and the like, shown in the contact strip of `classic`. */
+    socialLinks?: readonly StorefrontLink[];
+    onSearchSubmit?: SubmitEventHandler<HTMLFormElement>;
+    renderLink?: StorefrontRenderLink;
+    navLabel?: string;
+    menuLabel?: string;
+    searchLabel?: string;
+    searchButtonLabel?: string;
+    /** Text of the account link: "Entrar" ("Faça login ou Cadastre-se" in `illustrated`), or the name once signed in. */
+    accountLabel?: string;
+    cartLabel?: string;
+    skipLinkLabel?: string;
+    contentId?: string;
+    /** `illustrated`: text in the middle of the top strip. */
+    topBarText?: string;
+    /** `illustrated`: profile links, built by the app; each icon shows only when given. */
+    instagramHref?: string;
+    whatsappHref?: string;
+    /** `illustrated`: tile repeated behind the logo row; keep it light, as the row text sits on it. */
+    patternImageSrc?: string;
+    /** `illustrated`: fill of the logo row, under the pattern when there is one. */
+    surface?: StorefrontHeaderSurface;
+    /** `illustrated`: up to 3 photo buttons next to the logo. */
+    shortcuts?: readonly StorefrontShortcut[];
+  };
 
 export const renderStorefrontAnchor: StorefrontRenderLink = ({ children, ...props }) => (
   <a {...props}>{children}</a>
@@ -368,6 +372,8 @@ export function InstagramIcon() {
   );
 }
 
+// Shortcut photos are at most 5rem wide, 6rem from `md`.
+const SHORTCUT_SIZES = '(min-width: 48rem) 6rem, 5rem';
 const SHORTCUT_TONES = ['primary', 'accent', 'secondary'] as const;
 const STRIP_ICON = cn(
   storefrontSocialIconVariants(),
@@ -393,6 +399,7 @@ function PatternTiles({ src }: { src: string }) {
 interface IllustratedBarsProps {
   storeName: string;
   logoSrc: string | undefined;
+  logoImage: StorefrontLogoImage;
   homeHref: string;
   menu: readonly StorefrontMenuItem[];
   search: ReactNode;
@@ -466,14 +473,19 @@ function IllustratedBars(props: IllustratedBarsProps) {
               surface: props.patternImageSrc && !props.logoSrc ? 'pattern' : 'plain',
             }),
             children: props.logoSrc ? (
-              <img src={props.logoSrc} alt={props.storeName} />
+              <LogoImage
+                {...props.logoImage}
+                src={props.logoSrc}
+                alt={props.storeName}
+                heightRem={[7, 10]}
+              />
             ) : (
               props.storeName
             ),
           })}
           {shortcuts.length > 0 ? (
             <ul className="flex justify-center gap-2 md:gap-3 lg:justify-end">
-              {shortcuts.slice(0, 3).map(({ href, label, imageSrc }, index) => (
+              {shortcuts.slice(0, 3).map(({ href, label, imageSrc, imageSrcSet }, index) => (
                 <li
                   key={`${href} ${label}`}
                   className="max-w-24 min-w-0 flex-1 lg:w-28 lg:max-w-none lg:flex-none"
@@ -483,7 +495,14 @@ function IllustratedBars(props: IllustratedBarsProps) {
                     className: storefrontShortcutLinkVariants(),
                     children: (
                       <>
-                        <img src={imageSrc} alt="" />
+                        <img
+                          src={imageSrc}
+                          srcSet={imageSrcSet}
+                          sizes={imageSrcSet ? SHORTCUT_SIZES : undefined}
+                          alt=""
+                          decoding="async"
+                          fetchPriority="low"
+                        />
                         <span
                           className={storefrontShortcutLabelVariants({
                             tone: SHORTCUT_TONES[index],
@@ -532,6 +551,10 @@ export function StorefrontHeader({
   variant = 'classic',
   storeName,
   logoSrc,
+  logoSrcSet,
+  logoWidth,
+  logoHeight,
+  logoSizes,
   homeHref,
   menu,
   searchHref,
@@ -558,6 +581,7 @@ export function StorefrontHeader({
   ...props
 }: StorefrontHeaderProps) {
   const illustrated = variant === 'illustrated';
+  const logoImage = { logoSrcSet, logoWidth, logoHeight, logoSizes };
   const account = accountLabel ?? (illustrated ? 'Faça login ou Cadastre-se' : 'Entrar');
   const cart = (cartClassName?: string) => (
     <CartLink
@@ -596,6 +620,7 @@ export function StorefrontHeader({
         <IllustratedBars
           storeName={storeName}
           logoSrc={logoSrc}
+          logoImage={logoImage}
           homeHref={homeHref}
           menu={menu}
           search={search(
@@ -647,7 +672,11 @@ export function StorefrontHeader({
         {renderLink({
           href: homeHref,
           className: storefrontHomeLinkVariants({ variant }),
-          children: logoSrc ? <img src={logoSrc} alt={storeName} /> : storeName,
+          children: logoSrc ? (
+            <LogoImage {...logoImage} src={logoSrc} alt={storeName} heightRem={[2.5, 3]} />
+          ) : (
+            storeName
+          ),
         })}
         {variant === 'minimal' ? (
           <DesktopNav

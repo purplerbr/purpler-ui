@@ -27,13 +27,15 @@ export type ProductShowcaseProps = Omit<ComponentProps<'section'>, 'title'> & {
   headingLevel?: HeadingLevel;
   saleLabel?: string | undefined;
   addToCartLabel?: string | undefined;
+  /** First N photos load at once; use it when the showcase is above the fold. The rest stay lazy. */
+  priorityCount?: number;
 };
 
 const IMAGE_SIZES = {
-  grid: '(min-width: 48rem) 15rem, 50vw',
-  carousel: '(min-width: 48rem) 15rem, 11rem',
-  compact: '7rem',
-  centered: '(min-width: 48rem) 17rem, 50vw',
+  grid: '(min-width: 48rem) min(25vw, 15rem), calc(50vw - 2.875rem)',
+  carousel: '(min-width: 48rem) 13.5rem, 9.5rem',
+  compact: '(min-width: 48rem) 7rem, 6rem',
+  centered: '(min-width: 48rem) 15.5rem, calc(50vw - 2.875rem)',
 } as const;
 
 const CARD_LAYOUT = {
@@ -60,6 +62,7 @@ export function ProductShowcase({
   headingLevel = 2,
   saleLabel,
   addToCartLabel,
+  priorityCount = 0,
   ...props
 }: ProductShowcaseProps) {
   const titleId = useId();
@@ -101,12 +104,13 @@ export function ProductShowcase({
         aria-labelledby={titleId}
         className={cn(productShowcaseListVariants({ variant }), centered && centeredColumns)}
       >
-        {products.map((product) => (
+        {products.map((product, index) => (
           <li key={product.href}>
             <ProductCard
               product={product}
               layout={CARD_LAYOUT[variant]}
               imageSizes={IMAGE_SIZES[variant]}
+              imagePriority={index < priorityCount}
               headingLevel={CARD_LEVEL[headingLevel]}
               onAddToCart={onAddToCart}
               addToCartDisabled={addToCartDisabled}

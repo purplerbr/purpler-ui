@@ -15,6 +15,21 @@ import {
   type ProductCardVariants,
 } from './ProductCard.variants';
 
+// Photo width: half the viewport minus the section padding, the gap and the card padding.
+const GRID_SIZES = '(min-width: 48rem) min(25vw, 15rem), calc(50vw - 2.875rem)';
+const HORIZONTAL_SIZES = '(min-width: 48rem) 7rem, 6rem';
+
+function defaultImageSizes(layout: ProductCardProps['layout']) {
+  return layout === 'horizontal' ? HORIZONTAL_SIZES : GRID_SIZES;
+}
+
+// Below the fold the photo is lazy and low priority; the first row loads at once.
+function imageLoading(priority: boolean) {
+  return priority
+    ? ({ loading: 'eager' } as const)
+    : ({ loading: 'lazy', fetchPriority: 'low' } as const);
+}
+
 export interface ProductCardProduct {
   /** Product id in the app, handed back to `onAddToCart` with the rest of the product. */
   id?: string | undefined;
@@ -39,8 +54,10 @@ export type ProductCardProps = Omit<ComponentProps<'article'>, 'children'> &
     addToCartDisabled?: boolean | undefined;
     renderLink?: StorefrontRenderLink | undefined;
     headingLevel?: HeadingLevel;
-    /** `sizes` of the image, matching the column width where the card sits. */
+    /** `sizes` of the image, matching the width the photo has where the card sits. */
     imageSizes?: string;
+    /** Photo above the fold (first row): loads at once instead of lazily. Leave it off elsewhere. */
+    imagePriority?: boolean;
     saleLabel?: string | undefined;
     addToCartLabel?: string | undefined;
     /** Read before the struck price and before the current one. */
@@ -89,7 +106,8 @@ export function ProductCard({
   addToCartDisabled = false,
   renderLink = renderStorefrontAnchor,
   headingLevel = 3,
-  imageSizes = layout === 'horizontal' ? '7rem' : '(min-width: 48rem) 25vw, 50vw',
+  imageSizes = defaultImageSizes(layout),
+  imagePriority = false,
   saleLabel = 'Oferta!',
   addToCartLabel = 'Adicionar ao carrinho',
   wasLabel = 'De',
@@ -117,7 +135,8 @@ export function ProductCard({
         srcSet={product.imageSrcSet}
         sizes={imageSizes}
         alt=""
-        loading="lazy"
+        {...imageLoading(imagePriority)}
+        decoding="async"
         className={productCardImageVariants({ layout })}
       />
       {onSale ? <SaleBadge centered={centered} label={saleLabel} /> : null}

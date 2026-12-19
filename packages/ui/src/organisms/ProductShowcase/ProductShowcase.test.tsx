@@ -124,13 +124,26 @@ describe('ProductShowcase', () => {
     );
     const sizes = () =>
       screen.getAllByRole('article')[0]?.querySelector('img')?.getAttribute('sizes');
-    expect(sizes()).toBe('7rem');
+    expect(sizes()).toBe('(min-width: 48rem) 7rem, 6rem');
 
     rerender(<ProductShowcase title={TITLE} products={PRODUCTS} variant="grid" />);
-    expect(sizes()).toBe('(min-width: 48rem) 15rem, 50vw');
+    expect(sizes()).toBe('(min-width: 48rem) min(25vw, 15rem), calc(50vw - 2.875rem)');
+
+    rerender(<ProductShowcase title={TITLE} products={PRODUCTS} variant="carousel" />);
+    expect(sizes()).toBe('(min-width: 48rem) 13.5rem, 9.5rem');
 
     rerender(<ProductShowcase title={TITLE} products={PRODUCTS} variant="centered" />);
-    expect(sizes()).toBe('(min-width: 48rem) 17rem, 50vw');
+    expect(sizes()).toBe('(min-width: 48rem) 15.5rem, calc(50vw - 2.875rem)');
+  });
+
+  it('priorityCount loads only the first photos at once', () => {
+    render(<ProductShowcase title={TITLE} products={PRODUCTS} priorityCount={2} />);
+    const loading = screen
+      .getAllByRole('article')
+      .map((card) => card.querySelector('img')?.getAttribute('loading'));
+
+    expect(loading.slice(0, 2)).toEqual(['eager', 'eager']);
+    expect(loading.slice(2).every((value) => value === 'lazy')).toBe(true);
   });
 
   it.each([
