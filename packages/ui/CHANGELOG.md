@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.37.0
+
+### Minor Changes
+
+- 16e422a: `ProductCard` ganha o produto com opções. `product.hasVariants` (opcional, `false` por padrão) troca o botão "Adicionar ao carrinho" pelo link "Escolher opção", que abre a página do produto (o mesmo `href` do nome, renderizado por `renderLink`) e nunca chama `onAddToCart`. O link é um `<a>` com o estilo `outline` do `Button` (tracejado no `centered`, como o botão dali, mas sem o fundo bege), no mesmo lugar e com o mesmo tamanho do botão de carrinho (sem deslocar os cards vizinhos), por cima do link esticado do nome; o card passa a ter duas paradas de Tab e o nome acessível do link é "Escolher opção de Nome". Esgotado (`soldOut`) e assinatura (`pricePeriod`) continuam sem ação, e sem `onAddToCart` o card não ganha ação nova. Novo `chooseOptionLabel` (padrão "Escolher opção") troca o texto. Funciona nos layouts `vertical`, `horizontal` e `centered`; `ProductShowcase` repassa `chooseOptionLabel` e o `hasVariants` de cada produto. Alvo de toque: no layout `horizontal` o botão de carrinho (e o link) passam de 32 px para 44 px de altura mínima no celular (`min-h-11`), voltando a 32 px a partir de `md`; por isso o HTML do `horizontal` muda (só essas classes). Os outros layouts, sem `hasVariants`, têm o HTML idêntico ao anterior.
+
 ## 0.36.0
 
 ### Minor Changes
