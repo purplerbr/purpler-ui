@@ -21,8 +21,9 @@ export const productCardImageVariants = cva('rounded-md bg-muted object-cover', 
       horizontal: 'size-24 shrink-0 md:size-28',
       centered: 'aspect-square w-full',
     },
+    soldOut: { true: 'opacity-50', false: '' },
   },
-  defaultVariants: { layout: 'vertical' },
+  defaultVariants: { layout: 'vertical', soldOut: false },
 });
 
 // The name link stretches over the whole card, so the card takes one Tab stop and one click target.

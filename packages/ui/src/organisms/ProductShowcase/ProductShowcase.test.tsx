@@ -241,4 +241,33 @@ describe('ProductShowcase', () => {
 
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it.each(PRODUCT_SHOWCASE_VARIANTS)(
+    '%s passes soldOut and soldOutLabel through to the card',
+    async (variant) => {
+      const user = userEvent.setup();
+      const onAddToCart = vi.fn();
+      const products = PRODUCTS.map((p, i) => (i === 0 ? { ...p, soldOut: true } : p));
+      const { container } = render(
+        <ProductShowcase
+          title={TITLE}
+          products={products}
+          variant={variant}
+          onAddToCart={onAddToCart}
+          soldOutLabel="Sem estoque"
+        />
+      );
+
+      expect(screen.getAllByText('Sem estoque')).toHaveLength(1);
+      expect(screen.getAllByRole('button', { name: 'Adicionar ao carrinho' })).toHaveLength(3);
+      expect(screen.getAllByText('Oferta!')).toHaveLength(3);
+      expect(
+        screen.getByRole('link', { name: 'Matriz Ursinho com Balões, sem estoque' })
+      ).toBeInTheDocument();
+      const [first] = screen.getAllByRole('button', { name: 'Adicionar ao carrinho' });
+      if (first) await user.click(first);
+      expect(onAddToCart).toHaveBeenCalledWith(PRODUCTS[1]);
+      expect(await axe(container)).toHaveNoViolations();
+    }
+  );
 });

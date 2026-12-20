@@ -26,6 +26,7 @@ export type ProductShowcaseProps = Omit<ComponentProps<'section'>, 'title'> & {
   renderLink?: StorefrontRenderLink | undefined;
   headingLevel?: HeadingLevel;
   saleLabel?: string | undefined;
+  soldOutLabel?: string | undefined;
   addToCartLabel?: string | undefined;
   /** First N photos load at once; use it when the showcase is above the fold. The rest stay lazy. */
   priorityCount?: number;
@@ -61,6 +62,7 @@ export function ProductShowcase({
   renderLink,
   headingLevel = 2,
   saleLabel,
+  soldOutLabel,
   addToCartLabel,
   priorityCount = 0,
   ...props
@@ -116,6 +118,7 @@ export function ProductShowcase({
               addToCartDisabled={addToCartDisabled}
               renderLink={renderLink}
               saleLabel={saleLabel}
+              soldOutLabel={soldOutLabel}
               addToCartLabel={addToCartLabel}
             />
           </li>

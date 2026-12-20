@@ -44,6 +44,8 @@ export interface ProductCardProduct {
   href: string;
   /** Subscription period, such as `mês` or `3 meses`: “A partir de R$ X/mês”, no offer, no cart button. */
   pricePeriod?: string | undefined;
+  /** Out of stock: shows the sold-out tag, no offer seal and no cart button; the link still opens the product. */
+  soldOut?: boolean | undefined;
 }
 
 export type ProductCardProps = Omit<ComponentProps<'article'>, 'children'> &
@@ -60,6 +62,8 @@ export type ProductCardProps = Omit<ComponentProps<'article'>, 'children'> &
     /** Photo above the fold (first row): loads at once instead of lazily. Leave it off elsewhere. */
     imagePriority?: boolean;
     saleLabel?: string | undefined;
+    /** Tag over the photo of a `soldOut` product; its lowercase form is read after the name. */
+    soldOutLabel?: string | undefined;
     addToCartLabel?: string | undefined;
     /** Read before the struck price and before the current one. */
     wasLabel?: string;
@@ -110,6 +114,7 @@ export function ProductCard({
   imageSizes = defaultImageSizes(layout),
   imagePriority = false,
   saleLabel = 'Oferta!',
+  soldOutLabel = 'Esgotado',
   addToCartLabel = 'Adicionar ao carrinho',
   wasLabel = 'De',
   nowLabel = 'por',
@@ -119,7 +124,9 @@ export function ProductCard({
 }: ProductCardProps) {
   const nameId = useId();
   const { compareAtPriceCents: was, priceCents, pricePeriod } = product;
-  const onSale = !pricePeriod && priceCents > 0 && was !== undefined && was > priceCents;
+  const soldOut = product.soldOut === true;
+  const onSale =
+    !soldOut && !pricePeriod && priceCents > 0 && was !== undefined && was > priceCents;
   const centered = layout === 'centered';
   const stacked = layout !== 'horizontal';
 
@@ -138,7 +145,7 @@ export function ProductCard({
         alt=""
         {...imageLoading(imagePriority)}
         decoding="async"
-        className={productCardImageVariants({ layout })}
+        className={productCardImageVariants({ layout, soldOut })}
       />
       {onSale ? <SaleBadge centered={centered} label={saleLabel} /> : null}
       <div className="flex grow flex-col gap-2">
@@ -150,7 +157,14 @@ export function ProductCard({
           {renderLink({
             href: product.href,
             className: productCardLinkVariants(),
-            children: product.name,
+            children: soldOut ? (
+              <>
+                {product.name}
+                <span className="sr-only">, {soldOutLabel.toLowerCase()}</span>
+              </>
+            ) : (
+              product.name
+            ),
           })}
         </Heading>
         <p className={cn('flex flex-wrap items-baseline gap-x-2', centered && 'justify-center')}>
@@ -168,7 +182,7 @@ export function ProductCard({
             {formatPrice(product, freeLabel)}
           </span>
         </p>
-        {onAddToCart && !pricePeriod ? (
+        {onAddToCart && !pricePeriod && !soldOut ? (
           <Button
             // Above the stretched name link, so it takes its own clicks. Breaks only between words,
             // never inside one, also in a narrow card (the Button default breaks anywhere).
@@ -190,6 +204,16 @@ export function ProductCard({
           </Button>
         ) : null}
       </div>
+      {soldOut ? (
+        // The name link already reads “, esgotado”; the tag is only the visual cue over the photo.
+        <Badge
+          variant="secondary"
+          aria-hidden="true"
+          className="pointer-events-none absolute top-5 left-5"
+        >
+          {soldOutLabel}
+        </Badge>
+      ) : null}
     </article>
   );
 }

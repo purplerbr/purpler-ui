@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { ProductCard, type ProductCardProduct } from './ProductCard';
+import baseline from './ProductCard.baseline.json';
 
 const NBSP = '\u00a0';
 const FULL_PRICE: ProductCardProduct = {
@@ -176,4 +177,106 @@ describe('ProductCard', () => {
       expect(await axe(container)).toHaveNoViolations();
     }
   );
+});
+
+describe('ProductCard sold out', () => {
+  const SOLD_OUT: ProductCardProduct = { ...PRODUCT, soldOut: true };
+  const LAYOUTS = ['vertical', 'horizontal', 'centered'] as const;
+  const BASELINE: Record<(typeof LAYOUTS)[number], string> = baseline;
+
+  it.each(LAYOUTS)('%s without soldOut renders the exact markup it had before', (layout) => {
+    const markup = (product: ProductCardProduct) =>
+      renderToString(<ProductCard product={product} layout={layout} onAddToCart={vi.fn()} />);
+    const base: ProductCardProduct = {
+      name: 'Matriz Ursinho',
+      priceCents: 1490,
+      compareAtPriceCents: 1990,
+      imageSrc: '/p/640.webp',
+      href: '/produto/x',
+    };
+
+    expect(markup(base)).toBe(BASELINE[layout]);
+    expect(markup({ ...base, soldOut: false })).toBe(BASELINE[layout]);
+    expect(markup({ ...base, soldOut: undefined })).toBe(BASELINE[layout]);
+  });
+
+  it.each(LAYOUTS)('%s shows the tag over the photo after the name and price', (layout) => {
+    render(<ProductCard product={SOLD_OUT} layout={layout} />);
+    const card = screen.getByRole('article');
+    const tag = within(card).getByText('Esgotado');
+
+    expect(tag).toHaveAttribute('aria-hidden', 'true');
+    expect(tag).toHaveAttribute('data-slot', 'badge');
+    expect(tag).toHaveClass('absolute', 'top-5', 'left-5', 'bg-secondary');
+    expect(card.querySelector('img')).toHaveClass('opacity-50');
+    const price = card.querySelector('p');
+    expect(price?.compareDocumentPosition(tag)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it.each(LAYOUTS)('%s drops the offer seal even with an old price', (layout) => {
+    render(<ProductCard product={SOLD_OUT} layout={layout} />);
+    const card = screen.getByRole('article');
+
+    expect(screen.queryByText('Oferta!')).not.toBeInTheDocument();
+    expect(card.querySelector('s')).not.toBeInTheDocument();
+    expect(card.querySelector('p')?.textContent).toBe(`R$${NBSP}14,90`);
+  });
+
+  it.each(LAYOUTS)(
+    '%s does not render the cart button and never adds to the cart',
+    async (layout) => {
+      const user = userEvent.setup();
+      const onAddToCart = vi.fn();
+      render(<ProductCard product={SOLD_OUT} layout={layout} onAddToCart={onAddToCart} />);
+
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      await user.tab();
+      await user.keyboard('{Enter}');
+      await user.click(screen.getByText('Esgotado'));
+      expect(onAddToCart).not.toHaveBeenCalled();
+    }
+  );
+
+  it('names the card “name, esgotado” and keeps the link to the product', () => {
+    render(<ProductCard product={SOLD_OUT} />);
+
+    expect(screen.getByRole('article', { name: `${PRODUCT.name}, esgotado` })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: `${PRODUCT.name}, esgotado` })).toHaveAttribute(
+      'href',
+      PRODUCT.href
+    );
+    expect(screen.getByRole('heading', { level: 3 })).toHaveAccessibleName(
+      `${PRODUCT.name}, esgotado`
+    );
+  });
+
+  it('takes the label from soldOutLabel for the tag and for the accessible name', () => {
+    render(<ProductCard product={SOLD_OUT} soldOutLabel="Sem estoque" />);
+
+    expect(screen.getByText('Sem estoque')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('link', { name: `${PRODUCT.name}, sem estoque` })).toBeInTheDocument();
+  });
+
+  it('keeps the tag out of the link click target', () => {
+    render(<ProductCard product={SOLD_OUT} />);
+
+    expect(screen.getByText('Esgotado')).toHaveClass('pointer-events-none');
+  });
+
+  it('shows the tag and no cart button for a free or subscription sold-out product', () => {
+    const { rerender } = render(<ProductCard product={{ ...SOLD_OUT, priceCents: 0 }} />);
+    expect(screen.getByText('Esgotado')).toBeInTheDocument();
+    expect(screen.getByRole('article').querySelector('p')?.textContent).toBe('Grátis');
+
+    rerender(<ProductCard product={{ ...SOLD_OUT, pricePeriod: 'mês' }} onAddToCart={vi.fn()} />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it.each(LAYOUTS)('%s sold out has no accessibility violations', async (layout) => {
+    const { container } = render(
+      <ProductCard product={SOLD_OUT} layout={layout} onAddToCart={vi.fn()} />
+    );
+
+    expect(await axe(container)).toHaveNoViolations();
+  });
 });
