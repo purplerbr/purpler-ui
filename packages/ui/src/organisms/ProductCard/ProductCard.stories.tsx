@@ -28,7 +28,7 @@ const meta = {
     product: {
       control: 'object',
       description:
-        '`{ id?, name, priceCents, compareAtPriceCents?, imageSrc, imageSrcSet?, href, pricePeriod? }`, em centavos; o `id` volta no `onAddToCart`',
+        '`{ id?, name, priceCents, compareAtPriceCents?, imageSrc, imageSrcSet?, href, pricePeriod?, soldOut? }`, em centavos; o `id` volta no `onAddToCart`',
     },
     imageSizes: {
       control: 'text',
@@ -38,6 +38,7 @@ const meta = {
       control: 'boolean',
       description: 'Foto acima da dobra (primeira linha): carrega já, sem `lazy`',
     },
+    soldOutLabel: { control: 'text', description: 'Texto do selo de produto esgotado' },
     onAddToCart: { control: false, description: 'Mostra “Adicionar ao carrinho”' },
     addToCartDisabled: {
       control: 'boolean',
@@ -51,7 +52,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Card de produto da loja: foto, nome, preço e o botão de adicionar ao carrinho. O nome é o link e cobre o card todo, então o card ocupa uma parada do Tab; o botão fica por cima e é descrito pelo nome do produto. O preço chega em centavos e sai com `formatMoney`; com `compareAtPriceCents` maior, o card mostra o selo “Oferta!” e lê “De … por …”. Com `pricePeriod` (assinatura), mostra “A partir de R$ X/mês”, sem oferta e sem botão de carrinho.',
+          'Card de produto da loja: foto, nome, preço e o botão de adicionar ao carrinho. O nome é o link e cobre o card todo, então o card ocupa uma parada do Tab; o botão fica por cima e é descrito pelo nome do produto. O preço chega em centavos e sai com `formatMoney`; com `compareAtPriceCents` maior, o card mostra o selo “Oferta!” e lê “De … por …”. Com `pricePeriod` (assinatura), mostra “A partir de R$ X/mês”, sem oferta e sem botão de carrinho. Com `soldOut`, mostra o selo “Esgotado” sobre a foto (que fica mais clara), sem “Oferta!” e sem botão; o link continua abrindo o produto e o nome acessível do card vira “Nome, esgotado”.',
       },
     },
   },
@@ -102,6 +103,16 @@ export const Centered: Story = {
   args: { layout: 'centered' },
 };
 
+export const SoldOut: Story = { args: { product: { ...PRODUCT, soldOut: true } } };
+
+export const SoldOutHorizontal: Story = {
+  args: { layout: 'horizontal', product: { ...PRODUCT, soldOut: true } },
+};
+
+export const SoldOutCentered: Story = {
+  args: { layout: 'centered', product: { ...PRODUCT, soldOut: true } },
+};
+
 export const AllVariants: Story = {
   parameters: { controls: { disable: true } },
   render: (args) => (
@@ -119,6 +130,9 @@ export const AllVariants: Story = {
         {...args}
         product={{ ...PRODUCT, name: 'Curso de Matriz do Zero', pricePeriod: 'mês' }}
       />
+      <ProductCard {...args} layout="vertical" product={{ ...PRODUCT, soldOut: true }} />
+      <ProductCard {...args} layout="horizontal" product={{ ...PRODUCT, soldOut: true }} />
+      <ProductCard {...args} layout="centered" product={{ ...PRODUCT, soldOut: true }} />
     </div>
   ),
 };
