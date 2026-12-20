@@ -272,6 +272,23 @@ describe('ProductCard sold out', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('tags a sold-out subscription and reads it as esgotado, without a cart button', () => {
+    render(<ProductCard product={{ ...SOLD_OUT, pricePeriod: 'mês' }} onAddToCart={vi.fn()} />);
+
+    expect(screen.getByText('Esgotado')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('link', { name: `${PRODUCT.name}, esgotado` })).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('keeps the spoken “, esgotado” inside the link and out of sight', () => {
+    render(<ProductCard product={SOLD_OUT} />);
+    const link = screen.getByRole('link');
+    const spoken = within(link).getByText(', esgotado');
+
+    expect(spoken).toHaveClass('sr-only');
+    expect(link).toContainElement(spoken);
+  });
+
   it.each(LAYOUTS)('%s sold out has no accessibility violations', async (layout) => {
     const { container } = render(
       <ProductCard product={SOLD_OUT} layout={layout} onAddToCart={vi.fn()} />
