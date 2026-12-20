@@ -1,6 +1,7 @@
 import { useId, type ComponentProps } from 'react';
 import { Badge } from '../../atoms/Badge/Badge';
 import { Button } from '../../atoms/Button/Button';
+import { buttonVariants } from '../../atoms/Button/Button.variants';
 import { Heading, type HeadingLevel } from '../../atoms/Heading/Heading';
 import { cn } from '../../utils/cn';
 import { formatMoney } from '../../utils/money';
@@ -46,6 +47,8 @@ export interface ProductCardProduct {
   pricePeriod?: string | undefined;
   /** Out of stock: shows the sold-out tag, no offer seal and no cart button; the link still opens the product. */
   soldOut?: boolean | undefined;
+  /** Has options (size, color…): the card shows “Escolher opção”, a link to the product, in place of the cart button. */
+  hasVariants?: boolean | undefined;
 }
 
 export type ProductCardProps = Omit<ComponentProps<'article'>, 'children'> &
@@ -65,6 +68,8 @@ export type ProductCardProps = Omit<ComponentProps<'article'>, 'children'> &
     /** Tag over the photo of a `soldOut` product; its lowercase form is read after the name. */
     soldOutLabel?: string | undefined;
     addToCartLabel?: string | undefined;
+    /** Text of the link of a `hasVariants` product; read as “label de name”. */
+    chooseOptionLabel?: string | undefined;
     /** Read before the struck price and before the current one. */
     wasLabel?: string;
     nowLabel?: string;
@@ -82,6 +87,78 @@ function formatPrice({ priceCents, pricePeriod }: ProductCardProduct, freeLabel:
       {formatMoney(priceCents)}
       <wbr />
       <span className="whitespace-nowrap">/{pricePeriod}</span>
+    </>
+  );
+}
+
+// Horizontal uses `sm`: 44px target on mobile (guide), back to 32px from `md`.
+const HORIZONTAL_TARGET = 'min-h-11 md:min-h-8';
+
+// A cart add would lack the option, so a product with options links to its page instead.
+function CardAction({
+  product,
+  addToCart,
+  addToCartDisabled,
+  addToCartLabel,
+  chooseOptionLabel,
+  renderLink,
+  describedBy,
+  stacked,
+  centered,
+}: {
+  product: ProductCardProduct;
+  addToCart: ProductCardProps['onAddToCart'];
+  addToCartDisabled: boolean;
+  addToCartLabel: string;
+  chooseOptionLabel: string;
+  renderLink: StorefrontRenderLink;
+  describedBy: string;
+  stacked: boolean;
+  centered: boolean;
+}) {
+  if (!addToCart) return null;
+  if (product.hasVariants)
+    return renderLink({
+      href: product.href,
+      'aria-label': `${chooseOptionLabel} de ${product.name}`,
+      className: cn(
+        buttonVariants({ variant: 'outline', size: stacked ? 'md' : 'sm' }),
+        // Same slot as the cart button, above the stretched name link.
+        'relative px-3 wrap-normal',
+        stacked ? 'mt-auto w-full' : HORIZONTAL_TARGET,
+        // `centered`: dashed like the cart label, but secondary: no beige fill.
+        centered && 'w-auto self-center border-dashed px-5'
+      ),
+      children: chooseOptionLabel,
+    });
+  return (
+    <Button
+      // Above the stretched name link, so it takes its own clicks. Breaks only between words,
+      // never inside one, also in a narrow card (the Button default breaks anywhere).
+      className={cn(
+        'relative px-3 wrap-normal',
+        stacked ? 'mt-auto w-full' : HORIZONTAL_TARGET,
+        // `centered`: a dashed label, like a stitched tag; a pill under the `full` radius.
+        centered &&
+          'w-auto self-center border border-dashed border-accent-foreground bg-accent px-5 text-accent-foreground hover:bg-accent hover:underline'
+      )}
+      size={stacked ? 'md' : 'sm'}
+      aria-describedby={describedBy}
+      disabled={addToCartDisabled}
+      onClick={() => {
+        addToCart(product);
+      }}
+    >
+      {addToCartLabel}
+    </Button>
+  );
+}
+
+function soldOutName(name: string, label: string) {
+  return (
+    <>
+      {name}
+      <span className="sr-only">, {label.toLowerCase()}</span>
     </>
   );
 }
@@ -116,6 +193,7 @@ export function ProductCard({
   saleLabel = 'Oferta!',
   soldOutLabel = 'Esgotado',
   addToCartLabel = 'Adicionar ao carrinho',
+  chooseOptionLabel = 'Escolher opção',
   wasLabel = 'De',
   nowLabel = 'por',
   freeLabel = 'Grátis',
@@ -129,6 +207,7 @@ export function ProductCard({
     !soldOut && !pricePeriod && priceCents > 0 && was !== undefined && was > priceCents;
   const centered = layout === 'centered';
   const stacked = layout !== 'horizontal';
+  const addToCart = pricePeriod || soldOut ? undefined : onAddToCart;
 
   return (
     <article
@@ -157,14 +236,7 @@ export function ProductCard({
           {renderLink({
             href: product.href,
             className: productCardLinkVariants(),
-            children: soldOut ? (
-              <>
-                {product.name}
-                <span className="sr-only">, {soldOutLabel.toLowerCase()}</span>
-              </>
-            ) : (
-              product.name
-            ),
+            children: soldOut ? soldOutName(product.name, soldOutLabel) : product.name,
           })}
         </Heading>
         <p className={cn('flex flex-wrap items-baseline gap-x-2', centered && 'justify-center')}>
@@ -182,27 +254,17 @@ export function ProductCard({
             {formatPrice(product, freeLabel)}
           </span>
         </p>
-        {onAddToCart && !pricePeriod && !soldOut ? (
-          <Button
-            // Above the stretched name link, so it takes its own clicks. Breaks only between words,
-            // never inside one, also in a narrow card (the Button default breaks anywhere).
-            className={cn(
-              'relative px-3 wrap-normal',
-              stacked && 'mt-auto w-full',
-              // `centered`: a dashed label, like a stitched tag; a pill under the `full` radius.
-              centered &&
-                'w-auto self-center border border-dashed border-accent-foreground bg-accent px-5 text-accent-foreground hover:bg-accent hover:underline'
-            )}
-            size={stacked ? 'md' : 'sm'}
-            aria-describedby={nameId}
-            disabled={addToCartDisabled}
-            onClick={() => {
-              onAddToCart(product);
-            }}
-          >
-            {addToCartLabel}
-          </Button>
-        ) : null}
+        <CardAction
+          product={product}
+          addToCart={addToCart}
+          addToCartDisabled={addToCartDisabled}
+          addToCartLabel={addToCartLabel}
+          chooseOptionLabel={chooseOptionLabel}
+          renderLink={renderLink}
+          describedBy={nameId}
+          stacked={stacked}
+          centered={centered}
+        />
       </div>
       {soldOut ? (
         // The name link already reads “, esgotado”; the tag is only the visual cue over the photo.

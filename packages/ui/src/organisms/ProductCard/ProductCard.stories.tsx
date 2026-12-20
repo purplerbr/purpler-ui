@@ -28,7 +28,7 @@ const meta = {
     product: {
       control: 'object',
       description:
-        '`{ id?, name, priceCents, compareAtPriceCents?, imageSrc, imageSrcSet?, href, pricePeriod?, soldOut? }`, em centavos; o `id` volta no `onAddToCart`',
+        '`{ id?, name, priceCents, compareAtPriceCents?, imageSrc, imageSrcSet?, href, pricePeriod?, soldOut?, hasVariants? }`, em centavos; o `id` volta no `onAddToCart`',
     },
     imageSizes: {
       control: 'text',
@@ -39,6 +39,10 @@ const meta = {
       description: 'Foto acima da dobra (primeira linha): carrega já, sem `lazy`',
     },
     soldOutLabel: { control: 'text', description: 'Texto do selo de produto esgotado' },
+    chooseOptionLabel: {
+      control: 'text',
+      description: 'Texto do link de produto com opções',
+    },
     onAddToCart: { control: false, description: 'Mostra “Adicionar ao carrinho”' },
     addToCartDisabled: {
       control: 'boolean',
@@ -52,7 +56,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Card de produto da loja: foto, nome, preço e o botão de adicionar ao carrinho. O nome é o link e cobre o card todo, então o card ocupa uma parada do Tab; o botão fica por cima e é descrito pelo nome do produto. O preço chega em centavos e sai com `formatMoney`; com `compareAtPriceCents` maior, o card mostra o selo “Oferta!” e lê “De … por …”. Com `pricePeriod` (assinatura), mostra “A partir de R$ X/mês”, sem oferta e sem botão de carrinho. Com `soldOut`, mostra o selo “Esgotado” sobre a foto (que fica mais clara), sem “Oferta!” e sem botão; o link continua abrindo o produto e o nome acessível do card vira “Nome, esgotado”.',
+          'Card de produto da loja: foto, nome, preço e o botão de adicionar ao carrinho (ou o link “Escolher opção”). O nome é o link e cobre o card todo, então o card ocupa uma parada do Tab (duas, com o link de opção); o botão ou o link fica por cima e é descrito pelo nome do produto. O preço chega em centavos e sai com `formatMoney`; com `compareAtPriceCents` maior, o card mostra o selo “Oferta!” e lê “De … por …”. Com `pricePeriod` (assinatura), mostra “A partir de R$ X/mês”, sem oferta e sem botão de carrinho. Com `soldOut`, mostra o selo “Esgotado” sobre a foto (que fica mais clara), sem “Oferta!” e sem botão; o link continua abrindo o produto e o nome acessível do card vira “Nome, esgotado”. Com `hasVariants` (tamanho, cor…), o botão de carrinho dá lugar ao link “Escolher opção”, que abre a página do produto com o mesmo tamanho e posição; o nome acessível dele é “Escolher opção de Nome” e ele nunca chama `onAddToCart`.',
       },
     },
   },
@@ -113,6 +117,16 @@ export const SoldOutCentered: Story = {
   args: { layout: 'centered', product: { ...PRODUCT, soldOut: true } },
 };
 
+export const VariantProduct: Story = { args: { product: { ...PRODUCT, hasVariants: true } } };
+
+export const VariantProductHorizontal: Story = {
+  args: { layout: 'horizontal', product: { ...PRODUCT, hasVariants: true } },
+};
+
+export const VariantProductCentered: Story = {
+  args: { layout: 'centered', product: { ...PRODUCT, hasVariants: true } },
+};
+
 export const AllVariants: Story = {
   parameters: { controls: { disable: true } },
   render: (args) => (
@@ -133,6 +147,11 @@ export const AllVariants: Story = {
       <ProductCard {...args} layout="vertical" product={{ ...PRODUCT, soldOut: true }} />
       <ProductCard {...args} layout="horizontal" product={{ ...PRODUCT, soldOut: true }} />
       <ProductCard {...args} layout="centered" product={{ ...PRODUCT, soldOut: true }} />
+      <ProductCard {...args} layout="vertical" product={{ ...PRODUCT, hasVariants: true }} />
+      <ProductCard {...args} layout="horizontal" product={{ ...PRODUCT, hasVariants: true }} />
+      <ProductCard {...args} layout="centered" product={{ ...PRODUCT, hasVariants: true }} />
+      <ProductCard {...args} product={{ ...PRODUCT, hasVariants: true, soldOut: true }} />
+      <ProductCard {...args} product={{ ...PRODUCT, hasVariants: true, pricePeriod: 'mês' }} />
     </div>
   ),
 };

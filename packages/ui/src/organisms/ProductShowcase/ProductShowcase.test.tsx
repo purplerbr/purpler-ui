@@ -270,4 +270,29 @@ describe('ProductShowcase', () => {
       expect(await axe(container)).toHaveNoViolations();
     }
   );
+
+  it.each(PRODUCT_SHOWCASE_VARIANTS)(
+    '%s passes hasVariants and chooseOptionLabel through to the card',
+    async (variant) => {
+      const user = userEvent.setup();
+      const onAddToCart = vi.fn();
+      const products = PRODUCTS.map((p, i) => (i === 0 ? { ...p, hasVariants: true } : p));
+      const { container } = render(
+        <ProductShowcase
+          title={TITLE}
+          products={products}
+          variant={variant}
+          onAddToCart={onAddToCart}
+          chooseOptionLabel="Ver opções"
+        />
+      );
+
+      const link = screen.getByRole('link', { name: `Ver opções de ${PRODUCTS[0]?.name}` });
+      expect(link).toHaveAttribute('href', PRODUCTS[0]?.href);
+      expect(screen.getAllByRole('button', { name: 'Adicionar ao carrinho' })).toHaveLength(3);
+      await user.click(link);
+      expect(onAddToCart).not.toHaveBeenCalled();
+      expect(await axe(container)).toHaveNoViolations();
+    }
+  );
 });

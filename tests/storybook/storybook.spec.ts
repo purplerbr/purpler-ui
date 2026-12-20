@@ -105,6 +105,10 @@ const STOREFRONT_STORIES = [
   'organisms-productshowcase--centered-phone',
   'organisms-productshowcase--centered-without-eyebrow',
   'organisms-productcard--add-to-cart-disabled',
+  'organisms-productcard--variant-product',
+  'organisms-productcard--variant-product-horizontal',
+  'organisms-productcard--variant-product-centered',
+  'organisms-productshowcase--with-variant-product',
   'molecules-quantitystepper--all-variants',
 ] as const;
 const PLAYER_STORIES = [
@@ -2279,14 +2283,15 @@ test('the file uploader takes files, shows the progress, retries, reorders and r
 
 for (const preset of ['floresta', 'grafite', 'mostarda', 'algodao']) {
   for (const scheme of SCHEMES) {
-    test(`the storefront sections under store preset ${preset} in ${scheme} have no WCAG violations`, async ({
-      page,
-    }) => {
-      for (const id of STOREFRONT_STORIES) {
+    // One test per story: a single loop over all of them outgrew the 30 s default under load.
+    for (const id of STOREFRONT_STORIES) {
+      test(`${id} under store preset ${preset} in ${scheme} has no WCAG violations`, async ({
+        page,
+      }) => {
         await openStory(page, id, `scheme:${scheme};store:${preset}`);
         await expectNoAxeViolations(page);
-      }
-    });
+      });
+    }
   }
 }
 
@@ -2468,6 +2473,89 @@ for (const id of [
     await expect(page).toHaveURL(/#ursinho$/);
   });
 }
+
+for (const id of [
+  'organisms-productcard--variant-product',
+  'organisms-productcard--variant-product-horizontal',
+  'organisms-productcard--variant-product-centered',
+]) {
+  test(`${id} takes two Tab stops and the option link opens the product`, async ({
+    page,
+    browserName,
+  }) => {
+    await openStory(page, id, 'scheme:light');
+    const name = page.getByRole('link', { name: 'Matriz Ursinho com Balões', exact: true });
+    const choose = page.getByRole('link', { name: 'Escolher opção de Matriz Ursinho com Balões' });
+
+    await expect(page.getByRole('button')).toHaveCount(0);
+    await page.keyboard.press(tabKey(browserName));
+    await expect(name).toBeFocused();
+    await page.keyboard.press(tabKey(browserName));
+    await expect(choose).toBeFocused();
+    await page.keyboard.press(tabKey(browserName));
+    await expect(choose).not.toBeFocused();
+    await expect(page.getByRole('link')).toHaveCount(2);
+    await choose.click();
+    await expect(page).toHaveURL(/#ursinho$/);
+  });
+}
+
+test('the option link takes the box of the cart button, so sibling cards do not shift', async ({
+  page,
+}) => {
+  const boxOf = async (id: string, name: string) => {
+    await openStory(page, id, 'scheme:light');
+    const target = page.getByRole('link', { name }).or(page.getByRole('button', { name }));
+    const box = await target.boundingBox();
+    if (!box) throw new Error('the card action has no box');
+    return box;
+  };
+  const add = await boxOf('organisms-productcard--default', 'Adicionar ao carrinho');
+  const choose = await boxOf(
+    'organisms-productcard--variant-product',
+    'Escolher opção de Matriz Ursinho com Balões'
+  );
+
+  expect(choose).toEqual(add);
+});
+
+test('centered option link is a content-sized dashed label centered in the card', async ({
+  page,
+}) => {
+  await openStory(page, 'organisms-productcard--variant-product-centered', 'scheme:light');
+  const choose = page.getByRole('link', { name: 'Escolher opção de Matriz Ursinho com Balões' });
+  const card = page.getByRole('article');
+  const link = await choose.boundingBox();
+  const box = await card.boundingBox();
+  if (!link || !box) throw new Error('the card or its link has no box');
+
+  expect(link.width).toBeLessThan(box.width * 0.8);
+  expect(Math.abs(link.x + link.width / 2 - (box.x + box.width / 2))).toBeLessThan(1);
+  await expect(choose).toHaveCSS('border-top-style', 'dashed');
+});
+
+test('at 360px the horizontal button and option link are both 44px tall, in the same place', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const boxOf = async (id: string, name: string) => {
+    await openStory(page, id, 'scheme:light');
+    const box = await page
+      .getByRole('link', { name })
+      .or(page.getByRole('button', { name }))
+      .boundingBox();
+    if (!box) throw new Error('the card action has no box');
+    return box;
+  };
+  const add = await boxOf('organisms-productcard--horizontal', 'Adicionar ao carrinho');
+  const choose = await boxOf(
+    'organisms-productcard--variant-product-horizontal',
+    'Escolher opção de Matriz Ursinho com Balões'
+  );
+
+  expect(add.height).toBeGreaterThanOrEqual(44);
+  expect(choose).toEqual(add);
+});
 
 test('at 360px the product carousel scrolls inside its focusable row, not the page', async ({
   page,
