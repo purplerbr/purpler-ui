@@ -2442,6 +2442,33 @@ test('a product card takes one Tab stop for its name, one for its button, and a 
   await expect(page).toHaveURL(/#ursinho$/);
 });
 
+for (const id of [
+  'organisms-productcard--sold-out',
+  'organisms-productcard--sold-out-horizontal',
+  'organisms-productcard--sold-out-centered',
+]) {
+  test(`${id} takes one Tab stop and a click on its tag opens the product`, async ({
+    page,
+    browserName,
+  }) => {
+    await openStory(page, id, 'scheme:light');
+    const link = page.getByRole('link', { name: /^Matriz Ursinho com Balões\s*, esgotado$/ });
+    const tag = page.getByText('Esgotado', { exact: true });
+
+    await expect(page.getByRole('button')).toHaveCount(0);
+    await page.keyboard.press(tabKey(browserName));
+    await expect(link).toBeFocused();
+    await page.keyboard.press(tabKey(browserName));
+    await expect(link).not.toBeFocused();
+    // Browsers put a space before the sr-only comma, so the name is matched loosely.
+    // A real click on the tag, not forced: the tag sits above the stretched link and must let it through.
+    const box = await tag.boundingBox();
+    if (!box) throw new Error('the sold-out tag has no box');
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page).toHaveURL(/#ursinho$/);
+  });
+}
+
 test('at 360px the product carousel scrolls inside its focusable row, not the page', async ({
   page,
 }) => {
