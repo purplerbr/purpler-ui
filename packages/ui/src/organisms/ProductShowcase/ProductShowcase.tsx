@@ -28,6 +28,7 @@ export type ProductShowcaseProps = Omit<ComponentProps<'section'>, 'title'> & {
   saleLabel?: string | undefined;
   soldOutLabel?: string | undefined;
   addToCartLabel?: string | undefined;
+  chooseOptionLabel?: string | undefined;
   /** First N photos load at once; use it when the showcase is above the fold. The rest stay lazy. */
   priorityCount?: number;
 };
@@ -64,6 +65,7 @@ export function ProductShowcase({
   saleLabel,
   soldOutLabel,
   addToCartLabel,
+  chooseOptionLabel,
   priorityCount = 0,
   ...props
 }: ProductShowcaseProps) {
@@ -120,6 +122,7 @@ export function ProductShowcase({
               saleLabel={saleLabel}
               soldOutLabel={soldOutLabel}
               addToCartLabel={addToCartLabel}
+              chooseOptionLabel={chooseOptionLabel}
             />
           </li>
         ))}

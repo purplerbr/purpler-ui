@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { ProductCard, type ProductCardProduct } from './ProductCard';
+import type { StorefrontRenderLink } from '../StorefrontHeader/StorefrontHeader';
 import baseline from './ProductCard.baseline.json';
 
 const NBSP = '\u00a0';
@@ -198,6 +199,8 @@ describe('ProductCard sold out', () => {
     expect(markup(base)).toBe(BASELINE[layout]);
     expect(markup({ ...base, soldOut: false })).toBe(BASELINE[layout]);
     expect(markup({ ...base, soldOut: undefined })).toBe(BASELINE[layout]);
+    expect(markup({ ...base, hasVariants: false })).toBe(BASELINE[layout]);
+    expect(markup({ ...base, hasVariants: undefined })).toBe(BASELINE[layout]);
   });
 
   it.each(LAYOUTS)('%s shows the tag over the photo after the name and price', (layout) => {
@@ -292,6 +295,142 @@ describe('ProductCard sold out', () => {
   it.each(LAYOUTS)('%s sold out has no accessibility violations', async (layout) => {
     const { container } = render(
       <ProductCard product={SOLD_OUT} layout={layout} onAddToCart={vi.fn()} />
+    );
+
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('ProductCard with options', () => {
+  const VARIANT: ProductCardProduct = { ...PRODUCT, hasVariants: true };
+  const LAYOUTS = ['vertical', 'horizontal', 'centered'] as const;
+  const choose = () => screen.getByRole('link', { name: `Escolher opção de ${PRODUCT.name}` });
+
+  it.each(LAYOUTS)(
+    '%s links “Escolher opção” to the product in place of the cart button',
+    (layout) => {
+      render(<ProductCard product={VARIANT} layout={layout} onAddToCart={vi.fn()} />);
+
+      expect(choose()).toHaveAttribute('href', PRODUCT.href);
+      expect(choose()).toHaveTextContent('Escolher opção');
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    }
+  );
+
+  it('never calls onAddToCart, by click or keyboard', async () => {
+    const user = userEvent.setup();
+    const onAddToCart = vi.fn();
+    render(<ProductCard product={VARIANT} onAddToCart={onAddToCart} />);
+
+    await user.click(choose());
+    choose().focus();
+    await user.keyboard('{Enter}');
+    expect(onAddToCart).not.toHaveBeenCalled();
+  });
+
+  it('takes two Tab stops: the name link, then the option link', async () => {
+    const user = userEvent.setup();
+    render(<ProductCard product={VARIANT} onAddToCart={vi.fn()} />);
+
+    await user.tab();
+    expect(screen.getByRole('link', { name: PRODUCT.name })).toHaveFocus();
+    await user.tab();
+    expect(choose()).toHaveFocus();
+  });
+
+  it('sits above the stretched name link with the size of the cart button', () => {
+    const { rerender } = render(<ProductCard product={PRODUCT} onAddToCart={vi.fn()} />);
+    const add = screen.getByRole('button');
+    const addClasses = ['relative', 'mt-auto', 'w-full', 'min-h-10', 'px-3', 'wrap-normal'];
+    expect(add).toHaveClass(...addClasses);
+
+    rerender(<ProductCard product={VARIANT} onAddToCart={vi.fn()} />);
+    expect(choose()).toHaveClass(...addClasses, 'border', 'bg-background');
+
+    rerender(<ProductCard product={VARIANT} layout="horizontal" onAddToCart={vi.fn()} />);
+    expect(choose()).toHaveClass('relative', 'min-h-11', 'md:min-h-8');
+    expect(choose()).not.toHaveClass('mt-auto', 'w-full', 'min-h-8');
+  });
+
+  it('horizontal button and link share the 44px mobile target', () => {
+    const { rerender } = render(
+      <ProductCard product={PRODUCT} layout="horizontal" onAddToCart={vi.fn()} />
+    );
+    expect(screen.getByRole('button')).toHaveClass('min-h-11', 'md:min-h-8');
+    expect(screen.getByRole('button')).not.toHaveClass('min-h-8');
+
+    rerender(<ProductCard product={VARIANT} layout="horizontal" onAddToCart={vi.fn()} />);
+    expect(choose()).toHaveClass('min-h-11', 'md:min-h-8');
+  });
+
+  it('centered link is a dashed secondary label, auto width and centered', () => {
+    render(<ProductCard product={VARIANT} layout="centered" onAddToCart={vi.fn()} />);
+
+    expect(choose()).toHaveClass('w-auto', 'self-center', 'px-5', 'border', 'border-dashed');
+    expect(choose()).toHaveClass('bg-background');
+    expect(choose()).not.toHaveClass('w-full', 'mt-auto', 'bg-accent');
+  });
+
+  it('keeps the link even when addToCartDisabled, since it only navigates', () => {
+    render(<ProductCard product={VARIANT} onAddToCart={vi.fn()} addToCartDisabled />);
+
+    expect(choose()).toHaveAttribute('href', PRODUCT.href);
+    expect(choose()).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('uses renderLink for the option link', () => {
+    const renderLink = vi.fn<StorefrontRenderLink>(({ children, ...rest }) => (
+      <a data-router="1" {...rest}>
+        {children}
+      </a>
+    ));
+    render(<ProductCard product={VARIANT} onAddToCart={vi.fn()} renderLink={renderLink} />);
+
+    expect(choose()).toHaveAttribute('data-router', '1');
+    expect(renderLink).toHaveBeenCalledTimes(2);
+  });
+
+  it('takes the text from chooseOptionLabel', () => {
+    render(<ProductCard product={VARIANT} onAddToCart={vi.fn()} chooseOptionLabel="Ver opções" />);
+
+    expect(screen.getByRole('link', { name: `Ver opções de ${PRODUCT.name}` })).toHaveTextContent(
+      'Ver opções'
+    );
+    expect(screen.queryByText('Escolher opção')).not.toBeInTheDocument();
+  });
+
+  it('shows nothing for a sold-out product with options', () => {
+    render(<ProductCard product={{ ...VARIANT, soldOut: true }} onAddToCart={vi.fn()} />);
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByText('Escolher opção')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+  });
+
+  it('shows nothing extra for a subscription with options', () => {
+    render(<ProductCard product={{ ...VARIANT, pricePeriod: 'mês' }} onAddToCart={vi.fn()} />);
+
+    expect(screen.queryByText('Escolher opção')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+  });
+
+  it('adds no action in a context without a cart', () => {
+    render(<ProductCard product={VARIANT} />);
+
+    expect(screen.queryByText('Escolher opção')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+  });
+
+  it('keeps the cart button when hasVariants is false', () => {
+    render(<ProductCard product={{ ...PRODUCT, hasVariants: false }} onAddToCart={vi.fn()} />);
+
+    expect(screen.getByRole('button', { name: 'Adicionar ao carrinho' })).toBeInTheDocument();
+    expect(screen.queryByText('Escolher opção')).not.toBeInTheDocument();
+  });
+
+  it.each(LAYOUTS)('%s with options has no accessibility violations', async (layout) => {
+    const { container } = render(
+      <ProductCard product={VARIANT} layout={layout} onAddToCart={vi.fn()} />
     );
 
     expect(await axe(container)).toHaveNoViolations();

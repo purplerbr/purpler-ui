@@ -90,9 +90,13 @@ const meta = {
     products: {
       control: 'object',
       description:
-        '`{ name, priceCents, compareAtPriceCents?, imageSrc, imageSrcSet?, href, soldOut? }`, em centavos',
+        '`{ name, priceCents, compareAtPriceCents?, imageSrc, imageSrcSet?, href, soldOut?, hasVariants? }`, em centavos',
     },
-    onAddToCart: { control: false, description: 'Mostra “Adicionar ao carrinho” em cada card' },
+    onAddToCart: {
+      control: false,
+      description:
+        'Mostra “Adicionar ao carrinho” em cada card; produto com `hasVariants` mostra o link “Escolher opção”',
+    },
     priorityCount: {
       control: 'number',
       description:
@@ -105,7 +109,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Vitrine de produtos em destaque. `grid` usa até quatro colunas, `carousel` rola numa linha, `compact` usa cards horizontais e `centered` centraliza as colunas conforme o espaço disponível na seção e a quantidade de produtos. O título de `centered` pode ter uma linha acima do texto principal, em `eyebrow`. O preço riscado e o selo “Oferta!” aparecem quando `compareAtPriceCents` é maior que o preço. Produto com `soldOut` mostra o selo “Esgotado” no lugar da oferta e não tem botão de carrinho.',
+          'Vitrine de produtos em destaque. `grid` usa até quatro colunas, `carousel` rola numa linha, `compact` usa cards horizontais e `centered` centraliza as colunas conforme o espaço disponível na seção e a quantidade de produtos. O título de `centered` pode ter uma linha acima do texto principal, em `eyebrow`. O preço riscado e o selo “Oferta!” aparecem quando `compareAtPriceCents` é maior que o preço. Produto com `soldOut` mostra o selo “Esgotado” no lugar da oferta e não tem botão de carrinho. Produto com `hasVariants` troca o botão de carrinho pelo link “Escolher opção”, que abre o produto.',
       },
     },
   },
@@ -118,6 +122,10 @@ export const Default: Story = {};
 
 export const WithSoldOut: Story = {
   args: { products: PRODUCTS.map((p, i) => (i === 1 ? { ...p, soldOut: true } : p)) },
+};
+
+export const WithVariantProduct: Story = {
+  args: { products: PRODUCTS.map((p, i) => (i === 1 ? { ...p, hasVariants: true } : p)) },
 };
 
 export const Carousel: Story = {
