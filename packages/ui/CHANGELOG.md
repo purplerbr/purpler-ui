@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.40.0
+
+### Minor Changes
+
+- 511ab81: Novo `Tooltip` (átomo, sobre o Radix Tooltip): dica curta que abre com o mouse, com o foco do teclado e com um toque, e fecha com Esc ou com um novo toque. O gatilho mantém o nome próprio e a dica só o descreve.
+
 ## 0.39.0
 
 ### Minor Changes
