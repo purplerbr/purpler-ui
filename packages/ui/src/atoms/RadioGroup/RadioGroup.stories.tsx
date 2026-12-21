@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Box, FileDown, GraduationCap } from 'lucide-react';
 import { fn } from 'storybook/test';
 import { RadioGroup, RadioGroupItem } from './RadioGroup';
 
@@ -18,6 +19,49 @@ const PLANS = [
     disabled: true,
   },
 ];
+
+const MOBILE = {
+  viewport: {
+    options: { m390: { name: 'iPhone 390', styles: { width: '390px', height: '844px' } } },
+  },
+};
+
+function ProductTypes() {
+  return (
+    <RadioGroup
+      aria-label="Tipo de produto"
+      variant="card"
+      defaultValue="physical"
+      className="md:grid-cols-3"
+    >
+      <RadioGroupItem
+        value="physical"
+        label="Produto físico"
+        description="Você embala e envia pelo correio."
+        example="Ex.: camiseta, bolsa, caneca"
+        icon={<Box />}
+      />
+      <RadioGroupItem
+        value="digital"
+        label="Produto digital"
+        description="O cliente baixa um arquivo depois de pagar."
+        example="Ex.: e-book, planilha"
+        icon={<FileDown />}
+        lockedLabel="Plano Profissional"
+        upgradeHref="#planos"
+      />
+      <RadioGroupItem
+        value="course"
+        label="Curso"
+        description="Aulas em vídeo, avulso ou assinatura."
+        example="Ex.: curso de crochê"
+        icon={<GraduationCap />}
+        lockedLabel="Plano Enterprise"
+        upgradeHref="#planos"
+      />
+    </RadioGroup>
+  );
+}
 
 const meta = {
   title: 'Atoms/RadioGroup',
@@ -58,6 +102,14 @@ export const Card: Story = {
   args: { variant: 'card', className: 'max-w-md' },
 };
 
+export const IconCards: Story = { render: () => <ProductTypes /> };
+
+export const IconCardsMobile: Story = {
+  render: () => <ProductTypes />,
+  parameters: MOBILE,
+  globals: { viewport: { value: 'm390', isRotated: false } },
+};
+
 export const Disabled: Story = { args: { disabled: true } };
 
 export const AllVariants: Story = {
@@ -75,6 +127,9 @@ export const AllVariants: Story = {
           <RadioGroupItem key={plan.value} {...plan} />
         ))}
       </RadioGroup>
+      <div className="md:col-span-2">
+        <ProductTypes />
+      </div>
     </div>
   ),
 };

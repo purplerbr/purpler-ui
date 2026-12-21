@@ -4,6 +4,7 @@ import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
+import { Box } from 'lucide-react';
 import { RadioGroup, RadioGroupItem, type RadioGroupProps } from './RadioGroup';
 
 // Radix measures its hidden native input inside a form; jsdom has no ResizeObserver.
@@ -22,6 +23,29 @@ beforeAll(() => {
 async function pressArrowDown(user: ReturnType<typeof userEvent.setup>): Promise<void> {
   await user.keyboard('{ArrowDown>}');
   await user.keyboard('{/ArrowDown}');
+}
+
+function Types(props: RadioGroupProps) {
+  return (
+    <RadioGroup aria-label="Tipo" variant="card" defaultValue="physical" {...props}>
+      <RadioGroupItem
+        value="physical"
+        label="Produto físico"
+        description="Você envia pelo correio."
+        example="Ex.: camiseta"
+        icon={<Box />}
+      />
+      <RadioGroupItem
+        value="digital"
+        label="Produto digital"
+        description="O cliente baixa um arquivo."
+        example="Ex.: e-book"
+        icon={<Box />}
+        lockedLabel="Plano Profissional"
+        upgradeHref="/planos"
+      />
+    </RadioGroup>
+  );
 }
 
 function Plans(props: RadioGroupProps) {
@@ -85,6 +109,57 @@ describe('RadioGroup', () => {
     expect(enterprise).toBeDisabled();
     expect(enterprise).not.toBeChecked();
     expect(enterprise).toHaveAccessibleDescription('Em breve R$ 149,99/mês · até 150 produtos');
+  });
+
+  it('describes a card by its description and example, with the icon hidden from readers', () => {
+    render(<Types />);
+    const physical = screen.getByRole('radio', { name: 'Produto físico' });
+
+    expect(physical).toHaveAccessibleDescription('Você envia pelo correio. Ex.: camiseta');
+    expect(physical).toBeChecked();
+    expect(document.querySelector('svg')?.closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('locks an item with lockedLabel: unselectable, read with its badge, upgrade link open', async () => {
+    const user = userEvent.setup();
+    render(<Types />);
+    const digital = screen.getByRole('radio', { name: 'Produto digital' });
+
+    await user.click(screen.getByText('Produto digital'));
+
+    expect(digital).toBeDisabled();
+    expect(digital).not.toBeChecked();
+    expect(digital).toHaveAccessibleDescription(
+      'Plano Profissional O cliente baixa um arquivo. Ex.: e-book'
+    );
+    expect(screen.getByRole('link', { name: 'Conhecer o plano' })).toHaveAttribute(
+      'href',
+      '/planos'
+    );
+  });
+
+  it('skips the locked item with the arrows and reaches the upgrade link by Tab', async () => {
+    const user = userEvent.setup();
+    render(<Types />);
+
+    await user.tab();
+    expect(screen.getByRole('radio', { name: 'Produto físico' })).toHaveFocus();
+    await pressArrowDown(user);
+    expect(screen.getByRole('radio', { name: 'Produto físico' })).toBeChecked();
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'Conhecer o plano' })).toHaveFocus();
+  });
+
+  it('ignores the card props, and the lock, outside the card variant', () => {
+    render(
+      <RadioGroup aria-label="Tipo">
+        <RadioGroupItem value="a" label="A" example="Ex." icon={<Box />} lockedLabel="Plano X" />
+      </RadioGroup>
+    );
+
+    expect(screen.getByRole('radio', { name: 'A' })).toBeEnabled();
+    expect(screen.queryByText('Plano X')).not.toBeInTheDocument();
+    expect(screen.queryByText('Ex.')).not.toBeInTheDocument();
   });
 
   it('follows the value prop when controlled', () => {
@@ -166,6 +241,7 @@ describe('RadioGroup', () => {
       <div>
         <Plans defaultValue="basic" />
         <Plans variant="card" defaultValue="professional" aria-label="Plano em cartões" />
+        <Types />
       </div>
     );
 

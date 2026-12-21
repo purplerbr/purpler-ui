@@ -17,7 +17,7 @@ export const radioGroupFieldVariants = cva(
       variant: {
         default: '',
         card: [
-          'rounded-lg border border-input bg-card p-4 text-card-foreground transition-colors',
+          'group/field rounded-lg border border-input bg-card p-4 text-card-foreground transition-colors',
           'in-aria-invalid:border-destructive',
           'has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:ring-1',
           'has-[[data-state=checked]]:ring-primary',
@@ -53,7 +53,27 @@ export const radioGroupItemVariants = cva(
   }
 );
 
-export const radioGroupTextVariants = cva('grid gap-1');
+// With an icon, the card shows it beside the text on mobile and above it from `md` up.
+export const radioGroupTextVariants = cva('grid gap-1', {
+  variants: {
+    withIcon: { true: 'grid-cols-[3.5rem_1fr] gap-x-3.5 md:grid-cols-1 md:gap-y-3', false: '' },
+  },
+  defaultVariants: { withIcon: false },
+});
+
+// The tile follows the card: filled when chosen, flat when the item is disabled.
+export const radioGroupIconVariants = cva([
+  'grid size-14 place-items-center rounded-2xl bg-secondary text-primary [&>svg]:size-7',
+  'group-has-[[data-state=checked]]/field:bg-primary',
+  'group-has-[[data-state=checked]]/field:text-primary-foreground',
+  'group-has-[:disabled]/field:bg-border group-has-[:disabled]/field:text-muted-foreground',
+]);
+
+// Above the stretched label (z-10), so the link stays clickable inside a locked card.
+export const radioGroupLockLinkVariants = cva([
+  'relative z-10 w-fit rounded-sm text-small font-semibold text-primary underline underline-offset-2',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+]);
 
 export const radioGroupLabelVariants = cva('cursor-pointer after:absolute after:inset-0', {
   variants: {

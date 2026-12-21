@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Sparkles } from 'lucide-react';
+import { Lock, Sparkles } from 'lucide-react';
 import { Badge } from './Badge';
 
 const VARIANTS = [
@@ -57,6 +57,18 @@ export const WithIcon: Story = {
       <>
         <Sparkles aria-hidden="true" />
         Mais popular
+      </>
+    ),
+  },
+};
+
+export const Locked: Story = {
+  args: {
+    variant: 'warning',
+    children: (
+      <>
+        <Lock aria-hidden="true" />
+        Plano Profissional
       </>
     ),
   },

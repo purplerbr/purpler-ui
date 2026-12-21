@@ -3,8 +3,10 @@ export type { RadioGroupItemProps, RadioGroupProps } from './RadioGroup';
 export {
   radioGroupDescriptionVariants,
   radioGroupFieldVariants,
+  radioGroupIconVariants,
   radioGroupItemVariants,
   radioGroupLabelVariants,
+  radioGroupLockLinkVariants,
   radioGroupTextVariants,
   radioGroupVariants,
 } from './RadioGroup.variants';

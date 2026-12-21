@@ -9,14 +9,17 @@ import {
   type ComponentProps,
   type ReactNode,
 } from 'react';
+import { Lock } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { Badge } from '../Badge/Badge';
 import { Label } from '../Label/Label';
 import {
   radioGroupDescriptionVariants,
   radioGroupFieldVariants,
+  radioGroupIconVariants,
   radioGroupItemVariants,
   radioGroupLabelVariants,
+  radioGroupLockLinkVariants,
   radioGroupTextVariants,
   radioGroupVariants,
   type RadioGroupVariants,
@@ -52,6 +55,15 @@ export type RadioGroupItemProps = Omit<
   description?: ReactNode;
   /** Short tag next to the label, such as “Em breve”; read as part of the description. */
   badge?: ReactNode;
+  /** `card` only: a decorative icon, such as a lucide one, above the label. */
+  icon?: ReactNode;
+  /** `card` only: a muted example line, such as “Ex.: e-book, planilha”. */
+  example?: ReactNode;
+  /** `card` only: a short name, such as “Plano Profissional”, that locks the item: it cannot be chosen. */
+  lockedLabel?: string;
+  /** `card` only: with `lockedLabel`, links to the upgrade; `upgradeLabel` is its text. */
+  upgradeHref?: string;
+  upgradeLabel?: string;
 };
 
 export function RadioGroupItem({
@@ -59,6 +71,11 @@ export function RadioGroupItem({
   label,
   description,
   badge,
+  icon,
+  example,
+  lockedLabel,
+  upgradeHref,
+  upgradeLabel = 'Conhecer o plano',
   id,
   value,
   disabled,
@@ -69,9 +86,12 @@ export function RadioGroupItem({
   const [inForm, setInForm] = useState(false);
   const generatedId = useId();
   const itemId = id ?? generatedId;
-  const badgeId = badge === undefined ? undefined : `${itemId}-badge`;
+  const isCard = variant === 'card';
+  const locked = isCard && lockedLabel !== undefined;
+  const badgeId = badge === undefined && !locked ? undefined : `${itemId}-badge`;
   const descriptionId = description === undefined ? undefined : `${itemId}-description`;
-  const describedBy = [badgeId, descriptionId].filter(Boolean).join(' ') || undefined;
+  const exampleId = example === undefined || !isCard ? undefined : `${itemId}-example`;
+  const describedBy = [badgeId, descriptionId, exampleId].filter(Boolean).join(' ') || undefined;
 
   useEffect(() => {
     setInForm(form !== undefined || fieldRef.current?.closest('form') != null);
@@ -83,9 +103,14 @@ export function RadioGroupItem({
     <div
       ref={fieldRef}
       data-slot="radio-group-field"
-      className={cn(radioGroupFieldVariants({ variant }), className)}
+      className={cn(
+        radioGroupFieldVariants({ variant }),
+        // A locked card keeps its title readable, unlike a plain disabled item.
+        locked && '[&:has(:disabled)_label]:opacity-100',
+        className
+      )}
     >
-      <RadioGroupPrimitive.unstable_ItemProvider value={value} disabled={disabled}>
+      <RadioGroupPrimitive.unstable_ItemProvider value={value} disabled={disabled || locked}>
         <RadioGroupPrimitive.unstable_ItemTrigger
           data-slot="radio-group-item"
           id={itemId}
@@ -97,17 +122,42 @@ export function RadioGroupItem({
         </RadioGroupPrimitive.unstable_ItemTrigger>
         {inForm ? <RadioGroupPrimitive.unstable_ItemBubbleInput /> : null}
       </RadioGroupPrimitive.unstable_ItemProvider>
-      <div className={radioGroupTextVariants()}>
-        <Label htmlFor={itemId} className={radioGroupLabelVariants({ variant })}>
-          {label}
-        </Label>
-        {description !== undefined && (
-          <p id={descriptionId} className={radioGroupDescriptionVariants()}>
-            {description}
-          </p>
+      <div className={radioGroupTextVariants({ withIcon: isCard && icon !== undefined })}>
+        {isCard && icon !== undefined && (
+          <span aria-hidden="true" className={radioGroupIconVariants()}>
+            {icon}
+          </span>
         )}
+        <div className="grid gap-1">
+          <Label htmlFor={itemId} className={radioGroupLabelVariants({ variant })}>
+            {label}
+          </Label>
+          {description !== undefined && (
+            <p id={descriptionId} className={radioGroupDescriptionVariants()}>
+              {description}
+            </p>
+          )}
+          {exampleId !== undefined && (
+            <p id={exampleId} className={radioGroupDescriptionVariants()}>
+              {example}
+            </p>
+          )}
+          {locked && (
+            <>
+              <Badge id={badgeId} variant="warning" className="mt-1">
+                <Lock aria-hidden="true" />
+                {lockedLabel}
+              </Badge>
+              {upgradeHref !== undefined && (
+                <a href={upgradeHref} className={radioGroupLockLinkVariants()}>
+                  {upgradeLabel}
+                </a>
+              )}
+            </>
+          )}
+        </div>
       </div>
-      {badge !== undefined && (
+      {badge !== undefined && !locked && (
         <Badge id={badgeId} variant="accent">
           {badge}
         </Badge>
