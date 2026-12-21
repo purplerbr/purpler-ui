@@ -92,6 +92,10 @@
       "types": "./dist/atoms/Textarea/index.d.ts",
       "import": "./dist/atoms/Textarea/index.js"
     },
+    "./tooltip": {
+      "types": "./dist/atoms/Tooltip/index.d.ts",
+      "import": "./dist/atoms/Tooltip/index.js"
+    },
     "./accordion": {
       "types": "./dist/molecules/Accordion/index.d.ts",
       "import": "./dist/molecules/Accordion/index.js"
