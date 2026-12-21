@@ -50,6 +50,14 @@ export type { TextElement, TextProps, TextVariants } from './atoms/Text';
 export { Textarea, textareaVariants } from './atoms/Textarea';
 export type { TextareaProps } from './atoms/Textarea';
 export {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  tooltipContentVariants,
+  tooltipTriggerVariants,
+} from './atoms/Tooltip';
+export type { TooltipContentProps, TooltipProps, TooltipTriggerProps } from './atoms/Tooltip';
+export {
   Accordion,
   AccordionContent,
   AccordionItem,
