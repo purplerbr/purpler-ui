@@ -64,6 +64,10 @@
       "types": "./dist/atoms/Logo/index.d.ts",
       "import": "./dist/atoms/Logo/index.js"
     },
+    "./progress": {
+      "types": "./dist/atoms/Progress/index.d.ts",
+      "import": "./dist/atoms/Progress/index.js"
+    },
     "./radio-group": {
       "types": "./dist/atoms/RadioGroup/index.d.ts",
       "import": "./dist/atoms/RadioGroup/index.js"
@@ -124,6 +128,10 @@
       "types": "./dist/molecules/QuantityStepper/index.d.ts",
       "import": "./dist/molecules/QuantityStepper/index.js"
     },
+    "./quota-meter": {
+      "types": "./dist/molecules/QuotaMeter/index.d.ts",
+      "import": "./dist/molecules/QuotaMeter/index.js"
+    },
     "./select": {
       "types": "./dist/molecules/Select/index.d.ts",
       "import": "./dist/molecules/Select/index.js"
@@ -131,6 +139,10 @@
     "./sheet": {
       "types": "./dist/molecules/Sheet/index.d.ts",
       "import": "./dist/molecules/Sheet/index.js"
+    },
+    "./stepper": {
+      "types": "./dist/molecules/Stepper/index.d.ts",
+      "import": "./dist/molecules/Stepper/index.js"
     },
     "./tabs": {
       "types": "./dist/molecules/Tabs/index.d.ts",
