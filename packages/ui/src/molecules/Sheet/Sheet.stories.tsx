@@ -16,14 +16,15 @@ const SIDES = ['right', 'left', 'top', 'bottom'] as const;
 
 function Example({
   side,
+  size,
   defaultOpen = false,
-}: Pick<SheetContentProps, 'side'> & { defaultOpen?: boolean }) {
+}: Pick<SheetContentProps, 'side' | 'size'> & { defaultOpen?: boolean }) {
   return (
     <Sheet defaultOpen={defaultOpen}>
       <SheetTrigger asChild>
         <Button variant="outline">Ver resumo do pedido</Button>
       </SheetTrigger>
-      <SheetContent side={side}>
+      <SheetContent side={side} size={size}>
         <SheetHeader>
           <SheetTitle>Resumo do pedido</SheetTitle>
           <SheetDescription>Confira os itens antes de seguir para o pagamento.</SheetDescription>
@@ -46,6 +47,12 @@ const meta = {
   args: { side: 'right', closeLabel: 'Fechar' },
   argTypes: {
     side: { control: 'select', options: SIDES, description: 'Borda da tela de onde o painel sai' },
+    size: {
+      control: 'inline-radio',
+      options: ['sm', 'md', 'lg'],
+      description:
+        'Largura máxima: sm (24rem, padrão nas laterais), md (32rem), lg (42rem); em top/bottom centraliza a partir de md',
+    },
     closeLabel: { control: 'text', description: 'Nome do botão de fechar para o leitor de tela' },
   },
   parameters: {
@@ -56,7 +63,7 @@ const meta = {
       },
     },
   },
-  render: ({ side }) => <Example side={side} />,
+  render: ({ side, size }) => <Example side={side} size={size} />,
 } satisfies Meta<typeof SheetContent>;
 
 export default meta;
@@ -64,7 +71,19 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const Open: Story = { render: ({ side }) => <Example side={side} defaultOpen /> };
+export const Open: Story = {
+  render: ({ side, size }) => <Example side={side} size={size} defaultOpen />,
+};
+
+export const Wide: Story = {
+  args: { size: 'lg' },
+  render: ({ side, size }) => <Example side={side} size={size} defaultOpen />,
+};
+
+export const BottomCentered: Story = {
+  args: { side: 'bottom', size: 'md' },
+  render: ({ side, size }) => <Example side={side} size={size} defaultOpen />,
+};
 
 export const Left: Story = { args: { side: 'left' } };
 

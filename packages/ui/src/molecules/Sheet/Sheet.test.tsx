@@ -43,6 +43,32 @@ function Example({ closeLabel = 'Fechar' }: { closeLabel?: string }) {
   );
 }
 
+describe('Sheet size', () => {
+  function Sized({ side, size }: { side: 'right' | 'bottom'; size: 'sm' | 'lg' }) {
+    return (
+      <Sheet defaultOpen>
+        <SheetContent side={side} size={size} aria-describedby={undefined}>
+          <SheetTitle>Painel</SheetTitle>
+        </SheetContent>
+      </Sheet>
+    );
+  }
+
+  it('widens a side panel past the default cap', () => {
+    render(<Sized side="right" size="lg" />);
+    const dialog = screen.getByRole('dialog');
+
+    expect(dialog).toHaveClass('max-w-2xl');
+    expect(dialog).not.toHaveClass('max-w-sm');
+  });
+
+  it('centers and caps a bottom sheet from md up', () => {
+    render(<Sized side="bottom" size="sm" />);
+
+    expect(screen.getByRole('dialog')).toHaveClass('md:mx-auto', 'md:max-w-sm');
+  });
+});
+
 describe('Sheet', () => {
   it('opens a modal dialog named by its title and described by its description', async () => {
     const user = userEvent.setup();

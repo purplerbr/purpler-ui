@@ -14,7 +14,16 @@ export const sheetContentVariants = cva(
         bottom: 'inset-x-0 bottom-0 max-h-dvh border-t',
         left: 'inset-y-0 left-0 h-dvh w-3/4 max-w-sm border-r',
       },
+      // Right/left panels cap the width; top/bottom center and cap it from `md` up. Omitted: today's look.
+      size: { sm: '', md: '', lg: '' },
     },
+    compoundVariants: [
+      { side: ['right', 'left'], size: 'md', className: 'max-w-lg' },
+      { side: ['right', 'left'], size: 'lg', className: 'max-w-2xl' },
+      { side: ['top', 'bottom'], size: 'sm', className: 'md:mx-auto md:max-w-sm' },
+      { side: ['top', 'bottom'], size: 'md', className: 'md:mx-auto md:max-w-lg' },
+      { side: ['top', 'bottom'], size: 'lg', className: 'md:mx-auto md:max-w-2xl' },
+    ],
     defaultVariants: { side: 'right' },
   }
 );

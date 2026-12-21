@@ -40,7 +40,7 @@ export function WizardActionBar({
       {...props}
     >
       {onBack ? (
-        <Button variant="ghost" onClick={onBack} className="max-md:flex-none">
+        <Button size="lg" variant="ghost" onClick={onBack} className="max-md:flex-none">
           {backLabel}
         </Button>
       ) : null}
@@ -51,11 +51,11 @@ export function WizardActionBar({
       ) : null}
       <div className={cn(wizardActionBarGroupVariants(), 'ml-auto')}>
         {secondary ? (
-          <Button variant="outline" onClick={secondary.onClick}>
+          <Button size="lg" variant="outline" onClick={secondary.onClick}>
             {secondary.label}
           </Button>
         ) : null}
-        <Button loading={primary.loading ?? false} onClick={primary.onClick}>
+        <Button size="lg" loading={primary.loading ?? false} onClick={primary.onClick}>
           {primary.label}
         </Button>
       </div>

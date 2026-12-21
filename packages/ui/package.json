@@ -36,6 +36,10 @@
       "types": "./dist/atoms/Checkbox/index.d.ts",
       "import": "./dist/atoms/Checkbox/index.js"
     },
+    "./chip": {
+      "types": "./dist/atoms/Chip/index.d.ts",
+      "import": "./dist/atoms/Chip/index.js"
+    },
     "./decorative-edge": {
       "types": "./dist/atoms/DecorativeEdge/index.d.ts",
       "import": "./dist/atoms/DecorativeEdge/index.js"
