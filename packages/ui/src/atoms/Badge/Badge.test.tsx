@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { Lock } from 'lucide-react';
 import { axe } from 'vitest-axe';
 import { Badge } from './Badge';
 
@@ -16,6 +17,18 @@ const VARIANTS = [
 ] as const;
 
 describe('Badge', () => {
+  it('reads only the text when an icon sits beside it', () => {
+    render(
+      <Badge variant="warning">
+        <Lock aria-hidden="true" />
+        Plano Profissional
+      </Badge>
+    );
+
+    expect(screen.getByText('Plano Profissional')).toHaveTextContent(/^Plano Profissional$/);
+    expect(document.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('reads as plain text inside its parent', () => {
     render(
       <h2>

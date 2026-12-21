@@ -1,0 +1,64 @@
+import type { ComponentProps, ReactNode } from 'react';
+import { Button } from '../../atoms/Button/Button';
+import { cn } from '../../utils/cn';
+import {
+  wizardActionBarGroupVariants,
+  wizardActionBarStatusVariants,
+  wizardActionBarVariants,
+} from './WizardActionBar.variants';
+
+export type WizardActionBarAction = { label: string; onClick: () => void };
+
+export type WizardActionBarProps = Omit<ComponentProps<'div'>, 'children'> & {
+  onBack?: () => void;
+  backLabel?: string;
+  primary: WizardActionBarAction & { loading?: boolean };
+  secondary?: WizardActionBarAction;
+  /** A quiet note, such as “Rascunho salvo”; it is announced when it changes. */
+  status?: ReactNode;
+  /** Names the group for screen readers. */
+  label?: string;
+};
+
+/** Back, secondary and primary actions of a wizard step; the labels come from the app. */
+export function WizardActionBar({
+  className,
+  onBack,
+  backLabel = 'Voltar',
+  primary,
+  secondary,
+  status,
+  label = 'Ações do passo',
+  ...props
+}: WizardActionBarProps) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      data-slot="wizard-action-bar"
+      className={cn(wizardActionBarVariants(), className)}
+      {...props}
+    >
+      {onBack ? (
+        <Button variant="ghost" onClick={onBack} className="max-md:flex-none">
+          {backLabel}
+        </Button>
+      ) : null}
+      {status ? (
+        <p role="status" className={wizardActionBarStatusVariants()}>
+          {status}
+        </p>
+      ) : null}
+      <div className={cn(wizardActionBarGroupVariants(), 'ml-auto')}>
+        {secondary ? (
+          <Button variant="outline" onClick={secondary.onClick}>
+            {secondary.label}
+          </Button>
+        ) : null}
+        <Button loading={primary.loading ?? false} onClick={primary.onClick}>
+          {primary.label}
+        </Button>
+      </div>
+    </div>
+  );
+}

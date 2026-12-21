@@ -140,6 +140,10 @@
       "types": "./dist/molecules/Toaster/index.d.ts",
       "import": "./dist/molecules/Toaster/index.js"
     },
+    "./wizard-action-bar": {
+      "types": "./dist/molecules/WizardActionBar/index.d.ts",
+      "import": "./dist/molecules/WizardActionBar/index.js"
+    },
     "./bar-chart": {
       "types": "./dist/organisms/BarChart/index.d.ts",
       "import": "./dist/organisms/BarChart/index.js"

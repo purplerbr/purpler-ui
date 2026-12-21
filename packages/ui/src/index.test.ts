@@ -94,6 +94,7 @@ describe('@purplerbr/ui public API', () => {
       'Textarea',
       'Toaster',
       'VideoPlayer',
+      'WizardActionBar',
       'accordionContentVariants',
       'accordionItemVariants',
       'accordionTriggerVariants',
@@ -178,8 +179,10 @@ describe('@purplerbr/ui public API', () => {
       'quantityStepperVariants',
       'radioGroupDescriptionVariants',
       'radioGroupFieldVariants',
+      'radioGroupIconVariants',
       'radioGroupItemVariants',
       'radioGroupLabelVariants',
+      'radioGroupLockLinkVariants',
       'radioGroupTextVariants',
       'radioGroupVariants',
       'renderStorefrontAnchor',
@@ -241,6 +244,9 @@ describe('@purplerbr/ui public API', () => {
       'videoPlayerRangeVariants',
       'videoPlayerStageVariants',
       'videoPlayerVariants',
+      'wizardActionBarGroupVariants',
+      'wizardActionBarStatusVariants',
+      'wizardActionBarVariants',
     ]);
   });
 });
