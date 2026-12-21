@@ -1,5 +1,7 @@
 export { Badge, badgeVariants } from './atoms/Badge';
 export type { BadgeProps, BadgeVariants } from './atoms/Badge';
+export { Chip, chipRemoveVariants, chipVariants } from './atoms/Chip';
+export type { ChipProps, ChipVariants } from './atoms/Chip';
 export { Progress, progressVariants } from './atoms/Progress';
 export type { ProgressProps, ProgressVariants } from './atoms/Progress';
 export { Button, buttonVariants } from './atoms/Button';

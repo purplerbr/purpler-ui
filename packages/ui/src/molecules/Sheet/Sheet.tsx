@@ -48,6 +48,7 @@ export function SheetContent({
   className,
   children,
   side,
+  size,
   closeLabel = 'Fechar',
   ...props
 }: SheetContentProps) {
@@ -56,7 +57,7 @@ export function SheetContent({
       <SheetOverlay />
       <SheetPrimitive.Content
         data-slot="sheet-content"
-        className={cn(sheetContentVariants({ side }), className)}
+        className={cn(sheetContentVariants({ side, size }), className)}
         {...props}
       >
         {children}
