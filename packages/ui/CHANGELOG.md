@@ -1,5 +1,12 @@
 # @purplerbr/ui
 
+## 0.38.0
+
+### Minor Changes
+
+- 27b2f9e: `RadioGroupItem` (variante `card`) ganha `icon`, `example`, `lockedLabel`, `upgradeHref` e `upgradeLabel`: o ícone vira um bloco que se enche quando a opção é escolhida, `example` é uma linha discreta e `lockedLabel` bloqueia a opção (não selecionável, lida com o selo de aviso e o cadeado) com o link de upgrade clicável dentro do cartão. Novo `WizardActionBar` (molécula: voltar, ação secundária e principal com `loading`, `status` anunciado; fixa no rodapé da tela no celular). O `Badge` ganha a story `Locked` (ícone `Lock` ao lado do texto).
+- d31b3f8: Novos `Progress` (átomo, barra nativa `<progress>` nomeada, tons `default` e `warning`), `Stepper` (molécula: passos em `ol` com `aria-current="step"`, variantes `bar` e `compact` "Passo X de N", `onSelect` volta aos passos concluídos) e `QuotaMeter` (molécula: uso × limite com estados ok, aviso a partir de `warnAt` e esgotado, sem número restante no esgotado). Textos e limites entram por props.
+
 ## 0.37.0
 
 ### Minor Changes
