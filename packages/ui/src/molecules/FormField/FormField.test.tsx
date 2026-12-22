@@ -218,6 +218,21 @@ describe('FormField', () => {
     expect(group).toHaveAttribute('aria-invalid', 'true');
   });
 
+  it('names a group of controls and keeps each control with its own name', async () => {
+    const { container } = render(
+      <FormField group label="Prazo" description="Em dias." error="Confira o prazo.">
+        <Input aria-label="De" />
+        <Input aria-label="Até" />
+      </FormField>
+    );
+    const group = screen.getByRole('group', { name: 'Prazo' });
+
+    expect(group).toHaveAccessibleDescription('Em dias. Confira o prazo.');
+    expect(screen.getByRole('textbox', { name: 'De' })).not.toHaveAttribute('aria-invalid');
+    expect(screen.getByRole('alert')).toHaveTextContent('Confira o prazo.');
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it('has no accessibility violations with or without an error', async () => {
     const { container } = render(
       <form aria-label="Criar loja">

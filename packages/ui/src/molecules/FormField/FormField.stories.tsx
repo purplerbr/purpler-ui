@@ -3,11 +3,11 @@ import { useRef, useState, type SyntheticEvent } from 'react';
 import { Button } from '../../atoms/Button/Button';
 import { Input } from '../../atoms/Input/Input';
 import { RadioGroup, RadioGroupItem } from '../../atoms/RadioGroup/RadioGroup';
-import { FormField } from './FormField';
+import { FormField, type FormFieldProps } from './FormField';
 
 const SLUG_HELP = 'Só letras minúsculas, números e hífen. Dá para trocar depois.';
 
-const meta = {
+const meta: Meta<FormFieldProps> = {
   title: 'Molecules/FormField',
   component: FormField,
   tags: ['autodocs'],
@@ -24,7 +24,14 @@ const meta = {
       control: 'text',
       description: 'Mensagem de erro; marca o campo com `aria-invalid` e é anunciada ao aparecer',
     },
-    children: { control: false, description: 'Um único controle (`Input`, `RadioGroup`…)' },
+    group: {
+      control: 'boolean',
+      description: 'Um nome e um erro para vários controles (`role="group"`)',
+    },
+    children: {
+      control: false,
+      description: 'Um único controle (`Input`, `RadioGroup`…) ou vários com `group`',
+    },
   },
   decorators: [
     (Story) => (
@@ -33,14 +40,32 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof FormField>;
+};
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<FormFieldProps>;
 
 export const Default: Story = {};
 
 export const WithError: Story = { args: { error: 'Esse endereço já está em uso. Tente outro.' } };
+
+export const Group: Story = {
+  args: {
+    group: true,
+    label: 'Prazo de entrega',
+    description: 'Em dias úteis.',
+    children: (
+      <div className="grid grid-cols-2 gap-3">
+        <FormField label="De">
+          <Input inputMode="numeric" defaultValue="1" />
+        </FormField>
+        <FormField label="Até">
+          <Input inputMode="numeric" defaultValue="2" />
+        </FormField>
+      </div>
+    ),
+  },
+};
 
 export const WithRadioGroup: Story = {
   args: {

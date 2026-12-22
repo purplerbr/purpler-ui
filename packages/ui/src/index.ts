@@ -20,6 +20,19 @@ export {
   inputVariants,
 } from './atoms/Input';
 export type { InputProps } from './atoms/Input';
+export {
+  DescriptionList,
+  descriptionListItemVariants,
+  descriptionListValueVariants,
+  descriptionListVariants,
+} from './atoms/DescriptionList';
+export type {
+  DescriptionListItem,
+  DescriptionListProps,
+  DescriptionListVariants,
+} from './atoms/DescriptionList';
+export { IconTile, iconTileVariants } from './atoms/IconTile';
+export type { IconTileProps, IconTileVariants } from './atoms/IconTile';
 export { Label, labelVariants } from './atoms/Label';
 export type { LabelProps } from './atoms/Label';
 export { Heading, headingVariants } from './atoms/Heading';
@@ -119,6 +132,10 @@ export {
 export type { ClubProductListItem, ClubProductListProps } from './molecules/ClubProductList';
 export { EmptyState, emptyStateIconVariants, emptyStateVariants } from './molecules/EmptyState';
 export type { EmptyStateProps } from './molecules/EmptyState';
+export { IntegrationCard, integrationCardVariants } from './molecules/IntegrationCard';
+export type { IntegrationCardProps } from './molecules/IntegrationCard';
+export { PageHeader, pageHeaderVariants } from './molecules/PageHeader';
+export type { PageHeaderProps } from './molecules/PageHeader';
 export {
   OrderBreakdown,
   orderBreakdownRowVariants,
@@ -194,6 +211,14 @@ export { BarChart, barChartPlotVariants, barChartVariants } from './organisms/Ba
 export type { BarChartDatum, BarChartProps, BarChartVariants } from './organisms/BarChart';
 export { BarList, barListVariants } from './organisms/BarList';
 export type { BarListDatum, BarListProps } from './organisms/BarList';
+export {
+  WizardLayout,
+  wizardLayoutBodyVariants,
+  wizardLayoutContentVariants,
+  wizardLayoutMenuVariants,
+  wizardLayoutVariants,
+} from './organisms/WizardLayout';
+export type { WizardLayoutProps, WizardLayoutStep } from './organisms/WizardLayout';
 export {
   PickupDetails,
   pickupDetailsMapVariants,
@@ -431,5 +456,6 @@ export type { MarketingLayoutProps } from './templates/MarketingLayout';
 export { WEEKDAY_LABELS, WEEKDAYS } from './utils/businessHours';
 export type { BusinessHours, DayHours, Weekday } from './utils/businessHours';
 export { cn } from './utils/cn';
+export type { LinkRenderProps, RenderLink } from './utils/renderLink';
 export { formatMoney } from './utils/money';
 export { safeImageSrc, safeSrcSet, safeSrcSetUrl, safeUrl } from './utils/url';

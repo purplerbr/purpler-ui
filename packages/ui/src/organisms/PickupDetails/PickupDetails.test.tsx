@@ -37,6 +37,7 @@ describe('PickupDetails', () => {
       'src',
       'https://www.google.com/maps?q=Rua%20A%2C%201%20%26%20B%20-%20SP&output=embed'
     );
+    expect(map).toHaveAttribute('allowfullscreen');
     expect(map).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
   });
 
