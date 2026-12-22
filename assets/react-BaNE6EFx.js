@@ -1,0 +1,1 @@
+import{i as e,r as t}from"./DocsRenderer-JROSPFPF-OAB8z0Sy.js";t();export{e as MDXProvider};
