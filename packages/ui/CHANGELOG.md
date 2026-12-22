@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.43.0
+
+### Minor Changes
+
+- 401a81c: Novos `IntegrationCard`, `WizardLayout`, `PageHeader`, `IconTile` e `DescriptionList` (ADR 0045). `List` ganha `marker="decimal"` (vira `ol`) e `FormField` o modo `group`. O mapa do `PickupDetails` permite tela cheia.
+
 ## 0.42.0
 
 ### Minor Changes
