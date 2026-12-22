@@ -53,6 +53,8 @@ export const Default: Story = {};
 
 export const Editing: Story = { args: { editing: true } };
 
+export const EditingLastStep: Story = { args: { editing: true, current: 'price' } };
+
 export const WithSecondary: Story = {
   args: {
     current: 'price',
