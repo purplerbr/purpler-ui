@@ -79,7 +79,7 @@ export function WizardLayout<T extends string = string>({
                 type="button"
                 variant={id === current ? 'secondary' : 'ghost'}
                 size="lg"
-                className="shrink-0 justify-start text-left"
+                className="max-w-full justify-start text-left"
                 aria-current={id === current ? 'step' : undefined}
                 onClick={() => {
                   onStepChange(id);

@@ -2748,3 +2748,28 @@ for (const scheme of SCHEMES) {
     });
   }
 }
+
+test('the wizard edit menu keeps every step inside a phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await openStory(page, 'organisms-wizardlayout--editing-last-step', 'scheme:light');
+  const steps = page.getByRole('navigation', { name: 'Passos do produto' }).getByRole('button');
+
+  await expect(steps).toHaveCount(3);
+  for (const step of await steps.all()) await expect(step).toBeInViewport({ ratio: 1 });
+  await expectNoAxeViolations(page);
+});
+
+test('the description list keeps each value closer to its own label on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await openStory(page, 'atoms-descriptionlist--default', 'scheme:light');
+  const value = await page.getByRole('definition').first().boundingBox();
+  const labels = page.getByRole('term');
+  const own = await labels.first().boundingBox();
+  const next = await labels.nth(1).boundingBox();
+  if (!value || !own || !next) throw new Error('The list is not rendered');
+
+  expect(next.y - (value.y + value.height)).toBeGreaterThan(value.y - (own.y + own.height));
+  await expectNoAxeViolations(page);
+});

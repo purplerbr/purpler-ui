@@ -8,7 +8,7 @@ export const wizardLayoutBodyVariants = cva('', {
   defaultVariants: { editing: false },
 });
 
-export const wizardLayoutMenuVariants = cva('flex gap-1 overflow-x-auto md:col-span-1 md:flex-col');
+export const wizardLayoutMenuVariants = cva('flex flex-wrap gap-1 md:col-span-1 md:flex-col');
 
 export const wizardLayoutContentVariants = cva('', {
   variants: { editing: { true: 'min-w-0 md:col-span-3', false: '' } },
