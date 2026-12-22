@@ -76,6 +76,6 @@ describe('WizardLayout', () => {
 
     await user.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
     expect(onClick).toHaveBeenCalledOnce();
-    expect(screen.getByRole('button', { name: /Publicar/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Publicar/ })).toHaveAttribute('aria-busy', 'true');
   });
 });

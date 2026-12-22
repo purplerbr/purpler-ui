@@ -27,4 +27,26 @@ describe('PageHeader', () => {
     expect(screen.getByText('Ativa')).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it('renders the link of the app, with decorative media and no status', () => {
+    const { container } = render(
+      <PageHeader
+        back={BACK}
+        title="Novo produto"
+        media={<img src="logo.svg" alt="" />}
+        renderLink={({ href, children, ...props }) => (
+          <a {...props} href={`/app${href}`}>
+            {children}
+          </a>
+        )}
+      />
+    );
+
+    expect(screen.getByRole('link', { name: 'Voltar para Frete' })).toHaveAttribute(
+      'href',
+      '/app/frete'
+    );
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(container.querySelector('[data-slot="badge"]')).toBeNull();
+  });
 });
