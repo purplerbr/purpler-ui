@@ -25,6 +25,8 @@ const meta = {
     status: { control: 'text', description: 'Nota discreta, anunciada quando muda' },
     backLabel: { control: 'text' },
     label: { control: 'text', description: 'Nome do grupo para o leitor de tela' },
+    position: { control: 'inline-radio', options: ['sticky', 'static'] },
+    stackOnMobile: { control: 'boolean', description: 'Empilha no celular, principal no topo' },
     onBack: { table: { disable: true } },
   },
   parameters: { layout: 'fullscreen' },
@@ -47,6 +49,11 @@ export const Mobile: Story = {
   globals: { viewport: { value: 'm390', isRotated: false } },
 };
 
+export const Stacked: Story = {
+  ...Mobile,
+  args: { ...Mobile.args, position: 'static', stackOnMobile: true },
+};
+
 export const AllVariants: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -61,6 +68,13 @@ export const AllVariants: Story = {
       <WizardActionBar
         onBack={fn()}
         primary={{ label: 'Publicar', onClick: fn(), loading: true }}
+      />
+      <WizardActionBar
+        position="static"
+        stackOnMobile
+        onBack={fn()}
+        secondary={{ label: 'Salvar rascunho', onClick: fn() }}
+        primary={{ label: 'Continuar', onClick: fn() }}
       />
     </div>
   ),

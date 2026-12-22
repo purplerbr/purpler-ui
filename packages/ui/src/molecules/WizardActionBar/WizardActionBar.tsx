@@ -1,3 +1,4 @@
+import type { VariantProps } from 'class-variance-authority';
 import type { ComponentProps, ReactNode } from 'react';
 import { Button } from '../../atoms/Button/Button';
 import { cn } from '../../utils/cn';
@@ -9,16 +10,17 @@ import {
 
 export type WizardActionBarAction = { label: string; onClick: () => void };
 
-export type WizardActionBarProps = Omit<ComponentProps<'div'>, 'children'> & {
-  onBack?: () => void;
-  backLabel?: string;
-  primary: WizardActionBarAction & { loading?: boolean };
-  secondary?: WizardActionBarAction;
-  /** A quiet note, such as “Rascunho salvo”; it is announced when it changes. */
-  status?: ReactNode;
-  /** Names the group for screen readers. */
-  label?: string;
-};
+export type WizardActionBarProps = Omit<ComponentProps<'div'>, 'children'> &
+  VariantProps<typeof wizardActionBarVariants> & {
+    onBack?: () => void;
+    backLabel?: string;
+    primary: WizardActionBarAction & { loading?: boolean };
+    secondary?: WizardActionBarAction;
+    /** A quiet note, such as “Rascunho salvo”; it is announced when it changes. */
+    status?: ReactNode;
+    /** Names the group for screen readers. */
+    label?: string;
+  };
 
 /** Back, secondary and primary actions of a wizard step; the labels come from the app. */
 export function WizardActionBar({
@@ -29,6 +31,8 @@ export function WizardActionBar({
   secondary,
   status,
   label = 'Ações do passo',
+  position,
+  stackOnMobile,
   ...props
 }: WizardActionBarProps) {
   return (
@@ -36,7 +40,7 @@ export function WizardActionBar({
       role="group"
       aria-label={label}
       data-slot="wizard-action-bar"
-      className={cn(wizardActionBarVariants(), className)}
+      className={cn(wizardActionBarVariants({ position, stackOnMobile }), className)}
       {...props}
     >
       {onBack ? (
@@ -45,11 +49,11 @@ export function WizardActionBar({
         </Button>
       ) : null}
       {status ? (
-        <p role="status" className={wizardActionBarStatusVariants()}>
+        <p role="status" className={wizardActionBarStatusVariants({ stackOnMobile })}>
           {status}
         </p>
       ) : null}
-      <div className={cn(wizardActionBarGroupVariants(), 'ml-auto')}>
+      <div className={cn('ml-auto', wizardActionBarGroupVariants({ stackOnMobile }))}>
         {secondary ? (
           <Button size="lg" variant="outline" onClick={secondary.onClick}>
             {secondary.label}
