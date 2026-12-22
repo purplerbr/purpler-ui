@@ -44,6 +44,10 @@
       "types": "./dist/atoms/DecorativeEdge/index.d.ts",
       "import": "./dist/atoms/DecorativeEdge/index.js"
     },
+    "./description-list": {
+      "types": "./dist/atoms/DescriptionList/index.d.ts",
+      "import": "./dist/atoms/DescriptionList/index.js"
+    },
     "./floating-contact-link": {
       "types": "./dist/atoms/FloatingContactLink/index.d.ts",
       "import": "./dist/atoms/FloatingContactLink/index.js"
@@ -51,6 +55,10 @@
     "./heading": {
       "types": "./dist/atoms/Heading/index.d.ts",
       "import": "./dist/atoms/Heading/index.js"
+    },
+    "./icon-tile": {
+      "types": "./dist/atoms/IconTile/index.d.ts",
+      "import": "./dist/atoms/IconTile/index.js"
     },
     "./input": {
       "types": "./dist/atoms/Input/index.d.ts",
@@ -132,9 +140,17 @@
       "types": "./dist/molecules/FormField/index.d.ts",
       "import": "./dist/molecules/FormField/index.js"
     },
+    "./integration-card": {
+      "types": "./dist/molecules/IntegrationCard/index.d.ts",
+      "import": "./dist/molecules/IntegrationCard/index.js"
+    },
     "./order-breakdown": {
       "types": "./dist/molecules/OrderBreakdown/index.d.ts",
       "import": "./dist/molecules/OrderBreakdown/index.js"
+    },
+    "./page-header": {
+      "types": "./dist/molecules/PageHeader/index.d.ts",
+      "import": "./dist/molecules/PageHeader/index.js"
     },
     "./password-input": {
       "types": "./dist/molecules/PasswordInput/index.d.ts",
@@ -255,6 +271,10 @@
     "./video-player": {
       "types": "./dist/organisms/VideoPlayer/index.d.ts",
       "import": "./dist/organisms/VideoPlayer/index.js"
+    },
+    "./wizard-layout": {
+      "types": "./dist/organisms/WizardLayout/index.d.ts",
+      "import": "./dist/organisms/WizardLayout/index.js"
     },
     "./auth-layout": {
       "types": "./dist/templates/AuthLayout/index.d.ts",

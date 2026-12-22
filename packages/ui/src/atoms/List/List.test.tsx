@@ -4,7 +4,7 @@ import { axe } from 'vitest-axe';
 import { EmptyState } from '../../molecules/EmptyState/EmptyState';
 import { List, ListItem } from './List';
 
-const MARKERS = ['disc', 'none'] as const;
+const MARKERS = ['disc', 'decimal', 'none'] as const;
 
 describe('List', () => {
   it.each(MARKERS)('keeps the list and listitem roles with marker %s', (marker) => {
@@ -16,7 +16,7 @@ describe('List', () => {
     );
 
     const list = screen.getByRole('list');
-    expect(list.tagName).toBe('UL');
+    expect(list.tagName).toBe(marker === 'decimal' ? 'OL' : 'UL');
     // Explicit, because Safari drops the implicit role under `list-style: none`.
     expect(list).toHaveAttribute('role', 'list');
     expect(

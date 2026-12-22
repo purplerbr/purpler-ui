@@ -55,6 +55,7 @@ export function PickupDetails({
           title="Mapa com a localização da loja"
           src={`https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`}
           loading="lazy"
+          allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
           className={pickupDetailsMapVariants()}
         />

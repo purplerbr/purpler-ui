@@ -5,6 +5,7 @@ export const listVariants = cva('grid gap-2 text-start font-sans', {
   variants: {
     marker: {
       disc: 'list-outside list-disc ps-6',
+      decimal: 'list-outside list-decimal ps-6',
       none: 'list-none',
     },
   },

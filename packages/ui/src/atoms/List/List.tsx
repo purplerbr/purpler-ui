@@ -4,11 +4,13 @@ import { listVariants, type ListVariants } from './List.variants';
 
 export type ListProps = ComponentProps<'ul'> & ListVariants;
 
-/** A bulleted (or unmarked) list of `ListItem`s, aligned to the start even inside centered blocks. */
+/** A bulleted, numbered (`ol`) or unmarked list of `ListItem`s, aligned to the start even inside centered blocks. */
 export function List({ className, marker, ...props }: ListProps) {
+  // Typed as `ul` so the public ref stays one type; `ol` takes the same props.
+  const Tag = (marker === 'decimal' ? 'ol' : 'ul') as 'ul';
   return (
     // Safari + VoiceOver drop list semantics under `list-style: none`; the explicit role keeps them.
-    <ul
+    <Tag
       role="list"
       data-slot="list"
       className={cn(listVariants({ marker }), className)}
