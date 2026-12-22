@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";var t,n;function r(){return(r=e((()=>{t=[`mon`,`tue`,`wed`,`thu`,`fri`,`sat`,`sun`],n={mon:`Segunda-feira`,tue:`Terça-feira`,wed:`Quarta-feira`,thu:`Quinta-feira`,fri:`Sexta-feira`,sat:`Sábado`,sun:`Domingo`}})))()}export{n,r,t};
