@@ -14,7 +14,20 @@ const HOURS: BusinessHours = {
   sat: { open: true, from: '09:00', to: '13:00' },
   sun: { ...day, open: false },
 };
-const ERRORS = { mon: 'O horário de fechar precisa ser depois do de abrir.' };
+const SHIFTS: BusinessHours = {
+  ...HOURS,
+  mon: { open: true, from: '11:00', to: '15:00', extra: [{ from: '18:00', to: '23:00' }] },
+  fri: {
+    open: true,
+    from: '07:00',
+    to: '10:00',
+    extra: [
+      { from: '11:00', to: '15:00' },
+      { from: '18:00', to: '02:00' },
+    ],
+  },
+};
+const ERRORS = { mon: 'Os turnos do mesmo dia não podem se sobrepor.' };
 
 // Keeps the story interactive: the hours live in the app.
 function Stateful(props: BusinessHoursEditorProps) {
@@ -50,6 +63,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const MultipleShifts: Story = { args: { value: SHIFTS } };
+
 export const WithError: Story = { args: { errors: ERRORS } };
 
 export const Disabled: Story = { args: { disabled: true } };
@@ -59,6 +74,7 @@ export const AllVariants: Story = {
   render: () => (
     <div className="flex max-w-2xl flex-col gap-6">
       <BusinessHoursEditor label="Padrão" value={HOURS} onChange={fn()} />
+      <BusinessHoursEditor label="Vários turnos" value={SHIFTS} onChange={fn()} />
       <BusinessHoursEditor label="Com erro" value={HOURS} onChange={fn()} errors={ERRORS} />
       <BusinessHoursEditor label="Desativado" value={HOURS} onChange={fn()} disabled />
     </div>

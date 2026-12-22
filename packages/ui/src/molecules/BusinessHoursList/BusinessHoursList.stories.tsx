@@ -13,6 +13,11 @@ const HOURS: BusinessHours = {
   sun: { ...day, open: false },
 };
 
+const SHIFTS: BusinessHours = {
+  ...HOURS,
+  fri: { open: true, from: '11:00', to: '15:00', extra: [{ from: '18:00', to: '02:00' }] },
+};
+
 const meta = {
   title: 'Molecules/BusinessHoursList',
   component: BusinessHoursList,
@@ -29,11 +34,14 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const MultipleShifts: Story = { args: { hours: SHIFTS } };
+
 export const AllVariants: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="flex flex-col gap-6">
       <BusinessHoursList hours={HOURS} />
+      <BusinessHoursList label="Vários turnos" hours={SHIFTS} />
       <BusinessHoursList
         label="Fechado na segunda"
         hours={{ ...HOURS, mon: { ...day, open: false } }}
