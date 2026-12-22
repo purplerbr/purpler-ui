@@ -93,6 +93,15 @@ export type {
   AlertDialogProps,
 } from './molecules/AlertDialog';
 export {
+  BusinessHoursEditor,
+  businessHoursEditorDayVariants,
+  businessHoursEditorErrorVariants,
+  businessHoursEditorVariants,
+} from './molecules/BusinessHoursEditor';
+export type { BusinessHoursEditorProps } from './molecules/BusinessHoursEditor';
+export { BusinessHoursList, businessHoursListVariants } from './molecules/BusinessHoursList';
+export type { BusinessHoursListProps } from './molecules/BusinessHoursList';
+export {
   Card,
   CardContent,
   CardDescription,
@@ -413,6 +422,8 @@ export type {
 } from './templates/DashboardLayout';
 export { MarketingLayout, marketingLayoutVariants } from './templates/MarketingLayout';
 export type { MarketingLayoutProps } from './templates/MarketingLayout';
+export { WEEKDAY_LABELS, WEEKDAYS } from './utils/businessHours';
+export type { BusinessHours, DayHours, Weekday } from './utils/businessHours';
 export { cn } from './utils/cn';
 export { formatMoney } from './utils/money';
 export { safeImageSrc, safeSrcSet, safeSrcSetUrl, safeUrl } from './utils/url';
