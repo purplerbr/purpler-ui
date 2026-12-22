@@ -1,10 +1,7 @@
 import { cva } from 'class-variance-authority';
 
 export const wizardActionBarVariants = cva(
-  [
-    'flex flex-wrap items-center justify-between gap-3',
-    'border-t border-border bg-card px-4 py-3 font-sans md:px-8 md:py-3.5',
-  ],
+  ['flex flex-wrap items-center justify-between gap-3', 'px-4 py-3 font-sans md:px-8 md:py-3.5'],
   {
     variants: {
       position: {
@@ -21,10 +18,13 @@ export const wizardActionBarVariants = cva(
   }
 );
 
-export const wizardActionBarStatusVariants = cva('text-small text-muted-foreground max-md:w-full', {
-  variants: { stackOnMobile: { true: 'max-md:order-last', false: 'max-md:order-first' } },
-  defaultVariants: { stackOnMobile: false },
-});
+export const wizardActionBarStatusVariants = cva(
+  'rounded-md bg-background text-small text-muted-foreground max-md:w-full',
+  {
+    variants: { stackOnMobile: { true: 'max-md:order-last', false: 'max-md:order-first' } },
+    defaultVariants: { stackOnMobile: false },
+  }
+);
 
 export const wizardActionBarGroupVariants = cva('flex items-center gap-3', {
   variants: {

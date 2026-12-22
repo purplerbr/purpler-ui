@@ -44,7 +44,12 @@ export function WizardActionBar({
       {...props}
     >
       {onBack ? (
-        <Button size="lg" variant="ghost" onClick={onBack} className="max-md:flex-none">
+        <Button
+          size="lg"
+          variant="ghost"
+          onClick={onBack}
+          className="bg-background max-md:flex-none"
+        >
           {backLabel}
         </Button>
       ) : null}
