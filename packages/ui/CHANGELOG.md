@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.41.0
+
+### Minor Changes
+
+- aa48249: Novos `BusinessHoursEditor` e `BusinessHoursList` (moléculas, ADR 0045): edição controlada e exibição do horário de funcionamento. Exporta também `WEEKDAYS`, `WEEKDAY_LABELS` e os tipos `Weekday`, `DayHours` e `BusinessHours`.
+
 ## 0.40.0
 
 ### Minor Changes
