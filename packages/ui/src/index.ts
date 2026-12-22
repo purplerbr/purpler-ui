@@ -195,6 +195,12 @@ export type { BarChartDatum, BarChartProps, BarChartVariants } from './organisms
 export { BarList, barListVariants } from './organisms/BarList';
 export type { BarListDatum, BarListProps } from './organisms/BarList';
 export {
+  PickupDetails,
+  pickupDetailsMapVariants,
+  pickupDetailsVariants,
+} from './organisms/PickupDetails';
+export type { PickupDetailsProps } from './organisms/PickupDetails';
+export {
   Tabs,
   TabsContent,
   TabsList,

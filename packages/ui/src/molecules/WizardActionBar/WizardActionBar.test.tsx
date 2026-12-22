@@ -67,6 +67,23 @@ describe('WizardActionBar', () => {
     expect(screen.getByRole('button', { name: 'Passo anterior' })).toBeInTheDocument();
   });
 
+  it('keeps the actions, their order and accessibility when static and stacked', async () => {
+    const { container } = render(
+      <WizardActionBar
+        position="static"
+        stackOnMobile
+        onBack={vi.fn()}
+        status="Rascunho salvo"
+        secondary={{ label: 'Salvar rascunho', onClick: vi.fn() }}
+        primary={{ label: 'Continuar', onClick: vi.fn() }}
+      />
+    );
+
+    const names = screen.getAllByRole('button').map((button) => button.textContent);
+    expect(names).toEqual(['Voltar', 'Salvar rascunho', 'Continuar']);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it('has no accessibility violations', async () => {
     const { container } = render(
       <WizardActionBar
