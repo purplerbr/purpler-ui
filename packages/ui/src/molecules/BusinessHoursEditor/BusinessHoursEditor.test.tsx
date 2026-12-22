@@ -56,6 +56,55 @@ describe('BusinessHoursEditor', () => {
     });
   });
 
+  it('adds up to three shifts and removes any of them, keeping the focus', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<Controlled onChange={onChange} />);
+    const add = screen.getByRole('button', { name: 'Adicionar turno: Segunda-feira' });
+
+    await user.click(add);
+    await user.click(add);
+    expect(add).toHaveAttribute('aria-disabled', 'true');
+    add.focus();
+    await user.keyboard('{Enter}');
+    fireEvent.change(screen.getByLabelText('Abre Segunda-feira, turno 2'), {
+      target: { value: '19:00' },
+    });
+    fireEvent.change(screen.getByLabelText('Fecha Segunda-feira, turno 2'), {
+      target: { value: '23:00' },
+    });
+    expect(onChange).toHaveBeenLastCalledWith({
+      ...HOURS,
+      mon: {
+        ...day,
+        extra: [
+          { from: '19:00', to: '23:00' },
+          { from: '', to: '' },
+        ],
+      },
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Remover turno 1 de Segunda-feira' }));
+    expect(add).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Remover turno 2 de Segunda-feira' }));
+    expect(onChange).toHaveBeenLastCalledWith({
+      ...HOURS,
+      mon: { open: true, from: '19:00', to: '23:00' },
+    });
+    expect(screen.queryByRole('button', { name: /^Remover/ })).not.toBeInTheDocument();
+  });
+
+  it('says when a shift ends the next day', () => {
+    const late = { ...day, extra: [{ from: '18:00', to: '02:00' }] };
+    render(<BusinessHoursEditor value={{ ...HOURS, mon: late }} onChange={vi.fn()} />);
+
+    expect(screen.getByLabelText('Fecha Segunda-feira, turno 2')).toHaveAccessibleDescription(
+      'Termina no dia seguinte'
+    );
+    expect(screen.getByLabelText('Fecha Segunda-feira')).not.toHaveAccessibleDescription();
+    expect(screen.getAllByText('Termina no dia seguinte')).toHaveLength(1);
+  });
+
   it('ties each error to the fields of its day only', () => {
     render(
       <BusinessHoursEditor
@@ -81,12 +130,17 @@ describe('BusinessHoursEditor', () => {
 
     for (const box of screen.getAllByRole('checkbox')) expect(box).toBeDisabled();
     expect(screen.getByLabelText('Abre Segunda-feira')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Adicionar turno: Segunda-feira' })).toBeDisabled();
     expect(screen.getByRole('group', { name: 'Retirada' })).toBeInTheDocument();
   });
 
   it('has no accessibility violations, with errors', async () => {
     const { container } = render(
-      <BusinessHoursEditor value={HOURS} onChange={vi.fn()} errors={{ mon: 'Inválido.' }} />
+      <BusinessHoursEditor
+        value={{ ...HOURS, mon: { ...day, extra: [{ from: '18:00', to: '02:00' }] } }}
+        onChange={vi.fn()}
+        errors={{ mon: 'Inválido.' }}
+      />
     );
 
     expect(await axe(container)).toHaveNoViolations();

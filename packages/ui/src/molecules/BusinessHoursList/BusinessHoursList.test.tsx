@@ -33,6 +33,15 @@ describe('BusinessHoursList', () => {
     expect(values).toEqual([...Array<string>(6).fill('09:00 às 18:00'), 'Fechado']);
   });
 
+  it('lists every shift of a day, marking the one that ends the next day', () => {
+    const late = { ...day, extra: [{ from: '19:00', to: '02:00' }] };
+    render(<BusinessHoursList hours={{ ...HOURS, mon: late }} />);
+
+    const [monday] = screen.getAllByRole('definition');
+    const shifts = Array.from(monday?.children ?? [], (shift) => shift.textContent);
+    expect(shifts).toEqual(['09:00 às 18:00', '19:00 às 02:00 (dia seguinte)']);
+  });
+
   it('is named, and has no accessibility violations', async () => {
     const { container } = render(<BusinessHoursList hours={HOURS} label="Retirada" />);
 
