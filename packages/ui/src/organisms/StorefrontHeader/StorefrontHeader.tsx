@@ -88,8 +88,9 @@ export type StorefrontHeaderProps = ComponentProps<'header'> &
     logoSrc?: string;
     homeHref: string;
     menu: readonly StorefrontMenuItem[];
-    /** Search page; the form sends `?q=` there with a plain GET, so it works without JS. */
-    searchHref: string;
+    /** Search page; the form sends `?q=` there with a plain GET, so it works without JS.
+     * Without it the header has no search, for a page that brings its own. */
+    searchHref?: string | undefined;
     accountHref: string;
     cartHref: string;
     /** Items in the cart, known only in the browser; leave it out in the server render. */
@@ -593,16 +594,17 @@ export function StorefrontHeader({
       className={cartClassName}
     />
   );
-  const search = (formClassName: string) => (
-    <SearchForm
-      action={searchHref}
-      onSubmit={onSearchSubmit}
-      label={searchLabel}
-      buttonLabel={searchButtonLabel}
-      pill={illustrated}
-      className={formClassName}
-    />
-  );
+  const search = (formClassName: string) =>
+    searchHref === undefined ? null : (
+      <SearchForm
+        action={searchHref}
+        onSubmit={onSearchSubmit}
+        label={searchLabel}
+        buttonLabel={searchButtonLabel}
+        pill={illustrated}
+        className={formClassName}
+      />
+    );
   const skipLink = (
     <a href={`#${contentId}`} className={skipLinkVariants()}>
       {skipLinkLabel}
@@ -624,9 +626,12 @@ export function StorefrontHeader({
           logoImage={logoImage}
           homeHref={homeHref}
           menu={menu}
-          search={search(
-            'relative flex w-full items-center md:mx-auto md:max-w-md lg:mx-0 lg:max-w-sm'
-          )}
+          search={
+            // The empty cell keeps the logo in the middle column.
+            search(
+              'relative flex w-full items-center md:mx-auto md:max-w-md lg:mx-0 lg:max-w-sm'
+            ) ?? <div className="hidden lg:block" />
+          }
           cart={cart('text-secondary-foreground focus-visible:outline-secondary-foreground')}
           accountHref={accountHref}
           accountLabel={account}
@@ -691,7 +696,7 @@ export function StorefrontHeader({
           search(storefrontSearchVariants({ variant }))
         )}
         <div className={storefrontActionsVariants({ variant })}>
-          {variant === 'minimal'
+          {variant === 'minimal' && searchHref !== undefined
             ? renderLink({
                 href: searchHref,
                 className: ICON_LINK,

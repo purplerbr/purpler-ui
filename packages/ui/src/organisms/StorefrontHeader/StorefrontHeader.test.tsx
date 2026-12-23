@@ -58,6 +58,13 @@ const ILLUSTRATED: StorefrontHeaderProps = {
 const barNav = () => screen.getAllByRole('navigation', { name: 'Principal' })[1] as HTMLElement;
 
 describe('StorefrontHeader', () => {
+  it.each(STOREFRONT_HEADER_VARIANTS)('has no search without searchHref (%s)', (variant) => {
+    render(<StorefrontHeader {...PROPS} searchHref={undefined} variant={variant} />);
+
+    expect(screen.queryByRole('search')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Pesquisar produtos' })).not.toBeInTheDocument();
+  });
+
   it('lists the variants the API validates against', () => {
     expect(STOREFRONT_HEADER_VARIANTS).toEqual(['classic', 'centered', 'minimal', 'illustrated']);
   });
