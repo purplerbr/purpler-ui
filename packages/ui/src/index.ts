@@ -6,6 +6,16 @@ export { Progress, progressVariants } from './atoms/Progress';
 export type { ProgressProps, ProgressVariants } from './atoms/Progress';
 export { Button, buttonVariants } from './atoms/Button';
 export type { ButtonProps, ButtonVariants } from './atoms/Button';
+export {
+  RatingInput,
+  ratingInputErrorVariants,
+  ratingInputLegendVariants,
+  ratingInputOptionVariants,
+  ratingInputVariants,
+} from './atoms/RatingInput';
+export type { RatingInputProps } from './atoms/RatingInput';
+export { StarRating, starRatingStarVariants, starRatingVariants } from './atoms/StarRating';
+export type { StarRatingProps, StarRatingVariants } from './atoms/StarRating';
 export { Checkbox, checkboxFieldVariants, checkboxVariants } from './atoms/Checkbox';
 export type { CheckboxProps } from './atoms/Checkbox';
 export { DecorativeEdge, decorativeEdgeVariants } from './atoms/DecorativeEdge';
