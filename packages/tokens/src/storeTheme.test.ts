@@ -89,6 +89,7 @@ describe('STORE_THEME_PRESETS', () => {
     const preset = STORE_THEME_PRESETS.find(({ id }) => id === 'coruja');
     const theme = buildStoreTheme(preset?.input ?? { primary: '#000000' });
     expect(theme.light).toMatchObject({ ...preset?.input.exact });
+    expect(theme.light).toMatchObject({ primary: '#a67c52', 'primary-foreground': '#ffffff' });
     expect(theme.dark['primary-soft']).not.toBe('#f5b3ae');
   });
 
@@ -97,6 +98,20 @@ describe('STORE_THEME_PRESETS', () => {
     const theme = buildStoreTheme(preset?.input ?? { primary: '#000000' });
     expect(renderStoreThemeCss(theme)).toContain('--primary-soft: #f5b3ae;');
     expect(() => renderStoreThemeCss({ ...theme, exact: undefined })).toThrow(/WCAG AA/);
+  });
+
+  it('writes the root font size only away from the default, from the allowlist', () => {
+    const css = (fontSize?: 'default' | 'large' | 'extraLarge') =>
+      renderStoreThemeCss(buildStoreTheme({ primary: '#262626', fontSize }));
+    expect(css('default')).toBe(css());
+    expect(css()).not.toContain('font-size');
+    expect(css('large')).toContain('font-size: 112.5%;');
+    expect(css('extraLarge')).toContain('font-size: 125%;');
+    expect(() => buildStoreTheme({ primary: '#262626', fontSize: 'huge' as 'large' })).toThrow(
+      'Unknown store font size'
+    );
+    const theme = buildStoreTheme({ primary: '#262626' });
+    expect(() => renderStoreThemeCss({ ...theme, fontSize: '1%}body{' })).toThrow(TypeError);
   });
 
   it('uses the exact Algodão accent while preserving the rest of the palette', () => {

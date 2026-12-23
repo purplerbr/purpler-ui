@@ -25,6 +25,10 @@ export const STORE_RADIUS = {
 } as const;
 export type StoreRadius = keyof typeof STORE_RADIUS;
 
+/** Root font size of a store; every rem in the lib scales with it. */
+export const STORE_FONT_SIZES = { default: '100%', large: '112.5%', extraLarge: '125%' } as const;
+export type StoreFontSize = keyof typeof STORE_FONT_SIZES;
+
 /** Curated list of the families a merchant can choose (all self-hosted in `fonts.css`). */
 export const STORE_FONTS = [
   'figtree',
@@ -48,6 +52,7 @@ export interface StoreThemeInput {
   foreground?: string | undefined;
   radius?: StoreRadius | undefined;
   font?: StoreFont | undefined;
+  fontSize?: StoreFontSize | undefined;
   /** Six-digit colors a preset takes literally in the light scheme, without the AA fit. */
   exact?: Partial<Record<SemanticToken, string>> | undefined;
 }
@@ -61,6 +66,8 @@ export interface StoreTheme {
   buttonRadius: string;
   fontBody: string;
   fontHeading: string;
+  /** Root `font-size`; absent at the default size. */
+  fontSize?: string | undefined;
   /** Light tokens taken literally from a preset; the CSS renderer does not check their contrast. */
   exact?: readonly string[] | undefined;
 }
@@ -271,11 +278,14 @@ export function buildStoreTheme({
   foreground,
   radius = 'lg',
   font = 'figtree',
+  fontSize = 'default',
   exact = {},
 }: StoreThemeInput): StoreTheme {
   // Input may come from stored JSON, so the unions are checked at runtime too.
   if (!Object.hasOwn(STORE_RADIUS, radius)) throw new TypeError(`Unknown store radius: ${radius}`);
   if (!STORE_FONTS.includes(font)) throw new TypeError(`Unknown store font: ${font}`);
+  if (!Object.hasOwn(STORE_FONT_SIZES, fontSize))
+    throw new TypeError(`Unknown store font size: ${fontSize}`);
   const exactAccent = accentSurface === undefined ? undefined : parseHexColor(accentSurface);
   if (exactAccent === null)
     throw new TypeError('Store accent surface must be a six-digit hex color');
@@ -309,6 +319,7 @@ export function buildStoreTheme({
     buttonRadius: shape.button,
     fontBody: family,
     fontHeading: family,
+    ...(fontSize !== 'default' && { fontSize: STORE_FONT_SIZES[fontSize] }),
     ...(Object.keys(exact).length > 0 && { exact: Object.keys(exact) }),
   };
 }
@@ -398,6 +409,8 @@ export const STORE_THEME_PRESETS: readonly StoreThemePreset[] = [
       exact: {
         background: '#ffffff',
         foreground: '#a67c52',
+        primary: '#a67c52',
+        'primary-foreground': '#ffffff',
         'card-foreground': '#a67c52',
         'popover-foreground': '#a67c52',
         'primary-soft': '#f5b3ae',

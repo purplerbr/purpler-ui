@@ -45,10 +45,17 @@ export type {
 export { shadow } from './shadow';
 export type { ShadowStep } from './shadow';
 export { spacing } from './spacing';
-export { STORE_FONTS, STORE_RADIUS, STORE_THEME_PRESETS, buildStoreTheme } from './storeTheme';
+export {
+  STORE_FONTS,
+  STORE_FONT_SIZES,
+  STORE_RADIUS,
+  STORE_THEME_PRESETS,
+  buildStoreTheme,
+} from './storeTheme';
 export type {
   StoreColors,
   StoreFont,
+  StoreFontSize,
   StoreRadius,
   StoreTheme,
   StoreThemeInput,

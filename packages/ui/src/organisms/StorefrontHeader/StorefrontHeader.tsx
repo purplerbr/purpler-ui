@@ -99,6 +99,10 @@ export type StorefrontHeaderProps = ComponentProps<'header'> &
     storeName: string;
     /** Store logo; without it the store name shows in the heading font. */
     logoSrc?: string;
+    /** `stitched`: logo for the colored band below `md`, without the white pill; needs `logoSrc`. */
+    secondaryLogoSrc?: string | undefined;
+    /** Responsive extras of `secondaryLogoSrc`, as the `logo*` props are for `logoSrc`. */
+    secondaryLogoImage?: StorefrontLogoImage | undefined;
     homeHref: string;
     menu: readonly StorefrontMenuItem[];
     /** Search page; the form sends `?q=` there with a plain GET, so it works without JS.
@@ -535,6 +539,8 @@ interface StitchedBarsProps {
   storeName: string;
   logoSrc: string | undefined;
   logoImage: StorefrontLogoImage;
+  secondaryLogoSrc: string | undefined;
+  secondaryLogoImage: StorefrontLogoImage | undefined;
   homeHref: string;
   menu: readonly StorefrontMenuItem[];
   search: ReactNode;
@@ -562,6 +568,10 @@ const STITCHED_PILL = cn(
 // One grid: below `md` the menu, logo and cart share the band; from `xl` the name sits over the actions.
 function StitchedBars(props: StitchedBarsProps) {
   const { renderLink, logoSrc, storeName, registerHref, mascotImageSrc } = props;
+  const phoneLogo =
+    logoSrc && props.secondaryLogoSrc
+      ? { ...props.secondaryLogoImage, src: props.secondaryLogoSrc }
+      : undefined;
   return (
     <>
       <StitchedContact email={props.contactEmail} hrefs={props.socialHrefs} />
@@ -592,10 +602,18 @@ function StitchedBars(props: StitchedBarsProps) {
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:col-span-1 md:my-0 md:bg-transparent md:p-0',
             logoSrc
               ? 'md:col-start-1 xl:row-span-2 [&_img]:h-14 [&_img]:w-auto [&_img]:max-w-full [&_img]:object-contain md:[&_img]:h-28 xl:[&_img]:h-40'
-              : 'md:col-start-2 md:text-title-1'
+              : 'md:col-start-2 md:text-title-1',
+            phoneLogo &&
+              'max-md:my-1.5 max-md:rounded-md max-md:bg-transparent max-md:p-0 max-md:focus-visible:outline-primary-soft-foreground max-md:[&_img]:h-20'
           ),
           children: logoSrc ? (
-            <LogoImage {...props.logoImage} src={logoSrc} alt={storeName} heightRem={[3.5, 10]} />
+            <LogoImage
+              {...props.logoImage}
+              src={logoSrc}
+              alt={storeName}
+              heightRem={[phoneLogo ? 5 : 3.5, 10]}
+              phone={phoneLogo}
+            />
           ) : (
             storeName
           ),
@@ -860,6 +878,8 @@ export function StorefrontHeader({
   logoWidth,
   logoHeight,
   logoSizes,
+  secondaryLogoSrc,
+  secondaryLogoImage,
   homeHref,
   menu,
   searchHref,
@@ -935,6 +955,8 @@ export function StorefrontHeader({
           storeName={storeName}
           logoSrc={logoSrc}
           logoImage={logoImage}
+          secondaryLogoSrc={secondaryLogoSrc}
+          secondaryLogoImage={secondaryLogoImage}
           homeHref={homeHref}
           menu={menu}
           search={search(

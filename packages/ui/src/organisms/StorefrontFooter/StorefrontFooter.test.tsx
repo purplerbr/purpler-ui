@@ -314,6 +314,8 @@ it('puts the logo on a pill only on the primary-soft wave footer', () => {
   expect(home()).not.toHaveClass('rounded-full');
   rerender(<StorefrontFooter {...props} columns={[]} surface="primary-soft" />);
   expect(home()).toHaveClass('rounded-full', 'bg-primary-soft-foreground');
+  rerender(<StorefrontFooter {...props} columns={[]} surface="primary-soft" logoOnSurface />);
+  expect(home()).not.toHaveClass('rounded-full', 'bg-primary-soft-foreground');
 });
 
 it('shows every profile of the header on the wave footer', () => {

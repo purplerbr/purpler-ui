@@ -64,6 +64,10 @@ const meta = {
     },
     storeName: { control: 'text', description: 'Nome da loja; vira o texto alternativo do logo' },
     logoSrc: { control: 'text', description: 'Logo da loja; sem ele, o nome aparece em texto' },
+    logoOnSurface: {
+      control: 'boolean',
+      description: '`wave` em `primary-soft`: logo direto na faixa, sem a pílula branca',
+    },
     logoSrcSet: {
       control: 'text',
       description:
@@ -117,6 +121,11 @@ export const WavePhone: Story = {
   args: WAVE,
   parameters: PHONE_360,
   globals: { viewport: { value: 'phone360', isRotated: false } },
+};
+
+export const WaveLogoOnSurface: Story = {
+  args: { ...WAVE, surface: 'primary-soft', logoOnSurface: true },
+  globals: { store: 'coruja' },
 };
 
 export const WaveWithoutSocial: Story = {

@@ -126,6 +126,15 @@ const meta = {
     },
     storeName: { control: 'text', description: 'Nome da loja; vira o texto alternativo do logo' },
     logoSrc: { control: 'text', description: 'Logo da loja; sem ele, o nome aparece em texto' },
+    secondaryLogoSrc: {
+      control: 'text',
+      description:
+        '`stitched`: logo da faixa no celular, sem a pílula branca; precisa de `logoSrc`',
+    },
+    secondaryLogoImage: {
+      control: 'object',
+      description: '`logoSrcSet`, `logoWidth`, `logoHeight` e `logoSizes` do `secondaryLogoSrc`',
+    },
     logoSrcSet: {
       control: 'text',
       description:
@@ -209,6 +218,18 @@ export const StitchedPhone: Story = {
   args: STITCHED,
   parameters: PHONE_360,
   globals: { viewport: { value: 'phone360', isRotated: false } },
+};
+
+// A light logo for the phone band; `md` and up keep the main one on the page background.
+export const StitchedSecondaryLogo: Story = {
+  args: { ...STITCHED, secondaryLogoSrc: art(palette.brand[500].hex) },
+  globals: { store: 'coruja' },
+};
+
+export const StitchedSecondaryLogoPhone: Story = {
+  ...StitchedSecondaryLogo,
+  parameters: PHONE_360,
+  globals: { store: 'coruja', viewport: { value: 'phone360', isRotated: false } },
 };
 
 // No mascot, e-mail, profiles, sign-up or logo, and a signed-in buyer.

@@ -561,6 +561,37 @@ describe('StorefrontHeader', () => {
     expect(screen.getByText('Ateliê Fio de Seda', { selector: 'p' })).toBeInTheDocument();
   });
 
+  it('stitched swaps the logo below md through a picture source and drops the pill', () => {
+    const { container } = render(
+      <StorefrontHeader
+        {...STITCHED}
+        secondaryLogoSrc="/claro.webp"
+        secondaryLogoImage={{ logoSrcSet: '/claro-320.webp 320w', logoWidth: 100, logoHeight: 100 }}
+      />
+    );
+
+    const source = container.querySelector('picture > source');
+    expect(source).toHaveAttribute('media', '(max-width: 47.999rem)');
+    expect(source).toHaveAttribute('srcset', '/claro-320.webp 320w');
+    expect(source).toHaveAttribute('sizes', '5rem');
+    const home = screen.getByRole('link', { name: 'Ateliê Fio de Seda' });
+    expect(home.querySelector('img')).toHaveAttribute('src', '/logo.webp');
+    expect(home).toHaveClass('max-md:bg-transparent', 'max-md:p-0');
+  });
+
+  it('stitched uses the secondary file alone and ignores an unsafe one', () => {
+    const { container, rerender } = render(
+      <StorefrontHeader {...STITCHED} secondaryLogoSrc="/claro.webp" />
+    );
+    expect(container.querySelector('source')).toHaveAttribute('srcset', '/claro.webp');
+
+    rerender(<StorefrontHeader {...STITCHED} secondaryLogoSrc="javascript:alert(1)" />);
+    expect(container.querySelector('source')).toBeNull();
+
+    rerender(<StorefrontHeader {...STITCHED} />);
+    expect(container.querySelector('picture')).toBeNull();
+  });
+
   it('stitched keeps the e-mail from adding headers to the mailto link', () => {
     render(<StorefrontHeader {...STITCHED} contactEmail="a@b.example?bcc=c@d.example" />);
 
