@@ -648,6 +648,12 @@ describe('StorefrontHeader', () => {
     'opens the subcategories from an arrow beside the category link (%s)',
     async (variant) => {
       const user = userEvent.setup();
+      // A variable, not a literal: data with a third level gets past the type and must not render.
+      const deep = {
+        href: '/categoria/bichinhos',
+        label: 'Bichinhos',
+        links: [{ href: '/terceiro', label: 'Terceiro nível' }],
+      };
       const menu: StorefrontHeaderProps['menu'] = [
         {
           label: 'Categorias',
@@ -655,13 +661,7 @@ describe('StorefrontHeader', () => {
             {
               href: '/categoria/infantil',
               label: 'Infantil',
-              links: [
-                {
-                  href: '/categoria/bichinhos',
-                  label: 'Bichinhos',
-                  links: [{ href: '/terceiro', label: 'Terceiro nível' }],
-                },
-              ],
+              links: [deep],
             },
             { href: '/categoria/florais', label: 'Florais', links: [] },
           ],
@@ -687,6 +687,20 @@ describe('StorefrontHeader', () => {
       expect(await axe(container)).toHaveNoViolations();
     }
   );
+
+  it.each(STOREFRONT_HEADER_VARIANTS)('takes the arrow name from a prop (%s)', (variant) => {
+    const menu: StorefrontHeaderProps['menu'] = [
+      {
+        label: 'Categorias',
+        links: [{ href: '/a', label: 'Infantil', links: [{ href: '/b', label: 'Bichinhos' }] }],
+      },
+    ];
+    render(
+      <StorefrontHeader {...PROPS} variant={variant} menu={menu} subcategoriesLabel="Abrir" />
+    );
+
+    expect(screen.getAllByLabelText('Abrir Infantil')).toHaveLength(2);
+  });
 
   it('closes only the subcategories on Escape and every menu on a subcategory click', async () => {
     const user = userEvent.setup();

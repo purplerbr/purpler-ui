@@ -65,14 +65,17 @@ export interface StorefrontLink {
   label: string;
   /** The link of the page being shown; it gets `aria-current="page"`. */
   current?: boolean;
-  /** Subcategories of a menu link, behind its own arrow button; one level only. */
+}
+
+/** A link of a menu group, such as a category; `links` are its subcategories, one level only. */
+export interface StorefrontGroupLink extends StorefrontLink {
   links?: readonly StorefrontLink[];
 }
 
 /** A menu entry is a link or a group, such as "Loja" with the categories. */
 export type StorefrontMenuItem =
-  | StorefrontLink
-  | { label: string; links: readonly StorefrontLink[] };
+  | (StorefrontLink & { links?: never })
+  | { label: string; href?: never; links: readonly StorefrontGroupLink[] };
 
 export interface StorefrontLinkProps {
   href: string;
@@ -116,6 +119,8 @@ export type StorefrontHeaderProps = ComponentProps<'header'> &
     renderLink?: StorefrontRenderLink;
     navLabel?: string;
     menuLabel?: string;
+    /** Names the arrow of a category with subcategories, before the category name. */
+    subcategoriesLabel?: string;
     searchLabel?: string;
     searchButtonLabel?: string;
     /** Text of the account link: "Entrar" ("Faça login ou Cadastre-se" in `illustrated`), or the name once signed in. */
@@ -173,8 +178,10 @@ function MenuLinks({
   renderLink,
   layout,
   className,
+  subcategoriesLabel,
 }: {
-  links: readonly StorefrontLink[];
+  links: readonly StorefrontGroupLink[];
+  subcategoriesLabel: string;
   renderLink: StorefrontRenderLink;
   layout: 'bar' | 'sheet';
   className?: string | undefined;
@@ -195,17 +202,19 @@ function MenuLinks({
         <div className="pr-11">{link}</div>
         <AccordionItem className="border-b-0" onKeyDown={closeOnEscape}>
           <AccordionTrigger
-            aria-label={`Ver subcategorias de ${label}`}
+            aria-label={`${subcategoriesLabel} ${label}`}
             className={cn(
               base,
               className,
               'absolute top-0 right-0 size-11 items-center justify-center px-0 py-0',
-              '[&>svg]:mt-0 [&>svg]:text-current'
+              // Inset: the stitched sheet reaches the screen edge and would clip an outer ring.
+              '[&>svg]:mt-0 [&>svg]:text-current focus-visible:-outline-offset-2'
             )}
           />
           <AccordionContent className="pb-0">
             <ul className="pl-4">
               <MenuLinks
+                subcategoriesLabel={subcategoriesLabel}
                 // Dropping `links` here keeps the menu at two levels.
                 links={children.map((child) => ({ ...child, links: [] }))}
                 renderLink={renderLink}
@@ -224,6 +233,7 @@ function DesktopNav({
   menu,
   renderLink,
   label,
+  subcategoriesLabel,
   centered,
   className,
   listClassName,
@@ -232,6 +242,7 @@ function DesktopNav({
   menu: readonly StorefrontMenuItem[];
   renderLink: StorefrontRenderLink;
   label: string;
+  subcategoriesLabel: string;
   centered: boolean;
   className?: string;
   listClassName?: string;
@@ -247,7 +258,7 @@ function DesktopNav({
         )}
       >
         {menu.map((item) =>
-          !('href' in item) ? (
+          item.links ? (
             <li key={item.label}>
               <AccordionItem className="relative border-b-0" onKeyDown={closeOnEscape}>
                 <AccordionTrigger
@@ -260,13 +271,19 @@ function DesktopNav({
                 </AccordionTrigger>
                 <AccordionContent className={storefrontSubmenuVariants()}>
                   <ul>
-                    <MenuLinks links={item.links} renderLink={renderLink} layout="sheet" />
+                    <MenuLinks
+                      links={item.links}
+                      renderLink={renderLink}
+                      layout="sheet"
+                      subcategoriesLabel={subcategoriesLabel}
+                    />
                   </ul>
                 </AccordionContent>
               </AccordionItem>
             </li>
           ) : (
             <MenuLinks
+              subcategoriesLabel={subcategoriesLabel}
               key={item.href}
               links={[item]}
               renderLink={renderLink}
@@ -285,6 +302,7 @@ function MobileMenu({
   renderLink,
   navLabel,
   menuLabel,
+  subcategoriesLabel,
   triggerClassName,
   className,
   panelClassName,
@@ -296,6 +314,7 @@ function MobileMenu({
   renderLink: StorefrontRenderLink;
   navLabel: string;
   menuLabel: string;
+  subcategoriesLabel: string;
   triggerClassName?: string;
   className?: string;
   panelClassName?: string;
@@ -318,7 +337,7 @@ function MobileMenu({
         <nav aria-label={navLabel}>
           <ul className={cn('grid', listClassName)}>
             {menu.map((item) =>
-              !('href' in item) ? (
+              item.links ? (
                 <li key={item.label}>
                   <p
                     className={cn(
@@ -330,6 +349,7 @@ function MobileMenu({
                   </p>
                   <ul className="pl-4">
                     <MenuLinks
+                      subcategoriesLabel={subcategoriesLabel}
                       links={item.links}
                       renderLink={renderLink}
                       layout="sheet"
@@ -339,6 +359,7 @@ function MobileMenu({
                 </li>
               ) : (
                 <MenuLinks
+                  subcategoriesLabel={subcategoriesLabel}
                   key={item.href}
                   links={[item]}
                   renderLink={renderLink}
@@ -579,6 +600,7 @@ interface StitchedBarsProps {
   renderLink: StorefrontRenderLink;
   navLabel: string;
   menuLabel: string;
+  subcategoriesLabel: string;
 }
 
 const STITCHED_PILL = cn(
@@ -600,6 +622,7 @@ function StitchedBars(props: StitchedBarsProps) {
           <div className={cn(storefrontStitchedSeamVariants(), 'h-full')} />
         </div>
         <MobileMenu
+          subcategoriesLabel={props.subcategoriesLabel}
           menu={props.menu}
           renderLink={renderLink}
           navLabel={props.navLabel}
@@ -682,6 +705,7 @@ function StitchedBars(props: StitchedBarsProps) {
       <div className="hidden bg-primary-soft py-2 md:block">
         <div className={storefrontStitchedSeamVariants()}>
           <DesktopNav
+            subcategoriesLabel={props.subcategoriesLabel}
             menu={props.menu}
             renderLink={renderLink}
             label={props.navLabel}
@@ -733,6 +757,7 @@ interface IllustratedBarsProps {
   renderLink: StorefrontRenderLink;
   navLabel: string;
   menuLabel: string;
+  subcategoriesLabel: string;
   topBarText: string;
   instagramHref: string | undefined;
   whatsappHref: string | undefined;
@@ -846,6 +871,7 @@ function IllustratedBars(props: IllustratedBarsProps) {
       <div className={storefrontIllustratedBarVariants()}>
         <div className="mx-auto flex min-h-14 w-full max-w-6xl items-center gap-2 px-4 py-1.5 md:px-6">
           <MobileMenu
+            subcategoriesLabel={props.subcategoriesLabel}
             menu={props.menu}
             renderLink={renderLink}
             navLabel={props.navLabel}
@@ -854,6 +880,7 @@ function IllustratedBars(props: IllustratedBarsProps) {
           />
           <div className="flex md:hidden">{account('secondary')}</div>
           <DesktopNav
+            subcategoriesLabel={props.subcategoriesLabel}
             menu={props.menu}
             renderLink={renderLink}
             label={props.navLabel}
@@ -898,6 +925,7 @@ export function StorefrontHeader({
   renderLink = renderStorefrontAnchor,
   navLabel = 'Principal',
   menuLabel = 'Menu',
+  subcategoriesLabel = 'Ver subcategorias de',
   searchLabel = 'Pesquisar produtos',
   searchButtonLabel = 'Buscar',
   accountLabel,
@@ -996,6 +1024,7 @@ export function StorefrontHeader({
           renderLink={renderLink}
           navLabel={navLabel}
           menuLabel={menuLabel}
+          subcategoriesLabel={subcategoriesLabel}
         />
       </header>
     );
@@ -1028,6 +1057,7 @@ export function StorefrontHeader({
           renderLink={renderLink}
           navLabel={navLabel}
           menuLabel={menuLabel}
+          subcategoriesLabel={subcategoriesLabel}
           topBarText={topBarText}
           instagramHref={instagramHref}
           whatsappHref={whatsappHref}
@@ -1064,7 +1094,13 @@ export function StorefrontHeader({
         </div>
       ) : null}
       <div className={storefrontHeaderBarVariants({ variant })}>
-        <MobileMenu menu={menu} renderLink={renderLink} navLabel={navLabel} menuLabel={menuLabel} />
+        <MobileMenu
+          menu={menu}
+          renderLink={renderLink}
+          navLabel={navLabel}
+          menuLabel={menuLabel}
+          subcategoriesLabel={subcategoriesLabel}
+        />
         {renderLink({
           href: homeHref,
           className: storefrontHomeLinkVariants({ variant }),
@@ -1076,6 +1112,7 @@ export function StorefrontHeader({
         })}
         {variant === 'minimal' ? (
           <DesktopNav
+            subcategoriesLabel={subcategoriesLabel}
             menu={menu}
             renderLink={renderLink}
             label={navLabel}
@@ -1107,6 +1144,7 @@ export function StorefrontHeader({
         <div className="hidden border-t border-border md:block">
           <div className="mx-auto w-full max-w-6xl px-6">
             <DesktopNav
+              subcategoriesLabel={subcategoriesLabel}
               menu={menu}
               renderLink={renderLink}
               label={navLabel}
