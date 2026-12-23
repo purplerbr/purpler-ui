@@ -10,7 +10,10 @@ export type TooltipProps = Omit<
   /** Milliseconds the pointer rests on the trigger before it opens. */
   delayDuration?: number;
 };
-export type TooltipTriggerProps = ComponentProps<typeof TooltipPrimitive.Trigger>;
+export type TooltipTriggerProps = ComponentProps<typeof TooltipPrimitive.Trigger> & {
+  /** The child has its own action, such as a link: a tap runs it, and no trigger style is added. */
+  action?: boolean;
+};
 export type TooltipContentProps = ComponentProps<typeof TooltipPrimitive.Content>;
 
 const TooltipContext = createContext<{ open: boolean; setOpen: (open: boolean) => void } | null>(
@@ -31,6 +34,7 @@ export function Tooltip({ delayDuration = 300, children, ...props }: TooltipProp
 }
 
 export function TooltipTrigger({
+  action = false,
   className,
   onPointerDown,
   onClick,
@@ -42,9 +46,10 @@ export function TooltipTrigger({
   return (
     <TooltipPrimitive.Trigger
       data-slot="tooltip-trigger"
-      className={cn(tooltipTriggerVariants(), className)}
+      className={cn(!action && tooltipTriggerVariants(), className)}
       onPointerDown={(event) => {
-        tap.current = event.pointerType === 'touch' ? { wasOpen: context?.open ?? false } : null;
+        tap.current =
+          !action && event.pointerType === 'touch' ? { wasOpen: context?.open ?? false } : null;
         onPointerDown?.(event);
       }}
       onClick={(event) => {

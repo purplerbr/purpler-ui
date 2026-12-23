@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { Tooltip, TooltipContent, TooltipTrigger } from './Tooltip';
 
@@ -66,6 +66,33 @@ describe('Tooltip', () => {
 
     tap();
     expect(hint()).toBeNull();
+  });
+
+  it('with `action`, a tap runs the child and adds no trigger style', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn<(prevented: boolean) => void>();
+    render(
+      <Tooltip>
+        <TooltipTrigger action asChild>
+          <button
+            type="button"
+            onClick={(event) => {
+              onClick(event.defaultPrevented);
+            }}
+          >
+            Sair
+          </button>
+        </TooltipTrigger>
+        <TooltipContent>Sair</TooltipContent>
+      </Tooltip>
+    );
+    const button = screen.getByRole('button', { name: 'Sair' });
+
+    await user.pointer({ keys: '[TouchA]', target: button });
+
+    expect(onClick).toHaveBeenCalledWith(false);
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(button).not.toHaveClass('cursor-help');
   });
 
   it('keeps the trigger name when the hint is closed', () => {

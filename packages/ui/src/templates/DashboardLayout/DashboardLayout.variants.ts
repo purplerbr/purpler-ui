@@ -1,13 +1,16 @@
 import { cva } from 'class-variance-authority';
 
-export const dashboardLayoutVariants = cva(
-  'flex min-h-dvh flex-col bg-background font-sans text-foreground lg:flex-row'
-);
+// `--dashboard-sidebar-width` is what a fixed bar of the page uses as its `left`; 0 below `lg`.
+export const dashboardLayoutVariants = cva([
+  'flex min-h-dvh flex-col bg-background font-sans text-foreground lg:flex-row',
+  '[--dashboard-sidebar-width:0px] lg:[--dashboard-sidebar-width:--spacing(64)]',
+  'lg:data-collapsed:[--dashboard-sidebar-width:--spacing(18)]',
+]);
 
 // Top bar on small screens; from `lg` the same banner becomes the fixed sidebar.
 export const dashboardSidebarVariants = cva([
   'sticky top-0 z-40 flex shrink-0 flex-col border-b border-sidebar-border bg-sidebar text-sidebar-foreground',
-  'lg:h-dvh lg:w-64 lg:overflow-y-auto lg:border-r lg:border-b-0',
+  'lg:h-dvh lg:w-(--dashboard-sidebar-width) lg:overflow-y-auto lg:border-r lg:border-b-0',
 ]);
 
 // The current page also gets a bar in `sidebar-primary`, so it is not told by the background alone.

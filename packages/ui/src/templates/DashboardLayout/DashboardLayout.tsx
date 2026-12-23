@@ -1,4 +1,4 @@
-import { Menu, type LucideIcon } from 'lucide-react';
+import { Menu, PanelLeftClose, PanelLeftOpen, type LucideIcon } from 'lucide-react';
 import {
   useEffect,
   useId,
@@ -11,6 +11,7 @@ import {
 import { Button } from '../../atoms/Button/Button';
 import { Logo } from '../../atoms/Logo/Logo';
 import { Skeleton } from '../../atoms/Skeleton/Skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../atoms/Tooltip/Tooltip';
 import {
   Sheet,
   SheetContent,
@@ -64,6 +65,13 @@ export type DashboardLayoutProps = ComponentProps<'div'> & {
   store?: ReactNode;
   /** Store name in the top bar below `lg`, one line cut with an ellipsis; the full text stays in the DOM. */
   storeLabel?: ReactNode;
+  /**
+   * Narrows the sidebar to icons from `lg`. `store` and `account` adapt themselves with
+   * `group-data-collapsed/sidebar:` classes, which never match inside the menu `Sheet`.
+   */
+  collapsed?: boolean;
+  /** Shows the collapse button; the app keeps the state. */
+  onCollapsedChange?: (collapsed: boolean) => void;
   /** Shows a skeleton in place of `store` and `storeLabel`. */
   storeLoading?: boolean;
   /**
@@ -79,6 +87,8 @@ export type DashboardLayoutProps = ComponentProps<'div'> & {
   menuTitle?: string;
   closeMenuLabel?: string;
   skipLinkLabel?: string;
+  collapseMenuLabel?: string;
+  expandMenuLabel?: string;
   storeLoadingLabel?: string;
   /** `id` of the `main`, the skip link target. */
   contentId?: string;
@@ -97,14 +107,21 @@ function StoreArea({
   store,
   loading,
   loadingLabel,
+  collapsed,
 }: {
   store: ReactNode;
   loading: boolean;
   loadingLabel: string;
+  collapsed: boolean;
 }) {
+  const className = collapsed ? 'px-2 py-2' : 'px-6 py-2';
   if (loading)
     return (
-      <div data-slot="dashboard-layout-store" aria-busy="true" className="grid gap-2 px-6 py-2">
+      <div
+        data-slot="dashboard-layout-store"
+        aria-busy="true"
+        className={cn('grid gap-2', className)}
+      >
         <span role="status" className="sr-only">
           {loadingLabel}
         </span>
@@ -114,7 +131,7 @@ function StoreArea({
     );
   if (!store) return null;
   return (
-    <div data-slot="dashboard-layout-store" className="px-6 py-2">
+    <div data-slot="dashboard-layout-store" className={className}>
       {store}
     </div>
   );
@@ -154,36 +171,53 @@ function TopBarStore({
 function NavGroup({
   group,
   renderLink,
+  collapsed,
 }: {
   group: DashboardNavGroup;
   renderLink: (props: DashboardLinkProps) => ReactElement;
+  collapsed: boolean;
 }) {
   const labelId = useId();
   const list = (
     <ul className="grid gap-1">
-      {group.items.map(({ href, label, icon: Icon, current, end = false }) => (
-        <li key={href}>
-          {renderLink({
-            kind: 'nav',
-            href,
-            end,
-            className: dashboardNavLinkVariants(),
-            'aria-current': current ? 'page' : undefined,
-            children: (
-              <>
-                <Icon aria-hidden="true" className="size-5 shrink-0" />
-                {label}
-              </>
-            ),
-          })}
-        </li>
-      ))}
+      {group.items.map(({ href, label, icon: Icon, current, end = false }) => {
+        const link = renderLink({
+          kind: 'nav',
+          href,
+          end,
+          className: cn(dashboardNavLinkVariants(), collapsed && 'justify-center px-0'),
+          'aria-current': current ? 'page' : undefined,
+          children: (
+            <>
+              <Icon aria-hidden="true" className="size-5 shrink-0" />
+              <span className={collapsed ? 'sr-only' : undefined}>{label}</span>
+            </>
+          ),
+        });
+        if (!collapsed) return <li key={href}>{link}</li>;
+        // The `li` is the trigger, so the link of the app needs no forwarded ref or props.
+        return (
+          <Tooltip key={href}>
+            <TooltipTrigger action asChild>
+              <li>{link}</li>
+            </TooltipTrigger>
+            <TooltipContent side="right">{label}</TooltipContent>
+          </Tooltip>
+        );
+      })}
     </ul>
   );
   if (!group.label) return list;
   return (
-    <div role="group" aria-labelledby={labelId} className="grid gap-1">
-      <span id={labelId} className="px-3 pt-2 text-small font-normal text-muted-foreground">
+    <div
+      role="group"
+      aria-labelledby={labelId}
+      className={cn('grid gap-1', collapsed && 'border-t border-sidebar-border pt-2')}
+    >
+      <span
+        id={labelId}
+        className={collapsed ? 'sr-only' : 'px-3 pt-2 text-small font-normal text-muted-foreground'}
+      >
         {group.label}
       </span>
       {list}
@@ -199,27 +233,32 @@ function SidebarBody(props: {
   storeLoadingLabel: string;
   account: ReactNode;
   renderLink: (props: DashboardLinkProps) => ReactElement;
+  id?: string;
+  collapsed?: boolean;
 }) {
+  const { collapsed = false } = props;
   return (
     <>
       <StoreArea
         store={props.store}
         loading={props.storeLoading}
         loadingLabel={props.storeLoadingLabel}
+        collapsed={collapsed}
       />
-      <nav aria-label={props.navLabel} className="grid gap-4 px-3 py-2">
+      <nav id={props.id} aria-label={props.navLabel} className="grid gap-4 px-3 py-2">
         {props.nav.map((group) => (
           <NavGroup
             key={group.label ?? group.items.map((item) => item.href).join(' ')}
             group={group}
             renderLink={props.renderLink}
+            collapsed={collapsed}
           />
         ))}
       </nav>
       {props.account ? (
         <div
           data-slot="dashboard-layout-account"
-          className="mt-auto border-t border-sidebar-border px-6 py-2"
+          className={cn('mt-auto border-t border-sidebar-border py-2', collapsed ? 'px-2' : 'px-6')}
         >
           {props.account}
         </div>
@@ -239,6 +278,8 @@ export function DashboardLayout({
   store,
   storeLabel,
   storeLoading = false,
+  collapsed = false,
+  onCollapsedChange,
   account,
   renderLink = renderAnchor,
   homeLabel = 'Purpler, início',
@@ -248,6 +289,8 @@ export function DashboardLayout({
   closeMenuLabel = 'Fechar menu',
   skipLinkLabel = 'Pular para o conteúdo',
   storeLoadingLabel = 'Carregando a loja',
+  collapseMenuLabel = 'Recolher menu',
+  expandMenuLabel = 'Expandir menu',
   contentId = 'conteudo',
   children,
   ...props
@@ -255,6 +298,9 @@ export function DashboardLayout({
   const [menuOpen, setMenuOpen] = useState(false);
   const closedBy = useRef<'link' | 'resize' | null>(null);
   const homeRef = useRef<HTMLDivElement>(null);
+  const navId = useId();
+  const toggleLabel = collapsed ? expandMenuLabel : collapseMenuLabel;
+  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   useEffect(() => {
     // jsdom and old browsers have no matchMedia; the menu then just stays open.
@@ -275,14 +321,25 @@ export function DashboardLayout({
   return (
     <div
       data-slot="dashboard-layout"
+      data-collapsed={collapsed || undefined}
       className={cn(dashboardLayoutVariants(), className)}
       {...props}
     >
       <a href={`#${contentId}`} className={skipLinkVariants()}>
         {skipLinkLabel}
       </a>
-      <header data-slot="dashboard-layout-sidebar" className={dashboardSidebarVariants()}>
-        <div ref={homeRef} className="flex items-center gap-2 px-2 py-2 lg:px-6 lg:pt-6 lg:pb-4">
+      <header
+        data-slot="dashboard-layout-sidebar"
+        data-collapsed={collapsed || undefined}
+        className={cn('group/sidebar', dashboardSidebarVariants())}
+      >
+        <div
+          ref={homeRef}
+          className={cn(
+            'flex items-center gap-2 px-2 py-2 lg:pt-6 lg:pb-4',
+            collapsed ? 'lg:flex-col' : 'lg:px-6'
+          )}
+        >
           <Sheet
             open={menuOpen}
             onOpenChange={(open) => {
@@ -336,12 +393,40 @@ export function DashboardLayout({
             end: false,
             className:
               'inline-flex min-h-11 shrink-0 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring',
-            children: <Logo size="sm" aria-label={homeLabel} />,
+            // `display: none` hides one of the two, from screen readers too.
+            children: collapsed ? (
+              <>
+                <Logo size="sm" aria-label={homeLabel} className="lg:hidden" />
+                <Logo size="sm" symbol aria-label={homeLabel} className="hidden lg:block" />
+              </>
+            ) : (
+              <Logo size="sm" aria-label={homeLabel} />
+            ),
           })}
           <TopBarStore label={storeLabel} loading={storeLoading} loadingLabel={storeLoadingLabel} />
+          {onCollapsedChange ? (
+            <Tooltip>
+              <TooltipTrigger action asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={toggleLabel}
+                  aria-expanded={!collapsed}
+                  aria-controls={navId}
+                  className={cn('hidden size-11 lg:inline-flex', !collapsed && 'ml-auto')}
+                  onClick={() => {
+                    onCollapsedChange(!collapsed);
+                  }}
+                >
+                  <ToggleIcon aria-hidden="true" className="size-5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="right">{toggleLabel}</TooltipContent>
+            </Tooltip>
+          ) : null}
         </div>
         <div className="hidden lg:flex lg:flex-1 lg:flex-col lg:gap-2">
-          <SidebarBody {...body} />
+          <SidebarBody {...body} id={navId} collapsed={collapsed} />
         </div>
       </header>
       {/* tabIndex -1 lets the skip link move the focus here in every browser, not only scroll. */}

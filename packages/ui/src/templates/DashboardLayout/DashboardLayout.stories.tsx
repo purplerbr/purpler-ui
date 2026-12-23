@@ -9,6 +9,7 @@ import {
   ReceiptText,
   Settings,
 } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '../../atoms/Button/Button';
 import { Heading } from '../../atoms/Heading/Heading';
 import { Text } from '../../atoms/Text/Text';
@@ -19,8 +20,13 @@ import {
   CardHeader,
   CardTitle,
 } from '../../molecules/Card/Card';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../atoms/Tooltip/Tooltip';
 import { BarChart } from '../../organisms/BarChart/BarChart';
-import { DashboardLayout, type DashboardNavGroup } from './DashboardLayout';
+import {
+  DashboardLayout,
+  type DashboardLayoutProps,
+  type DashboardNavGroup,
+} from './DashboardLayout';
 
 const NAV: readonly DashboardNavGroup[] = [
   { items: [{ href: '#inicio', label: 'Início', icon: House }] },
@@ -49,7 +55,7 @@ const STORE_NAME = 'Doceria e Confeitaria da Ana';
 const LONG_STORE_NAME = 'Doceria, Confeitaria e Padaria Artesanal da Ana Beatriz de Albuquerque';
 
 const storeArea = (name: string) => (
-  <div className="grid gap-1">
+  <div className="grid gap-1 group-data-collapsed/sidebar:hidden">
     <Text as="span" size="small">
       Loja atual
     </Text>
@@ -72,14 +78,38 @@ const storeLabel = (name: string) => (
 
 const account = (
   <div className="grid gap-1">
-    <Text as="span" size="small" className="break-words">
+    <Text as="span" size="small" className="break-words group-data-collapsed/sidebar:hidden">
       ana@doceria.example
     </Text>
-    <Button variant="link" size="lg" className="justify-start">
-      <LogOut aria-hidden="true" />
-      Sair
-    </Button>
+    <Tooltip>
+      <TooltipTrigger action asChild>
+        <Button
+          variant="link"
+          size="lg"
+          className="justify-start group-data-collapsed/sidebar:justify-center group-data-collapsed/sidebar:px-0"
+        >
+          <LogOut aria-hidden="true" />
+          <span className="group-data-collapsed/sidebar:sr-only">Sair</span>
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="right">Sair</TooltipContent>
+    </Tooltip>
   </div>
+);
+
+function Collapsible(args: DashboardLayoutProps) {
+  const [collapsed, setCollapsed] = useState(args.collapsed ?? false);
+  return <DashboardLayout {...args} collapsed={collapsed} onCollapsedChange={setCollapsed} />;
+}
+
+// A save bar of the app: `--dashboard-sidebar-width` keeps it off the sidebar.
+const withSaveBar = (
+  <>
+    <Products />
+    <div className="fixed right-0 bottom-0 left-(--dashboard-sidebar-width) z-30 border-t border-border bg-background px-4 py-3 md:px-8">
+      <Button>Salvar</Button>
+    </div>
+  </>
 );
 
 function Products() {
@@ -160,6 +190,15 @@ const meta = {
       description: 'Mostra o esqueleto no lugar da loja e do nome na barra do topo',
     },
     account: { control: false, description: 'Rodapé da barra: conta e o botão “Sair”' },
+    collapsed: {
+      control: 'boolean',
+      description:
+        'A partir de `lg`, a barra lateral fica só com ícones (72 px em vez de 256 px). `store` e `account` se ajustam com classes `group-data-collapsed/sidebar:`',
+    },
+    onCollapsedChange: {
+      control: false,
+      description: 'Mostra o botão de recolher; o app guarda o estado',
+    },
     renderLink: {
       control: false,
       description:
@@ -173,7 +212,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Casco do painel do lojista, sempre com a marca Purpler. A partir de `lg`, a barra lateral fica fixa com o logo, a loja atual, a navegação e a conta. Abaixo disso, a barra do topo mostra o logo e o nome da loja atual (`storeLabel`, cortado com reticências), e um botão abre o mesmo conteúdo num `Sheet` (foco preso, `Esc` fecha e o foco volta ao botão; seguir um link fecha o menu). O primeiro Tab mostra “Pular para o conteúdo”. A lib não conhece lojas nem rotas: o app passa a área da loja, a navegação e um `renderLink` com o `NavLink` do roteador, que marca a página atual com `aria-current="page"`. Com o menu aberto abaixo de `lg`, `store` e `account` montam duas vezes: nada de `id` fixo nem de efeito que não possa rodar duas vezes. O logo chega com `kind` igual a `home` e deve usar `Link`; o item da página inicial da loja leva `end: true`, para não ficar ativo em todas as rotas. Se a janela chega a `lg` com o menu aberto, ele fecha e o foco vai para o logo.',
+          'Casco do painel do lojista, sempre com a marca Purpler. A partir de `lg`, a barra lateral fica fixa com o logo, a loja atual, a navegação e a conta. Abaixo disso, a barra do topo mostra o logo e o nome da loja atual (`storeLabel`, cortado com reticências), e um botão abre o mesmo conteúdo num `Sheet` (foco preso, `Esc` fecha e o foco volta ao botão; seguir um link fecha o menu). O primeiro Tab mostra “Pular para o conteúdo”. A lib não conhece lojas nem rotas: o app passa a área da loja, a navegação e um `renderLink` com o `NavLink` do roteador, que marca a página atual com `aria-current="page"`. Com o menu aberto abaixo de `lg`, `store` e `account` montam duas vezes: nada de `id` fixo nem de efeito que não possa rodar duas vezes. O logo chega com `kind` igual a `home` e deve usar `Link`; o item da página inicial da loja leva `end: true`, para não ficar ativo em todas as rotas. Se a janela chega a `lg` com o menu aberto, ele fecha e o foco vai para o logo. Com `onCollapsedChange`, a barra lateral pode ser recolhida a partir de `lg`; o menu do celular nunca recolhe. Uma barra fixa da página usa `left-(--dashboard-sidebar-width)` (0 abaixo de `lg`) para não cobrir o menu.',
       },
     },
   },
@@ -191,6 +230,16 @@ export const LongStoreName: Story = {
 };
 
 export const PageWithChart: Story = { args: { children: <HomeWithChart /> } };
+
+export const CollapsibleSidebar: Story = {
+  args: { children: withSaveBar },
+  render: (args) => <Collapsible {...args} />,
+};
+
+export const Collapsed: Story = {
+  args: { collapsed: true, children: withSaveBar },
+  render: (args) => <Collapsible {...args} />,
+};
 
 // One layout per page: two would repeat the banner and main landmarks; the other stories cover the rest.
 export const AllVariants: Story = {

@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { House, Package, Settings } from 'lucide-react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import {
@@ -346,6 +347,100 @@ describe('DashboardLayout', () => {
     expect(within(menu).getByRole('navigation', { name: 'Painel da loja' })).toBeInTheDocument();
     await user.click(within(menu).getByRole('button', { name: 'Esconder navegação' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('has no collapse button without `onCollapsedChange`', () => {
+    render(<Shell />);
+
+    expect(screen.queryByRole('button', { name: /menu$/i })).toHaveAccessibleName('Abrir menu');
+  });
+
+  it('asks the app to collapse and expand, keeping the focus on the button', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    function Controlled() {
+      const [collapsed, setCollapsed] = useState(false);
+      return (
+        <Shell
+          collapsed={collapsed}
+          onCollapsedChange={(next) => {
+            onChange(next);
+            setCollapsed(next);
+          }}
+        />
+      );
+    }
+    const { container } = render(<Controlled />);
+    const root = container.querySelector('[data-slot="dashboard-layout"]');
+
+    const collapse = screen.getByRole('button', { name: 'Recolher menu' });
+    expect(collapse).toHaveAttribute('aria-expanded', 'true');
+    expect(root).not.toHaveAttribute('data-collapsed');
+    await user.click(collapse);
+
+    const expand = screen.getByRole('button', { name: 'Expandir menu' });
+    expect(expand).toBe(collapse);
+    expect(expand).toHaveFocus();
+    expect(expand).toHaveAttribute('aria-expanded', 'false');
+    expect(root).toHaveAttribute('data-collapsed');
+    expect(screen.getByRole('banner')).toHaveAttribute('data-collapsed');
+    await user.click(expand);
+    expect(onChange.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('keeps every name when collapsed and shows it as a hint on focus', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Shell collapsed onCollapsedChange={vi.fn()} />);
+
+    const catalog = screen.getByRole('group', { name: 'Catálogo' });
+    const link = within(catalog).getByRole('link', { name: 'Produtos' });
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    act(() => {
+      link.focus();
+    });
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Produtos');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('follows a link on the first tap when collapsed', async () => {
+    const user = userEvent.setup();
+    const followed = vi.fn();
+    render(
+      <Shell
+        collapsed
+        renderLink={({ href, className, children }) => (
+          <a
+            href={href}
+            className={className}
+            onClick={(event) => {
+              followed(href, event.defaultPrevented);
+              event.preventDefault();
+            }}
+          >
+            {children}
+          </a>
+        )}
+      />
+    );
+
+    await user.pointer({
+      keys: '[TouchA]',
+      target: screen.getByRole('link', { name: 'Produtos' }),
+    });
+
+    expect(followed).toHaveBeenCalledExactlyOnceWith('/loja/doceria/produtos', false);
+  });
+
+  it('never collapses the menu sheet', async () => {
+    const user = userEvent.setup();
+    render(<Shell collapsed />);
+
+    const menu = await openMenu(user);
+
+    expect(within(menu).getByText('Produtos')).not.toHaveClass('sr-only');
+    expect(within(menu).getByText('Catálogo')).not.toHaveClass('sr-only');
   });
 
   it('has no accessibility violations, closed, loading or with the menu open', async () => {

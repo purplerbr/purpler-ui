@@ -57,12 +57,20 @@ describe('Logo', () => {
     expect(paths(logo)).toEqual(paths(asset));
   });
 
+  it('draws only the symbol, keeping the name', () => {
+    render(<Logo symbol />);
+
+    const logo = screen.getByRole('img', { name: 'Purpler' });
+    expect(logo).toHaveAttribute('viewBox', '1.53 0 24.47 26');
+    expect(logo.querySelectorAll('path')).toHaveLength(1);
+  });
+
   it('credit tone keeps the light logo colors in both modes', () => {
     render(<Logo tone="credit" />);
 
     expect(screen.getByRole('img', { name: 'Purpler' })).toHaveClass(
       '[&>path:first-child]:fill-credit-mark',
-      '[&>path:last-child]:fill-credit-foreground'
+      '[&>path:nth-child(2)]:fill-credit-foreground'
     );
   });
 
