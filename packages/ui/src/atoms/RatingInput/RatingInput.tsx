@@ -29,6 +29,7 @@ export function RatingInput({
   name,
   error,
   className,
+  'aria-describedby': describedBy,
   ...props
 }: RatingInputProps) {
   const id = useId();
@@ -37,7 +38,7 @@ export function RatingInput({
   return (
     <fieldset
       data-slot="rating-input"
-      aria-describedby={errorId}
+      aria-describedby={[describedBy, errorId].filter(Boolean).join(' ') || undefined}
       className={cn(ratingInputVariants(), className)}
       {...props}
     >

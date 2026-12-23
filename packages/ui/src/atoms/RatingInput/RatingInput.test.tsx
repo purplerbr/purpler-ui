@@ -68,6 +68,25 @@ describe('RatingInput', () => {
     );
   });
 
+  it('keeps the error in the description when the caller adds its own', () => {
+    render(
+      <>
+        <p id="hint">Dica.</p>
+        <RatingInput
+          label="Sua nota"
+          value={null}
+          onValueChange={vi.fn()}
+          error="Erro."
+          aria-describedby="hint"
+        />
+      </>
+    );
+
+    expect(screen.getByRole('group', { name: 'Sua nota' })).toHaveAccessibleDescription(
+      'Dica. Erro.'
+    );
+  });
+
   it('cannot be changed when disabled', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
