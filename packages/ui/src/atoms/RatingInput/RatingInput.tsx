@@ -43,7 +43,17 @@ export function RatingInput({
       {...props}
     >
       <legend className={ratingInputLegendVariants()}>{label}</legend>
-      <div className="flex">
+      {/* WebKit drops :focus-visible when the arrows move between radios. */}
+      <div
+        role="presentation"
+        className="flex"
+        onKeyDown={(event) => {
+          event.currentTarget.dataset.keyboard = '';
+        }}
+        onPointerDown={(event) => {
+          delete event.currentTarget.dataset.keyboard;
+        }}
+      >
         {STARS.map((star) => (
           <label key={star} className={ratingInputOptionVariants()}>
             <input

@@ -443,6 +443,24 @@ test('a link-variant button lines up with the text next to it', async ({ page },
   });
 });
 
+test('the rating keeps its focus outline while the arrows move, and not on click', async ({
+  page,
+  browserName,
+}) => {
+  await openStory(page, 'atoms-ratinginput--default', 'scheme:light');
+  const option = (stars: number) => page.locator('label').nth(stars - 1);
+
+  await page.keyboard.press(tabKey(browserName));
+  await page.keyboard.press('ArrowRight');
+
+  await expect(page.getByRole('radio', { name: '2 de 5 estrelas' })).toBeFocused();
+  await expect(option(2)).toHaveCSS('outline-style', 'solid');
+
+  await option(4).click();
+
+  await expect(option(4)).toHaveCSS('outline-style', 'none');
+});
+
 test('the checkbox is reachable with Tab, toggles with Space and shows the focus outline', async ({
   page,
   browserName,
