@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.51.0
+
+### Minor Changes
+
+- a299646: Add the StarRating (read-only) and RatingInput (1 to 5) atoms.
+
 ## 0.50.0
 
 ### Minor Changes
