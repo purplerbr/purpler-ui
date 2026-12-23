@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.48.0
+
+### Minor Changes
+
+- f56656f: StorefrontHeader: new `stitched` variant, with `contactEmail`, `registerHref`, `registerLabel`, `mascotImageSrc`, `facebookHref`, `youtubeHref`, `pinterestHref` and `tiktokHref`.
+
 ## 0.47.0
 
 ### Minor Changes
