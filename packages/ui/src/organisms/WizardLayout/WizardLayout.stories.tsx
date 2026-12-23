@@ -36,7 +36,10 @@ const meta = {
     steps: { control: 'object', description: '`id`, `label` e `hint` de cada passo' },
     current: { control: 'select', options: STEPS.map((step) => step.id) },
     editing: { control: 'boolean', description: 'Menu com todos os passos abertos' },
-    primary: { control: 'object', description: '`label`, `onClick` e `loading`' },
+    primary: {
+      control: 'object',
+      description: '`label`, `onClick`, `loading`, `disabled` e `describedBy`',
+    },
     secondary: { control: 'object' },
     menuLabel: { control: 'text' },
     stepperLabel: { control: 'text' },
@@ -60,6 +63,13 @@ export const WithSecondary: Story = {
     current: 'price',
     primary: { label: 'Publicar produto', onClick: fn() },
     secondary: { label: 'Salvar como rascunho', onClick: fn() },
+  },
+};
+
+export const Disabled: Story = {
+  args: {
+    current: 'price',
+    primary: { label: 'Publicar produto', onClick: fn(), disabled: true },
   },
 };
 

@@ -5,6 +5,7 @@ import { Stepper, type StepperStep } from '../../molecules/Stepper/Stepper';
 import {
   WizardActionBar,
   type WizardActionBarAction,
+  type WizardActionBarProps,
 } from '../../molecules/WizardActionBar/WizardActionBar';
 import { cn } from '../../utils/cn';
 import {
@@ -24,7 +25,7 @@ export type WizardLayoutProps<T extends string = string> = ComponentProps<'div'>
   /** Swaps the stepper for a menu with every step open. */
   editing?: boolean;
   /** Without `label`: “Salvar alterações” on edit, “Concluir” on the last step, else “Continuar”. */
-  primary: { label?: string | undefined; onClick: () => void; loading?: boolean };
+  primary: Omit<WizardActionBarProps['primary'], 'label'> & { label?: string | undefined };
   secondary?: WizardActionBarAction | undefined;
   /** Names the edit menu, such as “Passos do produto”. */
   menuLabel: string;
@@ -105,9 +106,8 @@ export function WizardLayout<T extends string = string>({
             }
           : {})}
         primary={{
+          ...primary,
           label: primary.label ?? defaultPrimaryLabel(editing, index === steps.length - 1),
-          onClick: primary.onClick,
-          loading: primary.loading ?? false,
         }}
         {...(secondary ? { secondary } : {})}
       />
