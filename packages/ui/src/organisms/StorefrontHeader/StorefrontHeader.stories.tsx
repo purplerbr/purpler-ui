@@ -182,6 +182,14 @@ const meta = {
       options: STOREFRONT_HEADER_SURFACES,
       description: '`illustrated`: cor do fundo atrás do logo, embaixo do ladrilho quando houver',
     },
+    buttonStitching: {
+      control: 'boolean',
+      description: 'Ilustrado: etiquetas dos atalhos com tracejado (padrão) ou sólidas',
+    },
+    headerStitching: {
+      control: 'boolean',
+      description: 'Ilustrado e costurado: linha pontilhada da faixa do menu',
+    },
     shortcuts: {
       control: 'object',
       description: '`illustrated`: até 3 botões com foto `{ href, label, imageSrc }`',
@@ -233,6 +241,14 @@ export const StitchedSecondaryLogoPhone: Story = {
 };
 
 // No mascot, e-mail, profiles, sign-up or logo, and a signed-in buyer.
+export const StitchedWithoutStitching: Story = {
+  args: { ...STITCHED, headerStitching: false },
+};
+
+export const IllustratedWithoutStitching: Story = {
+  args: { ...ILLUSTRATED, headerStitching: false, buttonStitching: false },
+};
+
 export const StitchedPlain: Story = { args: { variant: 'stitched', accountLabel: 'Ana Souza' } };
 
 // Logo with srcset, ratio and sizes: the 240x120 art stands in for a pipeline file.

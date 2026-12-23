@@ -6,10 +6,12 @@ import { renderStoreThemeCss } from './css';
 import { fontStack } from './fonts';
 import { SEMANTIC_PAIRS, SEMANTIC_TOKENS } from './semantic';
 import {
+  STORE_COLOR_TOKENS,
   STORE_FONTS,
   STORE_RADIUS,
   STORE_THEME_PRESETS,
   buildStoreTheme,
+  storeColorWarnings,
   type StoreRadius,
   type StoreTheme,
   type StoreThemeInput,
@@ -295,5 +297,77 @@ describe('buildStoreTheme', () => {
     expect(() => buildStoreTheme(fromJson('{"primary":"#0b6aa2","font":"Comic Sans"}'))).toThrow(
       'Unknown store font: Comic Sans'
     );
+  });
+});
+
+describe('store custom colors', () => {
+  const PICKED = ['#ffffff', '#000000', '#f2c94c', '#777777', '#ff0000'];
+
+  it('keeps every preset CSS identical without a picked color', () => {
+    for (const { input } of STORE_THEME_PRESETS) {
+      const css = renderStoreThemeCss(buildStoreTheme(input));
+      expect(renderStoreThemeCss(buildStoreTheme({ ...input, colors: {} }))).toBe(css);
+      expect(
+        renderStoreThemeCss(buildStoreTheme({ ...input, colors: { primary: undefined } }))
+      ).toBe(css);
+    }
+  });
+
+  it('renders any picked color, alone or together, over every preset', () => {
+    const keys = Object.keys(STORE_COLOR_TOKENS);
+    for (const { input } of STORE_THEME_PRESETS)
+      for (const color of PICKED) {
+        for (const key of keys)
+          expect(() =>
+            renderStoreThemeCss(buildStoreTheme({ ...input, colors: { [key]: color } }))
+          ).not.toThrow();
+        const all = Object.fromEntries(keys.map((key) => [key, color]));
+        expect(() => renderStoreThemeCss(buildStoreTheme({ ...input, colors: all }))).not.toThrow();
+      }
+  });
+
+  it('takes picked colors literally in the light scheme only', () => {
+    const colors = {
+      primary: '#F2C94C',
+      primaryForeground: '#ffffff',
+      background: '#101010',
+      foreground: '#eeeeee',
+      primarySoft: '#123456',
+      secondary: '#234567',
+      accent: '#345678',
+    };
+    const { light, dark } = buildStoreTheme({ primary: '#0b6aa2', colors });
+
+    for (const [key, token] of Object.entries(STORE_COLOR_TOKENS))
+      expect(light[token]).toBe(colors[key as keyof typeof colors].toLowerCase());
+    expect(dark).toEqual(buildStoreTheme({ primary: '#0b6aa2' }).dark);
+    expect(contrastRatio(light.background, light.ring)).toBeGreaterThanOrEqual(3);
+    expect(light.card).not.toBe(light.background);
+  });
+
+  it('computes a readable button text when only the button color is picked', () => {
+    for (const color of PICKED) {
+      const { light } = buildStoreTheme({ primary: '#0b6aa2', colors: { primary: color } });
+      expect(contrastRatio(light.primary, light['primary-foreground'])).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('warns about the picked pairs that are hard to read, and only about them', () => {
+    const warnings = (colors: StoreThemeInput['colors']) =>
+      storeColorWarnings({ primary: '#0b6aa2', colors });
+
+    expect(warnings(undefined)).toEqual([]);
+    expect(warnings({ primary: '#f2c94c' })).toEqual(['primary']);
+    expect(warnings({ primaryForeground: '#0b6aa2' })).toEqual(['primaryForeground']);
+    expect(warnings({ foreground: '#eeeeee' })).toEqual(['foreground']);
+    const coruja = STORE_THEME_PRESETS.find(({ id }) => id === 'coruja');
+    expect(coruja && storeColorWarnings(coruja.input)).toEqual([]);
+  });
+
+  it('rejects a picked color that is not six-digit hex', () => {
+    for (const color of ['"red"', '"#fff"', 'null', '"#000000;}"'])
+      expect(() =>
+        buildStoreTheme(fromJson(`{"primary":"#0b6aa2","colors":{"accent":${color}}}`))
+      ).toThrow(TypeError);
   });
 });

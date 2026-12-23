@@ -500,3 +500,7 @@ export type {
   AddonGroupsEditorProps,
   AddonOptionDraft,
 } from './organisms/AddonGroupsEditor';
+export { Switch, switchFieldVariants, switchThumbVariants, switchVariants } from './atoms/Switch';
+export type { SwitchProps } from './atoms/Switch';
+export { ColorField, colorFieldSwatchVariants, colorFieldVariants } from './molecules/ColorField';
+export type { ColorFieldProps } from './molecules/ColorField';

@@ -186,7 +186,7 @@ function failingPairs(
 const isOneOf = (allowed: ReadonlySet<string>, value: unknown): value is string =>
   typeof value === 'string' && allowed.has(value);
 
-/** CSS for a `<style>` tag over `tokens.css`; rejects foreign values and, outside a preset's exact colors, pairs below WCAG AA. */
+/** CSS for a `<style>` tag over `tokens.css`; rejects foreign values and, outside literal colors, pairs below WCAG AA. */
 export function renderStoreThemeCss(theme: StoreTheme): string {
   // Every field is read once and only the copies are validated and written.
   const { radius: base, buttonRadius, fontBody, fontHeading, fontSize } = theme;

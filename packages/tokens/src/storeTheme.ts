@@ -9,6 +9,8 @@ import {
   parseHexColor,
   parseOklch,
   pickForeground,
+  relativeLuminance,
+  toHex,
   toOklch,
   type Oklch,
 } from './color';
@@ -41,6 +43,19 @@ export const STORE_FONTS = [
 ] as const satisfies readonly FontFamilyId[];
 export type StoreFont = (typeof STORE_FONTS)[number];
 
+/** Colors a merchant can pick one by one, each with the token it paints. */
+export const STORE_COLOR_TOKENS = {
+  primary: 'primary',
+  primaryForeground: 'primary-foreground',
+  background: 'background',
+  foreground: 'foreground',
+  primarySoft: 'primary-soft',
+  secondary: 'secondary',
+  accent: 'accent',
+} as const satisfies Record<string, SemanticToken>;
+export type StoreColorKey = keyof typeof STORE_COLOR_TOKENS;
+export type StoreCustomColors = Partial<Record<StoreColorKey, string | undefined>>;
+
 export interface StoreThemeInput {
   primary: string;
   accent?: string | undefined;
@@ -55,6 +70,8 @@ export interface StoreThemeInput {
   fontSize?: StoreFontSize | undefined;
   /** Six-digit colors a preset takes literally in the light scheme, without the AA fit. */
   exact?: Partial<Record<SemanticToken, string>> | undefined;
+  /** Six-digit colors picked by the merchant, taken literally in the light scheme over the preset. */
+  colors?: StoreCustomColors | undefined;
 }
 
 export type StoreColors = Readonly<Record<SemanticToken, string>>;
@@ -68,7 +85,7 @@ export interface StoreTheme {
   fontHeading: string;
   /** Root `font-size`; absent at the default size. */
   fontSize?: string | undefined;
-  /** Light tokens taken literally from a preset; the CSS renderer does not check their contrast. */
+  /** Light tokens taken literally from a preset or the merchant; the CSS renderer does not check their contrast. */
   exact?: readonly string[] | undefined;
 }
 
@@ -266,8 +283,94 @@ function buildDark(primary: Oklch, accent: Oklch, surface: Oklch, ink?: Oklch): 
   };
 }
 
+// Below this luminance the page is dark: cards sit just above it instead of turning white.
+const DARK_PAGE = 0.18;
+
+function mix(from: string, to: string, amount: number): string {
+  const [a, b] = [toHex(from), toHex(to)];
+  const channel = (i: number): string => {
+    const start = parseInt(a.slice(i, i + 2), 16);
+    const value = Math.round(start + (parseInt(b.slice(i, i + 2), 16) - start) * amount);
+    return value.toString(16).padStart(2, '0');
+  };
+  return `#${channel(1)}${channel(3)}${channel(5)}`;
+}
+
+function parseCustomColors(colors: StoreCustomColors): StoreCustomColors {
+  const parsed: StoreCustomColors = {};
+  for (const key of Object.keys(STORE_COLOR_TOKENS) as StoreColorKey[]) {
+    if (colors[key] === undefined) continue;
+    const hex = parseHexColor(colors[key]);
+    if (hex === null) throw new TypeError('Store colors must be six-digit hex colors');
+    parsed[key] = hex;
+  }
+  return parsed;
+}
+
+type TokenOverrides = Partial<Record<SemanticToken, string>>;
+
+function pageOverrides(base: StoreColors, { background, foreground }: StoreCustomColors) {
+  if (background === undefined && foreground === undefined) return {};
+  const out: TokenOverrides = {};
+  if (background !== undefined) {
+    const dark = relativeLuminance(background) < DARK_PAGE;
+    const card = dark ? mix(background, WHITE, 0.06) : toHex(WHITE);
+    Object.assign(out, { background, card, popover: card });
+  }
+  if (foreground !== undefined)
+    Object.assign(out, {
+      foreground,
+      'card-foreground': foreground,
+      'popover-foreground': foreground,
+    });
+  const page = out.background ?? base.background;
+  const ink = out.foreground ?? base.foreground;
+  const soft = [0.3, 0.2, 0.1].map((amount) => mix(ink, page, amount));
+  return {
+    ...out,
+    muted: mix(page, ink, 0.05),
+    border: mix(page, ink, 0.14),
+    input: mix(page, ink, 0.55),
+    'muted-foreground': soft.find((color) => contrastRatio(page, color) >= TEXT) ?? ink,
+  };
+}
+
+/** Tokens that follow the picked colors; unpicked parts stay exactly as the theme draws them. */
+function customOverrides(base: StoreColors, colors: StoreCustomColors): TokenOverrides {
+  const { primary, primaryForeground, background } = colors;
+  const out: TokenOverrides = pageOverrides(base, colors);
+  const ink = out.foreground ?? base.foreground;
+  const readableOn = (surface: string) => pickForeground(surface, [ink, WHITE, BLACK]);
+  if (primary !== undefined) {
+    out.primary = primary;
+    out['primary-foreground'] = readableOn(primary);
+  }
+  if (primaryForeground !== undefined) out['primary-foreground'] = primaryForeground;
+  const surfaces = [
+    ['primary-soft', colors.primarySoft],
+    ['secondary', colors.secondary],
+    ['accent', colors.accent],
+  ] as const;
+  for (const [token, color] of surfaces) {
+    if (color === undefined) continue;
+    out[token] = color;
+    out[`${token}-foreground`] = readableOn(color);
+  }
+  // The focus ring must stay visible on the picked page and follow the picked brand.
+  if (primary !== undefined || background !== undefined) {
+    const page = out.background ?? base.background;
+    out.ring = fit(
+      toOklch(out.primary ?? base.primary),
+      [page, out.card ?? base.card],
+      UI,
+      relativeLuminance(page) < DARK_PAGE ? LIGHTER : DARKER
+    );
+  }
+  return out;
+}
+
 /**
- * Derives every semantic token of a store from the merchant's choices; all pairs meet WCAG AA.
+ * Derives every semantic token of a store from the merchant's choices; all pairs meet WCAG AA, except literal ones.
  * Colors are validated and normalized, so raw input never reaches the CSS.
  */
 export function buildStoreTheme({
@@ -280,6 +383,7 @@ export function buildStoreTheme({
   font = 'figtree',
   fontSize = 'default',
   exact = {},
+  colors = {},
 }: StoreThemeInput): StoreTheme {
   // Input may come from stored JSON, so the unions are checked at runtime too.
   if (!Object.hasOwn(STORE_RADIUS, radius)) throw new TypeError(`Unknown store radius: ${radius}`);
@@ -312,16 +416,36 @@ export function buildStoreTheme({
             WHITE,
           ]),
         };
+  const themed = { ...light, ...accentOverride, ...exact };
+  const custom = customOverrides(themed, parseCustomColors(colors));
+  const literal = Object.keys({ ...exact, ...custom });
   return {
-    light: { ...light, ...accentOverride, ...exact },
+    light: { ...themed, ...custom },
     dark: { ...dark, ...accentOverride },
     radius: shape.base,
     buttonRadius: shape.button,
     fontBody: family,
     fontHeading: family,
     ...(fontSize !== 'default' && { fontSize: STORE_FONT_SIZES[fontSize] }),
-    ...(Object.keys(exact).length > 0 && { exact: Object.keys(exact) }),
+    ...(literal.length > 0 && { exact: literal }),
   };
+}
+
+const WARNINGS = [
+  ['primaryForeground', 'primary', 'primary', 'primary-foreground'],
+  ['primary', 'background', 'background', 'primary'],
+  ['foreground', 'background', 'background', 'foreground'],
+] as const;
+
+/** Picked colors that are hard to read, keyed by the field to warn on; it never blocks a theme. */
+export function storeColorWarnings(input: StoreThemeInput): StoreColorKey[] {
+  const { colors = {} } = input;
+  const { light } = buildStoreTheme(input);
+  return WARNINGS.filter(
+    ([key, other, background, foreground]) =>
+      (colors[key] !== undefined || colors[other] !== undefined) &&
+      contrastRatio(light[background], light[foreground]) < TEXT
+  ).map(([key]) => key);
 }
 
 export interface StoreThemePreset {

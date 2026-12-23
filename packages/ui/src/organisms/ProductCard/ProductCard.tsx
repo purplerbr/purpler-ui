@@ -136,8 +136,8 @@ function CardAction({
         'relative px-3 wrap-normal',
         stacked ? 'mt-auto w-full' : HORIZONTAL_TARGET,
         // `centered`: dashed like the cart label, but secondary: no beige fill.
-        centered && 'w-auto self-center px-5',
-        centered && !solidAction && 'border-dashed'
+        centered &&
+          (solidAction ? 'w-auto self-center px-5' : 'w-auto self-center border-dashed px-5')
       ),
       children: chooseOptionLabel,
     });

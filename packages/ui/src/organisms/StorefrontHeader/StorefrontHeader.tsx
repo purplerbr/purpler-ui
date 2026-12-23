@@ -104,6 +104,10 @@ export type StorefrontHeaderProps = ComponentProps<'header'> &
     storeName: string;
     /** Store logo; without it the store name shows in the heading font. */
     logoSrc?: string;
+    /** `illustrated`: dashed shortcut labels; `false` makes them solid. */
+    buttonStitching?: boolean | undefined;
+    /** `illustrated` and `stitched`: dotted seams of the menu band. */
+    headerStitching?: boolean | undefined;
     /** `stitched`: logo for the colored band below `md`, without the white pill; needs `logoSrc`. */
     secondaryLogoSrc?: string | undefined;
     /** Responsive extras of `secondaryLogoSrc`, as the `logo*` props are for `logoSrc`. */
@@ -584,6 +588,7 @@ function StitchedContact({ email, hrefs }: { email: string | undefined; hrefs: S
 }
 
 interface StitchedBarsProps {
+  headerStitching: boolean;
   storeName: string;
   logoSrc: string | undefined;
   logoImage: StorefrontLogoImage;
@@ -621,6 +626,7 @@ function StitchedBars(props: StitchedBarsProps) {
     logoSrc && props.secondaryLogoSrc
       ? { ...props.secondaryLogoImage, src: props.secondaryLogoSrc }
       : undefined;
+  const seam = cn(storefrontStitchedSeamVariants(), !props.headerStitching && 'border-transparent');
   return (
     <>
       <StitchedContact email={props.contactEmail} hrefs={props.socialHrefs} />
@@ -629,7 +635,7 @@ function StitchedBars(props: StitchedBarsProps) {
           aria-hidden="true"
           className="col-span-full row-start-1 -mx-4 self-stretch bg-primary-soft py-1.5 md:hidden"
         >
-          <div className={cn(storefrontStitchedSeamVariants(), 'h-full')} />
+          <div className={cn(seam, 'h-full')} />
         </div>
         <MobileMenu
           subcategoriesLabel={props.subcategoriesLabel}
@@ -641,7 +647,7 @@ function StitchedBars(props: StitchedBarsProps) {
           triggerClassName="text-primary-soft-foreground focus-visible:outline-primary-soft-foreground"
           // `top-auto` keeps the panel right under the band, not under the whole header.
           panelClassName="top-auto mt-6 border-b-0 bg-primary-soft px-0 py-2"
-          listClassName={cn(storefrontStitchedSeamVariants(), 'py-1')}
+          listClassName={cn(seam, 'py-1')}
           linkClassName={cn(storefrontStitchedNavLinkVariants(), 'px-4')}
           groupClassName="text-primary-soft-foreground"
         />
@@ -721,7 +727,7 @@ function StitchedBars(props: StitchedBarsProps) {
         </div>
       </div>
       <div className="hidden bg-primary-soft py-2 md:block">
-        <div className={storefrontStitchedSeamVariants()}>
+        <div className={seam}>
           <DesktopNav
             subcategoriesLabel={props.subcategoriesLabel}
             menu={props.menu}
@@ -763,6 +769,8 @@ function PatternTiles({ src }: { src: string }) {
 }
 
 interface IllustratedBarsProps {
+  buttonStitching: boolean;
+  headerStitching: boolean;
   storeName: string;
   logoSrc: string | undefined;
   logoImage: StorefrontLogoImage;
@@ -871,9 +879,10 @@ function IllustratedBars(props: IllustratedBarsProps) {
                           fetchPriority="low"
                         />
                         <span
-                          className={storefrontShortcutLabelVariants({
-                            tone: SHORTCUT_TONES[index],
-                          })}
+                          className={cn(
+                            storefrontShortcutLabelVariants({ tone: SHORTCUT_TONES[index] }),
+                            !props.buttonStitching && 'border-transparent'
+                          )}
                         >
                           {label}
                         </span>
@@ -886,7 +895,12 @@ function IllustratedBars(props: IllustratedBarsProps) {
           ) : null}
         </div>
       </div>
-      <div className={storefrontIllustratedBarVariants()}>
+      <div
+        className={cn(
+          storefrontIllustratedBarVariants(),
+          !props.headerStitching && 'border-transparent'
+        )}
+      >
         <div className="mx-auto flex min-h-14 w-full max-w-6xl items-center gap-2 px-4 py-1.5 md:px-6">
           <MobileMenu
             subcategoriesLabel={props.subcategoriesLabel}
@@ -934,6 +948,8 @@ export function StorefrontHeader({
   logoSizes,
   secondaryLogoSrc,
   secondaryLogoImage,
+  buttonStitching = true,
+  headerStitching = true,
   homeHref,
   menu,
   searchHref,
@@ -1007,6 +1023,7 @@ export function StorefrontHeader({
       >
         {skipLink}
         <StitchedBars
+          headerStitching={headerStitching}
           storeName={storeName}
           logoSrc={logoSrc}
           logoImage={logoImage}
@@ -1062,6 +1079,8 @@ export function StorefrontHeader({
       >
         {skipLink}
         <IllustratedBars
+          buttonStitching={buttonStitching}
+          headerStitching={headerStitching}
           storeName={storeName}
           logoSrc={logoSrc}
           logoImage={logoImage}

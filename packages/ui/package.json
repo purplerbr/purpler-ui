@@ -100,6 +100,10 @@
       "types": "./dist/atoms/StarRating/index.d.ts",
       "import": "./dist/atoms/StarRating/index.js"
     },
+    "./switch": {
+      "types": "./dist/atoms/Switch/index.d.ts",
+      "import": "./dist/atoms/Switch/index.js"
+    },
     "./text": {
       "types": "./dist/atoms/Text/index.d.ts",
       "import": "./dist/atoms/Text/index.js"
@@ -147,6 +151,10 @@
     "./club-product-list": {
       "types": "./dist/molecules/ClubProductList/index.d.ts",
       "import": "./dist/molecules/ClubProductList/index.js"
+    },
+    "./color-field": {
+      "types": "./dist/molecules/ColorField/index.d.ts",
+      "import": "./dist/molecules/ColorField/index.js"
     },
     "./confirm-dialog": {
       "types": "./dist/molecules/ConfirmDialog/index.d.ts",

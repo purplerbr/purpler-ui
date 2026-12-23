@@ -764,3 +764,35 @@ describe('StorefrontHeader', () => {
     expect(sheet).not.toHaveAttribute('open');
   });
 });
+
+describe('StorefrontHeader stitching', () => {
+  const markup = (props: Partial<StorefrontHeaderProps>) =>
+    renderToString(<StorefrontHeader {...PROPS} shortcuts={SHORTCUTS} {...props} />).replace(
+      /_R_\w*_/g,
+      'id'
+    );
+
+  it.each(STOREFRONT_HEADER_VARIANTS)('keeps the %s markup unless turned off', (variant) => {
+    const initial = markup({ variant });
+
+    expect(markup({ variant, buttonStitching: true, headerStitching: true })).toBe(initial);
+    expect(initial).not.toContain('border-transparent');
+  });
+
+  it.each(['illustrated', 'stitched'] as const)('hides the seams of %s', (variant) => {
+    const html = markup({ variant, headerStitching: false });
+    const seams = html.match(/class="[^"]*border-dotted[^"]*"/g) ?? [];
+
+    expect(seams.length).toBeGreaterThan(0);
+    expect(seams.every((seam) => seam.includes('border-transparent'))).toBe(true);
+  });
+
+  it('makes only the illustrated shortcut labels solid', () => {
+    const html = markup({ variant: 'illustrated', buttonStitching: false });
+    const labels = html.match(/class="[^"]*border-dashed[^"]*"/g) ?? [];
+
+    expect(labels).toHaveLength(3);
+    expect(labels.every((label) => label.includes('border-transparent'))).toBe(true);
+    expect(html.match(/border-transparent/g)).toHaveLength(3);
+  });
+});
