@@ -128,6 +128,14 @@
       "types": "./dist/molecules/Card/index.d.ts",
       "import": "./dist/molecules/Card/index.js"
     },
+    "./cart-bar": {
+      "types": "./dist/molecules/CartBar/index.d.ts",
+      "import": "./dist/molecules/CartBar/index.js"
+    },
+    "./category-nav": {
+      "types": "./dist/molecules/CategoryNav/index.d.ts",
+      "import": "./dist/molecules/CategoryNav/index.js"
+    },
     "./club-product-list": {
       "types": "./dist/molecules/ClubProductList/index.d.ts",
       "import": "./dist/molecules/ClubProductList/index.js"
@@ -143,6 +151,10 @@
     "./integration-card": {
       "types": "./dist/molecules/IntegrationCard/index.d.ts",
       "import": "./dist/molecules/IntegrationCard/index.js"
+    },
+    "./menu-section": {
+      "types": "./dist/molecules/MenuSection/index.d.ts",
+      "import": "./dist/molecules/MenuSection/index.js"
     },
     "./order-breakdown": {
       "types": "./dist/molecules/OrderBreakdown/index.d.ts",
@@ -176,6 +188,10 @@
       "types": "./dist/molecules/Stepper/index.d.ts",
       "import": "./dist/molecules/Stepper/index.js"
     },
+    "./store-status": {
+      "types": "./dist/molecules/StoreStatus/index.d.ts",
+      "import": "./dist/molecules/StoreStatus/index.js"
+    },
     "./tabs": {
       "types": "./dist/molecules/Tabs/index.d.ts",
       "import": "./dist/molecules/Tabs/index.js"
@@ -187,6 +203,10 @@
     "./wizard-action-bar": {
       "types": "./dist/molecules/WizardActionBar/index.d.ts",
       "import": "./dist/molecules/WizardActionBar/index.js"
+    },
+    "./addon-groups-editor": {
+      "types": "./dist/organisms/AddonGroupsEditor/index.d.ts",
+      "import": "./dist/organisms/AddonGroupsEditor/index.js"
     },
     "./bar-chart": {
       "types": "./dist/organisms/BarChart/index.d.ts",
@@ -211,6 +231,10 @@
     "./image-uploader": {
       "types": "./dist/organisms/ImageUploader/index.d.ts",
       "import": "./dist/organisms/ImageUploader/index.js"
+    },
+    "./item-sheet": {
+      "types": "./dist/organisms/ItemSheet/index.d.ts",
+      "import": "./dist/organisms/ItemSheet/index.js"
     },
     "./marketing-footer": {
       "types": "./dist/organisms/MarketingFooter/index.d.ts",

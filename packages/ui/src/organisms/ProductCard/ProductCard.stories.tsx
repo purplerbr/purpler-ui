@@ -28,7 +28,7 @@ const meta = {
     product: {
       control: 'object',
       description:
-        '`{ id?, name, priceCents, compareAtPriceCents?, imageSrc, imageSrcSet?, href, pricePeriod?, soldOut?, hasVariants? }`, em centavos; o `id` volta no `onAddToCart`',
+        '`{ id?, name, description?, priceCents, compareAtPriceCents?, imageSrc, imageSrcSet?, href, pricePeriod?, soldOut?, hasVariants? }`, em centavos; o `id` volta no `onAddToCart`',
     },
     imageSizes: {
       control: 'text',

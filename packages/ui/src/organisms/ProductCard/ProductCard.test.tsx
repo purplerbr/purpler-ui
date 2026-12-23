@@ -21,6 +21,14 @@ const PRODUCT: ProductCardProduct = { ...FULL_PRICE, compareAtPriceCents: 1990 }
 const GRID = '(min-width: 48rem) min(25vw, 15rem), calc(50vw - 2.875rem)';
 
 describe('ProductCard', () => {
+  it('shows the description only when given', () => {
+    const { rerender, container } = render(<ProductCard product={PRODUCT} />);
+    expect(container.querySelectorAll('p')).toHaveLength(1);
+
+    rerender(<ProductCard product={{ ...PRODUCT, description: 'Pão brioche e cheddar.' }} />);
+    expect(screen.getByText('Pão brioche e cheddar.')).toBeInTheDocument();
+  });
+
   it('links the name to the product and reads the offer as “De … por …”', () => {
     render(<ProductCard product={PRODUCT} />);
     const card = screen.getByRole('article', { name: PRODUCT.name });

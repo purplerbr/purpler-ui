@@ -36,6 +36,8 @@ export interface ProductCardProduct {
   /** Product id in the app, handed back to `onAddToCart` with the rest of the product. */
   id?: string | undefined;
   name: string;
+  /** Short text under the name, cut after two lines, such as the ingredients of a dish. */
+  description?: string | undefined;
   priceCents: number;
   /** Price before the offer; the card shows it struck through only when it is above `priceCents`. */
   compareAtPriceCents?: number;
@@ -239,6 +241,9 @@ export function ProductCard({
             children: soldOut ? soldOutName(product.name, soldOutLabel) : product.name,
           })}
         </Heading>
+        {product.description ? (
+          <p className="line-clamp-2 text-small text-muted-foreground">{product.description}</p>
+        ) : null}
         <p className={cn('flex flex-wrap items-baseline gap-x-2', centered && 'justify-center')}>
           {onSale ? (
             <>
