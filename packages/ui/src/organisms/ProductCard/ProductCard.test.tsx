@@ -379,6 +379,18 @@ describe('ProductCard with options', () => {
     expect(choose()).not.toHaveClass('w-full', 'mt-auto', 'bg-accent');
   });
 
+  it('solidAction turns the centered button and link into solid primary buttons', () => {
+    const { rerender } = render(
+      <ProductCard product={PRODUCT} layout="centered" onAddToCart={vi.fn()} solidAction />
+    );
+    expect(screen.getByRole('button')).toHaveClass('bg-primary', 'w-auto', 'self-center');
+    expect(screen.getByRole('button')).not.toHaveClass('border-dashed', 'bg-accent');
+
+    rerender(<ProductCard product={VARIANT} layout="centered" onAddToCart={vi.fn()} solidAction />);
+    expect(choose()).toHaveClass('bg-primary', 'w-auto');
+    expect(choose()).not.toHaveClass('border-dashed');
+  });
+
   it('keeps the link even when addToCartDisabled, since it only navigates', () => {
     render(<ProductCard product={VARIANT} onAddToCart={vi.fn()} addToCartDisabled />);
 

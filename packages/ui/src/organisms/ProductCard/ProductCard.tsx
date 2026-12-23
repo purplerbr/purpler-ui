@@ -72,6 +72,8 @@ export type ProductCardProps = Omit<ComponentProps<'article'>, 'children'> &
     addToCartLabel?: string | undefined;
     /** Text of the link of a `hasVariants` product; read as “label de name”. */
     chooseOptionLabel?: string | undefined;
+    /** `centered` only: a solid primary button instead of the dashed label. */
+    solidAction?: boolean | undefined;
     /** Read before the struck price and before the current one. */
     wasLabel?: string;
     nowLabel?: string;
@@ -107,6 +109,7 @@ function CardAction({
   describedBy,
   stacked,
   centered,
+  solidAction,
 }: {
   product: ProductCardProduct;
   addToCart: ProductCardProps['onAddToCart'];
@@ -117,6 +120,7 @@ function CardAction({
   describedBy: string;
   stacked: boolean;
   centered: boolean;
+  solidAction: boolean;
 }) {
   if (!addToCart) return null;
   if (product.hasVariants)
@@ -124,12 +128,16 @@ function CardAction({
       href: product.href,
       'aria-label': `${chooseOptionLabel} de ${product.name}`,
       className: cn(
-        buttonVariants({ variant: 'outline', size: stacked ? 'md' : 'sm' }),
+        buttonVariants({
+          variant: solidAction ? 'default' : 'outline',
+          size: stacked ? 'md' : 'sm',
+        }),
         // Same slot as the cart button, above the stretched name link.
         'relative px-3 wrap-normal',
         stacked ? 'mt-auto w-full' : HORIZONTAL_TARGET,
         // `centered`: dashed like the cart label, but secondary: no beige fill.
-        centered && 'w-auto self-center border-dashed px-5'
+        centered && 'w-auto self-center px-5',
+        centered && !solidAction && 'border-dashed'
       ),
       children: chooseOptionLabel,
     });
@@ -141,8 +149,10 @@ function CardAction({
         'relative px-3 wrap-normal',
         stacked ? 'mt-auto w-full' : HORIZONTAL_TARGET,
         // `centered`: a dashed label, like a stitched tag; a pill under the `full` radius.
+        centered && 'w-auto self-center px-5',
         centered &&
-          'w-auto self-center border border-dashed border-accent-foreground bg-accent px-5 text-accent-foreground hover:bg-accent hover:underline'
+          !solidAction &&
+          'border border-dashed border-accent-foreground bg-accent text-accent-foreground hover:bg-accent hover:underline'
       )}
       size={stacked ? 'md' : 'sm'}
       aria-describedby={describedBy}
@@ -200,6 +210,7 @@ export function ProductCard({
   nowLabel = 'por',
   freeLabel = 'Grátis',
   fromLabel = 'A partir de',
+  solidAction = false,
   ...props
 }: ProductCardProps) {
   const nameId = useId();
@@ -271,6 +282,7 @@ export function ProductCard({
           describedBy={nameId}
           stacked={stacked}
           centered={centered}
+          solidAction={solidAction}
         />
       </div>
       {soldOut ? (
