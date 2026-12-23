@@ -409,8 +409,6 @@ export const STORE_THEME_PRESETS: readonly StoreThemePreset[] = [
       exact: {
         background: '#ffffff',
         foreground: '#a67c52',
-        primary: '#a67c52',
-        'primary-foreground': '#ffffff',
         'card-foreground': '#a67c52',
         'popover-foreground': '#a67c52',
         'primary-soft': '#f5b3ae',

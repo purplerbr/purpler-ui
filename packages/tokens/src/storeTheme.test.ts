@@ -89,7 +89,6 @@ describe('STORE_THEME_PRESETS', () => {
     const preset = STORE_THEME_PRESETS.find(({ id }) => id === 'coruja');
     const theme = buildStoreTheme(preset?.input ?? { primary: '#000000' });
     expect(theme.light).toMatchObject({ ...preset?.input.exact });
-    expect(theme.light).toMatchObject({ primary: '#a67c52', 'primary-foreground': '#ffffff' });
     expect(theme.dark['primary-soft']).not.toBe('#f5b3ae');
   });
 
