@@ -116,6 +116,15 @@ const PLAYER_STORIES = [
   'organisms-videoplayer--with-overlay',
   'organisms-videoplayer--load-error',
 ] as const;
+const AUDIT_STORIES = [
+  'molecules-confirmdialog--all-variants',
+  'molecules-copyfield--all-variants',
+  'molecules-loadingblock--all-variants',
+  'molecules-stepper--all-variants',
+  'molecules-stepper--responsive',
+  'atoms-list--checks',
+  'organisms-pricingcard--current-plan',
+] as const;
 const SCHEMES = ['light', 'dark'] as const;
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -170,6 +179,7 @@ for (const width of AXE_WIDTHS) {
       ...DASHBOARD_STORIES,
       ...STOREFRONT_STORIES,
       ...PLAYER_STORIES,
+      ...AUDIT_STORIES,
     ]) {
       test(`${id} in ${scheme} at ${String(width)}px renders with the brand fonts and no WCAG violations`, async ({
         page,
@@ -2773,3 +2783,54 @@ test('the description list keeps each value closer to its own label on a phone',
   expect(next.y - (value.y + value.height)).toBeGreaterThan(value.y - (own.y + own.height));
   await expectNoAxeViolations(page);
 });
+
+for (const scheme of SCHEMES) {
+  test(`the confirm dialog cannot be left while pending in ${scheme}`, async ({ page }) => {
+    await openStory(
+      page,
+      'molecules-confirmdialog--failed&args=open:!true;pending:!true',
+      `scheme:${scheme}`
+    );
+    const dialog = page.getByRole('alertdialog');
+    await expect(dialog.getByRole('button', { name: 'Voltar' })).toBeDisabled();
+
+    await page.keyboard.press('Escape');
+    await page.mouse.click(5, 5);
+    await dialog.getByRole('button', { name: 'Remover' }).click({ force: true });
+
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('alert')).toBeVisible();
+    await expectNoAxeViolations(page, true);
+  });
+}
+
+test('the confirm dialog traps the focus and gives it back to the trigger', async ({ page }) => {
+  await openStory(page, 'molecules-confirmdialog--default', 'scheme:light');
+  const trigger = page.getByRole('button', { name: 'Remover' });
+  await trigger.press('Enter');
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog.getByRole('button', { name: 'Voltar' })).toBeFocused();
+
+  await dialog.getByRole('button', { name: 'Remover' }).press('Enter');
+  await page.mouse.click(5, 5);
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+for (const [width, bars, lists] of [
+  [360, 1, 0],
+  [767, 1, 0],
+  [768, 0, 1],
+] as const) {
+  test(`the responsive stepper exposes one layout at ${String(width)}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openStory(page, 'molecules-stepper--responsive', 'scheme:light');
+
+    await expect(page.getByRole('navigation')).toHaveCount(1);
+    await expect(page.getByRole('progressbar')).toHaveCount(bars);
+    await expect(page.getByRole('list')).toHaveCount(lists);
+  });
+}

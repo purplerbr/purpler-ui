@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Badge } from '../../atoms/Badge/Badge';
+import { Button } from '../../atoms/Button/Button';
 import { PricingCard, type PricingCardProps } from './PricingCard';
 
 // Example copy only: the real plans come from the app (CLAUDE.md §1.3), never from the lib.
@@ -56,6 +58,8 @@ const meta = {
     description: { control: 'text', description: 'Para quem é o plano, em uma frase' },
     features: { control: 'object', description: 'O que o plano inclui' },
     cta: { control: 'object', description: 'Destino e texto do botão' },
+    action: { control: false, description: 'Substitui o botão do `cta`' },
+    badge: { control: false, description: 'Selos que não destacam o cartão' },
     highlight: { control: 'text', description: 'Texto do selo; também destaca o cartão' },
     headingLevel: { control: 'select', options: [2, 3, 4], description: 'Nível do título' },
   },
@@ -80,6 +84,17 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Highlighted: Story = { args: PROFESSIONAL };
+
+export const CurrentPlan: Story = {
+  args: {
+    badge: <Badge variant="primary">Plano atual</Badge>,
+    action: (
+      <Button variant="outline" className="w-full">
+        Mudar para este
+      </Button>
+    ),
+  },
+};
 
 export const AllVariants: Story = {
   parameters: { controls: { disable: true } },

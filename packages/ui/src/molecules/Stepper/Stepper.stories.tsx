@@ -24,7 +24,7 @@ const meta = {
     steps: { control: 'object', description: 'Passos em ordem: id, label e hint opcional' },
     current: { control: 'text', description: 'id do passo em andamento' },
     completed: { control: 'object', description: 'ids concluídos; padrão, os anteriores ao atual' },
-    variant: { control: 'inline-radio', options: ['bar', 'compact'] },
+    variant: { control: 'inline-radio', options: ['bar', 'compact', 'responsive'] },
     label: { control: 'text', description: 'Nome da navegação para o leitor de tela' },
   },
 } satisfies Meta<typeof Stepper>;
@@ -47,6 +47,8 @@ export const BarMobile: Story = {
   globals: { viewport: { value: 'm390', isRotated: false } },
 };
 
+export const Responsive: Story = { args: { variant: 'responsive' } };
+
 export const AllVariants: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -56,6 +58,7 @@ export const AllVariants: Story = {
       ))}
       <Stepper steps={STEPS} current="review" completed={['sell', 'price']} />
       <Stepper steps={STEPS} current="price" variant="compact" />
+      <Stepper steps={STEPS} current="price" variant="responsive" label="Passos da tela" />
     </div>
   ),
 };

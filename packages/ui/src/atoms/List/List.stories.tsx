@@ -4,7 +4,7 @@ import { Button } from '../Button/Button';
 import { EmptyState } from '../../molecules/EmptyState/EmptyState';
 import { List, ListItem } from './List';
 
-const MARKERS = ['disc', 'decimal', 'none'] as const;
+const MARKERS = ['disc', 'decimal', 'none', 'check', 'plus', 'minus'] as const;
 const STEPS = [
   'Cadastre o primeiro produto, com foto e preço.',
   'Conecte o seu meio de pagamento.',
@@ -24,7 +24,7 @@ const meta = {
       control: 'select',
       options: MARKERS,
       description:
-        '`disc` mostra o marcador; `decimal` numera (`ol`); `none` tira o marcador e o recuo',
+        '`disc` mostra o marcador; `decimal` numera (`ol`); `none` tira o marcador e o recuo; `check`, `plus` e `minus` usam ícone decorativo (o título da lista diz o sentido)',
     },
     children: { control: false, description: 'Um `ListItem` por item' },
   },
@@ -46,6 +46,8 @@ export const Default: Story = {};
 export const Numbered: Story = { args: { marker: 'decimal' } };
 
 export const WithoutMarker: Story = { args: { marker: 'none' } };
+
+export const Checks: Story = { args: { marker: 'check' } };
 
 export const InsideEmptyState: Story = {
   parameters: { controls: { disable: true } },

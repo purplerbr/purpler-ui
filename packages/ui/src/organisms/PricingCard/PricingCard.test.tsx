@@ -53,6 +53,20 @@ describe('PricingCard', () => {
     expect(screen.queryByText('/mês')).not.toBeInTheDocument();
   });
 
+  it('takes an `action` and a `badge` without highlighting, and drops an empty footer', () => {
+    const plan = { name: PLAN.name, price: PLAN.price, features: PLAN.features };
+    const { container, rerender } = render(
+      <PricingCard {...plan} badge="Plano atual" action={<button type="button">Mudar</button>} />
+    );
+
+    expect(screen.getByText('Plano atual')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Mudar' })).toBeVisible();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+
+    rerender(<PricingCard {...plan} />);
+    expect(container.querySelector('[data-slot="card-footer"]')).toBeNull();
+  });
+
   it('has no accessibility violations, highlighted or not', async () => {
     const { container } = render(
       <main>

@@ -80,4 +80,21 @@ describe('Stepper', () => {
 
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it('keeps one landmark with both layouts in `responsive`', () => {
+    render(
+      <Stepper
+        variant="responsive"
+        current="b"
+        steps={[
+          { id: 'a', label: 'Loja' },
+          { id: 'b', label: 'Plano' },
+        ]}
+      />
+    );
+
+    expect(screen.getAllByRole('navigation')).toHaveLength(1);
+    expect(screen.getByRole('list')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Passo 2 de 2' })).toBeInTheDocument();
+  });
 });
