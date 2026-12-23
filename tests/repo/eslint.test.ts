@@ -30,7 +30,8 @@ async function rulesFor(file: string): Promise<Record<string, unknown>> {
   return config.rules;
 }
 
-describe('jsx-a11y in @purplerbr/ui', () => {
+// The first test loads the whole ESLint config, which passes 5 s on a busy machine.
+describe('jsx-a11y in @purplerbr/ui', { timeout: 30_000 }, () => {
   it('allows tabIndex only on the literal roles region and tabpanel', async () => {
     const rules = await rulesFor('packages/ui/src/atoms/Button/Button.tsx');
 
