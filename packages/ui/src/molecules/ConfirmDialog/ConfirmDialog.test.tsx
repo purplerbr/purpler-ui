@@ -73,4 +73,34 @@ describe('ConfirmDialog', () => {
     expect(screen.getByRole('button', { name: 'Remover token' })).toBeDisabled();
     expect(await axe(document.body)).toHaveNoViolations();
   });
+
+  it('focuses cancel on open and returns the focus to the trigger on Escape', async () => {
+    const user = userEvent.setup();
+    render(<Example />);
+    await openDialog(user);
+
+    expect(screen.getByRole('button', { name: 'Voltar' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remover' })).toHaveFocus();
+  });
+
+  it('keeps the focus through pending and stays open with the failure', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Example />);
+    const dialog = await openDialog(user);
+    const confirm = screen.getByRole('button', { name: 'Remover token' });
+    await user.click(confirm);
+
+    rerender(<Example pending />);
+    await user.keyboard('{Escape}');
+    expect(confirm).toHaveFocus();
+    expect(confirm).toHaveAttribute('aria-busy', 'true');
+
+    rerender(<Example error={{ title: 'Não deu certo', description: 'Tente de novo.' }} />);
+    expect(dialog).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Não deu certo');
+    expect(confirm).toHaveFocus();
+  });
 });

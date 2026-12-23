@@ -38,6 +38,16 @@ describe('CopyField', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Não foi possível copiar.');
   });
 
+  it('says it failed where there is no clipboard at all', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator, 'clipboard', 'get').mockReturnValueOnce(undefined as never);
+    render(<CopyField label="Chave" value="k" actionLabel="Copiar a chave" />);
+
+    await user.click(screen.getByRole('button'));
+
+    expect(screen.getByRole('status')).toHaveTextContent('Não foi possível copiar.');
+  });
+
   it('has no button without `actionLabel`, and no violations', async () => {
     const { container } = render(
       <main>
