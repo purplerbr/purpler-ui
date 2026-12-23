@@ -140,6 +140,14 @@
       "types": "./dist/molecules/ClubProductList/index.d.ts",
       "import": "./dist/molecules/ClubProductList/index.js"
     },
+    "./confirm-dialog": {
+      "types": "./dist/molecules/ConfirmDialog/index.d.ts",
+      "import": "./dist/molecules/ConfirmDialog/index.js"
+    },
+    "./copy-field": {
+      "types": "./dist/molecules/CopyField/index.d.ts",
+      "import": "./dist/molecules/CopyField/index.js"
+    },
     "./empty-state": {
       "types": "./dist/molecules/EmptyState/index.d.ts",
       "import": "./dist/molecules/EmptyState/index.js"
@@ -151,6 +159,10 @@
     "./integration-card": {
       "types": "./dist/molecules/IntegrationCard/index.d.ts",
       "import": "./dist/molecules/IntegrationCard/index.js"
+    },
+    "./loading-block": {
+      "types": "./dist/molecules/LoadingBlock/index.d.ts",
+      "import": "./dist/molecules/LoadingBlock/index.js"
     },
     "./menu-section": {
       "types": "./dist/molecules/MenuSection/index.d.ts",

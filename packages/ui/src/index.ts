@@ -37,7 +37,7 @@ export { Label, labelVariants } from './atoms/Label';
 export type { LabelProps } from './atoms/Label';
 export { Heading, headingVariants } from './atoms/Heading';
 export type { HeadingLevel, HeadingProps, HeadingVariants } from './atoms/Heading';
-export { List, ListItem, listVariants } from './atoms/List';
+export { List, ListItem, listIconVariants, listVariants } from './atoms/List';
 export type { ListProps, ListVariants } from './atoms/List';
 export { Logo, logoVariants } from './atoms/Logo';
 export type { LogoProps, LogoVariants } from './atoms/Logo';
@@ -112,6 +112,12 @@ export {
   businessHoursEditorVariants,
 } from './molecules/BusinessHoursEditor';
 export type { BusinessHoursEditorProps } from './molecules/BusinessHoursEditor';
+export { ConfirmDialog } from './molecules/ConfirmDialog';
+export type { ConfirmDialogProps } from './molecules/ConfirmDialog';
+export { CopyField, copyFieldVariants } from './molecules/CopyField';
+export type { CopyFieldProps, CopyFieldVariants } from './molecules/CopyField';
+export { LoadingBlock, loadingBlockVariants } from './molecules/LoadingBlock';
+export type { LoadingBlockProps } from './molecules/LoadingBlock';
 export { BusinessHoursList, businessHoursListVariants } from './molecules/BusinessHoursList';
 export type { BusinessHoursListProps } from './molecules/BusinessHoursList';
 export {

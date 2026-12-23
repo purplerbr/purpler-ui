@@ -22,8 +22,8 @@ export type StepperProps = Omit<ComponentProps<'nav'>, 'children' | 'onSelect'> 
   completed?: readonly string[];
   /** Makes finished steps buttons that go back to them; the others stay plain. */
   onSelect?: (id: string) => void;
-  /** `bar` shows every step; `compact` shows “Passo X de N” and a progress bar. */
-  variant?: 'bar' | 'compact';
+  /** `bar` shows every step; `compact`, “Passo X de N”; `responsive`, compact below `md`. */
+  variant?: 'bar' | 'compact' | 'responsive';
   /** Names the nav landmark. */
   label?: string;
 };
@@ -46,8 +46,18 @@ export function Stepper({
   const isDone = (id: string, position: number) =>
     completed ? completed.includes(id) : position < index;
 
+  const progress = `Passo ${index + 1} de ${steps.length}`;
+  const compact = (
+    <>
+      <p className={stepperCompactHeaderVariants()}>
+        <span>{progress}</span>
+        <span className="font-medium text-muted-foreground">{steps[index]?.label}</span>
+      </p>
+      <Progress value={index + 1} max={steps.length} label={progress} />
+    </>
+  );
+
   if (variant === 'compact') {
-    const step = steps[index];
     return (
       <nav
         aria-label={label}
@@ -55,22 +65,17 @@ export function Stepper({
         className={cn(stepperCompactVariants(), className)}
         {...props}
       >
-        <p className={stepperCompactHeaderVariants()}>
-          <span>{`Passo ${index + 1} de ${steps.length}`}</span>
-          <span className="font-medium text-muted-foreground">{step?.label}</span>
-        </p>
-        <Progress
-          value={index + 1}
-          max={steps.length}
-          label={`Passo ${index + 1} de ${steps.length}`}
-        />
+        {compact}
       </nav>
     );
   }
 
   return (
     <nav aria-label={label} data-slot="stepper" className={className} {...props}>
-      <ol className={stepperVariants()}>
+      {variant === 'responsive' ? (
+        <div className={cn(stepperCompactVariants(), 'md:hidden')}>{compact}</div>
+      ) : null}
+      <ol className={cn(stepperVariants(), variant === 'responsive' && 'max-md:hidden')}>
         {steps.map((step, position) => {
           const done = isDone(step.id, position);
           const state = step.id === current ? 'current' : done ? 'completed' : 'upcoming';

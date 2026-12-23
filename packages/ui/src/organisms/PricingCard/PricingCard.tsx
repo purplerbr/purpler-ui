@@ -1,8 +1,8 @@
-import { Check } from 'lucide-react';
-import { useId, type ComponentProps } from 'react';
+import { useId, type ComponentProps, type ReactNode } from 'react';
 import { Badge } from '../../atoms/Badge/Badge';
 import { Button } from '../../atoms/Button/Button';
 import type { HeadingLevel } from '../../atoms/Heading/Heading';
+import { List, ListItem } from '../../atoms/List/List';
 import {
   Card,
   CardContent,
@@ -22,7 +22,12 @@ export type PricingCardProps = ComponentProps<'div'> & {
   period?: string;
   description?: string;
   features: readonly string[];
-  cta: { href: string; label: string };
+  /** The default button, a link. */
+  cta?: { href: string; label: string };
+  /** Replaces the `cta` button, such as a router link; without both there is no footer. */
+  action?: ReactNode;
+  /** Badges that do not highlight the card, such as “Plano atual”. */
+  badge?: ReactNode;
   /** Badge text, such as “Mais popular”; it also highlights the card. */
   highlight?: string;
   headingLevel?: HeadingLevel;
@@ -37,11 +42,26 @@ export function PricingCard({
   description,
   features,
   cta,
+  action,
+  badge,
   highlight,
   headingLevel = 3,
   ...props
 }: PricingCardProps) {
   const titleId = useId();
+  // Every card has the same CTA text, so the plan name completes it for screen readers.
+  const button =
+    action ??
+    (cta ? (
+      <Button
+        asChild
+        variant={highlight ? 'primary' : 'outline'}
+        className="w-full"
+        aria-describedby={titleId}
+      >
+        <a href={cta.href}>{cta.label}</a>
+      </Button>
+    ) : null);
 
   return (
     <Card
@@ -50,7 +70,12 @@ export function PricingCard({
       {...props}
     >
       <CardHeader>
-        {highlight ? <Badge>{highlight}</Badge> : null}
+        {highlight || badge ? (
+          <div className="flex flex-wrap gap-2">
+            {highlight ? <Badge>{highlight}</Badge> : null}
+            {badge}
+          </div>
+        ) : null}
         <CardTitle id={titleId} level={headingLevel}>
           {name}
         </CardTitle>
@@ -61,26 +86,13 @@ export function PricingCard({
           <span className="font-display text-title-1 font-bold">{price}</span>
           {period ? <span className="text-body text-muted-foreground">{period}</span> : null}
         </p>
-        <ul className="grid gap-3 text-small">
+        <List marker="check" className="gap-3 text-small">
           {features.map((feature) => (
-            <li key={feature} className="flex gap-2">
-              <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
-              <span>{feature}</span>
-            </li>
+            <ListItem key={feature}>{feature}</ListItem>
           ))}
-        </ul>
+        </List>
       </CardContent>
-      <CardFooter className="mt-auto">
-        {/* Every card has the same CTA text, so the plan name completes it for screen readers. */}
-        <Button
-          asChild
-          variant={highlight ? 'primary' : 'outline'}
-          className="w-full"
-          aria-describedby={titleId}
-        >
-          <a href={cta.href}>{cta.label}</a>
-        </Button>
-      </CardFooter>
+      {button ? <CardFooter className="mt-auto">{button}</CardFooter> : null}
     </Card>
   );
 }

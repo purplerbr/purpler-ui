@@ -4,7 +4,7 @@ import { axe } from 'vitest-axe';
 import { EmptyState } from '../../molecules/EmptyState/EmptyState';
 import { List, ListItem } from './List';
 
-const MARKERS = ['disc', 'decimal', 'none'] as const;
+const MARKERS = ['disc', 'decimal', 'none', 'check', 'plus', 'minus'] as const;
 
 describe('List', () => {
   it.each(MARKERS)('keeps the list and listitem roles with marker %s', (marker) => {
@@ -24,6 +24,21 @@ describe('List', () => {
         .getAllByRole('listitem')
         .map((item) => item.textContent)
     ).toEqual(['Cadastre um produto', 'Conecte o pagamento']);
+  });
+
+  it.each(['check', 'plus', 'minus'] as const)('draws one hidden %s icon per item', (marker) => {
+    render(
+      <List marker={marker}>
+        <ListItem>Cadastre um produto</ListItem>
+        <List>
+          <ListItem>Sem ícone na lista interna</ListItem>
+        </List>
+      </List>
+    );
+
+    const [outer, inner] = screen.getAllByRole('listitem');
+    expect(outer?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(inner?.querySelector('svg')).toBeNull();
   });
 
   it('forwards the ref and native attributes to the list and its items', () => {
