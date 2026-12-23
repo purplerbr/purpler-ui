@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.45.0
+
+### Minor Changes
+
+- 148096c: A ação principal do `WizardLayout` e do `WizardActionBar` aceita `disabled` e `describedBy` (o id do texto que explica a ação).
+
 ## 0.44.0
 
 ### Minor Changes
