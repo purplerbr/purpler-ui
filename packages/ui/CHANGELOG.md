@@ -1,5 +1,12 @@
 # @purplerbr/ui
 
+## 0.46.1
+
+### Patch Changes
+
+- a8da2ad: CartBar says "carrinho" instead of "sacola", in the default label and in the announced status.
+- a8da2ad: ProductCard breaks an unbroken word in the description instead of overflowing the horizontal layout.
+
 ## 0.46.0
 
 ### Minor Changes
