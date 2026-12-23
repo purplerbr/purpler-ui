@@ -6,6 +6,7 @@ export const STOREFRONT_HEADER_VARIANTS = [
   'centered',
   'minimal',
   'illustrated',
+  'stitched',
 ] as const;
 export type StorefrontHeaderVariant = (typeof STOREFRONT_HEADER_VARIANTS)[number];
 
@@ -186,4 +187,24 @@ export const storefrontIllustratedNavLinkVariants = cva([
   'rounded-full px-4 text-body font-normal text-secondary-foreground hover:text-secondary-foreground hover:underline',
   'aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground aria-[current=page]:no-underline',
   'focus-visible:outline-secondary-foreground',
+]);
+
+// `stitched`: a soft primary band with dotted seams in the page background.
+export const storefrontStitchedSeamVariants = cva('border-y-3 border-dotted border-background');
+
+export const storefrontStitchedSocialVariants = cva([
+  'grid size-11 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground md:size-12 [&_svg]:size-6',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground',
+]);
+
+// The ringed pills of the search, the account links and the cart; the inner hairline keeps their edge at 3:1.
+export const storefrontStitchedRingVariants = cva([
+  'h-14 items-center justify-center rounded-full border-4 border-primary-soft bg-secondary text-body font-semibold',
+  'text-secondary-foreground inset-ring inset-ring-secondary-foreground md:h-16 md:border-6',
+]);
+
+export const storefrontStitchedNavLinkVariants = cva([
+  'rounded-full px-2 text-body font-semibold text-primary-soft-foreground hover:text-primary-soft-foreground [&>svg]:text-current',
+  'aria-[current=page]:font-extrabold aria-[current=page]:text-primary-soft-foreground aria-[current=page]:no-underline',
+  'focus-visible:outline-primary-soft-foreground',
 ]);

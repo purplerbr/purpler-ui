@@ -65,6 +65,19 @@ const ILLUSTRATED: Partial<StorefrontHeaderProps> = {
   whatsappHref: '#whatsapp',
 };
 
+const STITCHED: Partial<StorefrontHeaderProps> = {
+  variant: 'stitched',
+  logoSrc: LOGO,
+  mascotImageSrc: art(palette.accent[300].hex),
+  contactEmail: 'contato@fiodeseda.example',
+  registerHref: '#cadastro',
+  facebookHref: '#facebook',
+  instagramHref: '#instagram',
+  youtubeHref: '#youtube',
+  pinterestHref: '#pinterest',
+  tiktokHref: '#tiktok',
+};
+
 const PHONE_360 = {
   viewport: {
     options: { phone360: { name: '360 px', styles: { width: '360px', height: '800px' } } },
@@ -132,8 +145,25 @@ const meta = {
     cartCount: { control: 'number', description: 'Itens no carrinho, só no navegador' },
     socialLinks: { control: 'object', description: 'Redes e contato da faixa do `classic`' },
     topBarText: { control: 'text', description: '`illustrated`: texto no meio da faixa de cima' },
-    instagramHref: { control: 'text', description: '`illustrated`: link do perfil no Instagram' },
-    whatsappHref: { control: 'text', description: '`illustrated`: link da conversa no WhatsApp' },
+    instagramHref: {
+      control: 'text',
+      description: '`illustrated` e `stitched`: link do perfil no Instagram',
+    },
+    whatsappHref: {
+      control: 'text',
+      description: '`illustrated` e `stitched`: link da conversa no WhatsApp',
+    },
+    facebookHref: { control: 'text', description: '`stitched`: link do Facebook' },
+    youtubeHref: { control: 'text', description: '`stitched`: link do YouTube' },
+    pinterestHref: { control: 'text', description: '`stitched`: link do Pinterest' },
+    tiktokHref: { control: 'text', description: '`stitched`: link do TikTok' },
+    registerHref: {
+      control: 'text',
+      description: '`stitched`: cadastro; omita com o comprador logado',
+    },
+    registerLabel: { control: 'text', description: '`stitched`: texto do cadastro' },
+    contactEmail: { control: 'text', description: '`stitched`: e-mail da loja' },
+    mascotImageSrc: { control: 'text', description: '`stitched`: mascote (decorativo)' },
     patternImageSrc: {
       control: 'text',
       description: '`illustrated`: ladrilho claro repetido atrás do logo, a 120 px (decorativo)',
@@ -155,7 +185,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Cabeçalho da loja do comprador, com quatro estilos: `classic` (faixa de contato, logo, busca e ícones, e o menu embaixo), `centered` (logo no centro e menu embaixo), `minimal` (tudo numa linha, com a busca num ícone) e `illustrated` (faixa festonada com a conta, o texto de boas-vindas e as redes; busca em pílula, logo grande e até 3 botões com foto sobre um fundo decorativo; menu com borda pontilhada e o item atual em pílula). As cores vêm do tema da loja (use a toolbar **Marca**). O menu do celular e os grupos abrem com `<details>`, então a página do SSR funciona sem JavaScript; com JavaScript, Esc fecha o grupo aberto e seguir um link fecha o menu.',
+          'Cabeçalho da loja do comprador, com cinco estilos: `classic` (faixa de contato, logo, busca e ícones, e o menu embaixo), `centered` (logo no centro e menu embaixo), `minimal` (tudo numa linha, com a busca num ícone) `stitched` (e-mail e redes no topo, logo, nome com busca e contas, mascote opcional e menu numa faixa pontilhada que, no celular, envolve menu, logo e sacola) e `illustrated` (faixa festonada com a conta, o texto de boas-vindas e as redes; busca em pílula, logo grande e até 3 botões com foto sobre um fundo decorativo; menu com borda pontilhada e o item atual em pílula). As cores vêm do tema da loja (use a toolbar **Marca**). O menu do celular e os grupos abrem com `<details>`, então a página do SSR funciona sem JavaScript; com JavaScript, Esc fecha o grupo aberto e seguir um link fecha o menu.',
       },
     },
   },
@@ -172,6 +202,17 @@ export const Centered: Story = { args: { variant: 'centered' } };
 export const Minimal: Story = { args: { variant: 'minimal' } };
 
 export const Illustrated: Story = { args: ILLUSTRATED };
+
+export const Stitched: Story = { args: STITCHED };
+
+export const StitchedPhone: Story = {
+  args: STITCHED,
+  parameters: PHONE_360,
+  globals: { viewport: { value: 'phone360', isRotated: false } },
+};
+
+// No mascot, e-mail, profiles, sign-up or logo, and a signed-in buyer.
+export const StitchedPlain: Story = { args: { variant: 'stitched', accountLabel: 'Ana Souza' } };
 
 // Logo with srcset, ratio and sizes: the 240x120 art stands in for a pipeline file.
 export const IllustratedSizedLogo: Story = {
@@ -241,6 +282,7 @@ export const AllVariants: Story = {
           key={variant}
           {...args}
           {...(variant === 'illustrated' ? ILLUSTRATED : {})}
+          {...(variant === 'stitched' ? STITCHED : {})}
           variant={variant}
           navLabel={`Principal (${variant})`}
         />

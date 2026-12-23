@@ -1,4 +1,12 @@
-import { MessageCircle, Menu, Search, ShoppingBag, UserRound, UserRoundPlus } from 'lucide-react';
+import {
+  Mail,
+  MessageCircle,
+  Menu,
+  Search,
+  ShoppingBag,
+  UserRound,
+  UserRoundPlus,
+} from 'lucide-react';
 import {
   useId,
   type ComponentProps,
@@ -40,6 +48,10 @@ import {
   storefrontShortcutLabelVariants,
   storefrontShortcutLinkVariants,
   storefrontSocialIconVariants,
+  storefrontStitchedNavLinkVariants,
+  storefrontStitchedRingVariants,
+  storefrontStitchedSeamVariants,
+  storefrontStitchedSocialVariants,
   storefrontStripLinkVariants,
   storefrontSubmenuVariants,
   type StorefrontHeaderSurface,
@@ -110,9 +122,21 @@ export type StorefrontHeaderProps = ComponentProps<'header'> &
     contentId?: string;
     /** `illustrated`: text in the middle of the top strip. */
     topBarText?: string;
-    /** `illustrated`: profile links, built by the app; each icon shows only when given. */
+    /** `illustrated` and `stitched`: profile links, built by the app; each icon shows only when given. */
     instagramHref?: string;
     whatsappHref?: string;
+    /** `stitched`: the other profile links. */
+    facebookHref?: string;
+    youtubeHref?: string;
+    pinterestHref?: string;
+    tiktokHref?: string;
+    /** `stitched`: sign-up pill; leave it out once the buyer is signed in. */
+    registerHref?: string;
+    registerLabel?: string;
+    /** `stitched`: store e-mail, shown as a `mailto:` link. */
+    contactEmail?: string;
+    /** `stitched`: decorative art beside the store name. */
+    mascotImageSrc?: string;
     /** `illustrated`: tile repeated behind the logo row; keep it light, as the row text sits on it. */
     patternImageSrc?: string;
     /** `illustrated`: fill of the logo row, under the pattern when there is one. */
@@ -234,15 +258,25 @@ function MobileMenu({
   navLabel,
   menuLabel,
   triggerClassName,
+  className,
+  panelClassName,
+  listClassName,
+  linkClassName,
+  groupClassName,
 }: {
   menu: readonly StorefrontMenuItem[];
   renderLink: StorefrontRenderLink;
   navLabel: string;
   menuLabel: string;
   triggerClassName?: string;
+  className?: string;
+  panelClassName?: string;
+  listClassName?: string;
+  linkClassName?: string;
+  groupClassName?: string;
 }) {
   return (
-    <AccordionItem className="border-b-0 md:hidden" onKeyDown={closeOnEscape}>
+    <AccordionItem className={cn('border-b-0 md:hidden', className)} onKeyDown={closeOnEscape}>
       <AccordionTrigger
         className={cn(
           'min-w-11 items-center justify-center py-0 [&>svg:last-child]:hidden',
@@ -252,19 +286,37 @@ function MobileMenu({
         <Menu aria-hidden="true" className="size-6" />
         <span className="sr-only">{menuLabel}</span>
       </AccordionTrigger>
-      <AccordionContent className={storefrontMenuPanelVariants()}>
+      <AccordionContent className={cn(storefrontMenuPanelVariants(), panelClassName)}>
         <nav aria-label={navLabel}>
-          <ul className="grid">
+          <ul className={cn('grid', listClassName)}>
             {menu.map((item) =>
               'links' in item ? (
                 <li key={item.label}>
-                  <p className="px-4 pt-2 text-small font-semibold text-foreground">{item.label}</p>
+                  <p
+                    className={cn(
+                      'px-4 pt-2 text-small font-semibold text-foreground',
+                      groupClassName
+                    )}
+                  >
+                    {item.label}
+                  </p>
                   <ul className="pl-4">
-                    <MenuLinks links={item.links} renderLink={renderLink} layout="sheet" />
+                    <MenuLinks
+                      links={item.links}
+                      renderLink={renderLink}
+                      layout="sheet"
+                      className={linkClassName}
+                    />
                   </ul>
                 </li>
               ) : (
-                <MenuLinks key={item.href} links={[item]} renderLink={renderLink} layout="sheet" />
+                <MenuLinks
+                  key={item.href}
+                  links={[item]}
+                  renderLink={renderLink}
+                  layout="sheet"
+                  className={linkClassName}
+                />
               )
             )}
           </ul>
@@ -311,20 +363,33 @@ function CartLink({
   });
 }
 
+const SEARCH_LOOKS = {
+  plain: { input: 'min-w-0 flex-1', button: 'size-11' },
+  pill: {
+    input: 'h-12 min-w-0 flex-1 rounded-full ps-5 pe-12 shadow-sm focus-visible:-outline-offset-2',
+    button: 'absolute end-0.5 size-11 rounded-full focus-visible:-outline-offset-2',
+  },
+  ringed: {
+    input:
+      'h-full min-w-0 flex-1 rounded-full border-0 bg-transparent ps-5 text-secondary-foreground placeholder:text-secondary-foreground focus-visible:-outline-offset-2 focus-visible:outline-secondary-foreground',
+    button: 'size-11 shrink-0 rounded-full focus-visible:-outline-offset-2',
+  },
+} as const;
+
 // The pill keeps its focus outlines inside the field: the ring is not AA on every logo row surface.
 function SearchForm({
   action,
   onSubmit,
   label,
   buttonLabel,
-  pill = false,
+  look = 'plain',
   className,
 }: {
   action: string;
   onSubmit: SubmitEventHandler<HTMLFormElement> | undefined;
   label: string;
   buttonLabel: string;
-  pill?: boolean;
+  look?: keyof typeof SEARCH_LOOKS;
   className: string;
 }) {
   return (
@@ -334,20 +399,9 @@ function SearchForm({
         name="q"
         aria-label={label}
         placeholder={label}
-        className={
-          pill
-            ? 'h-12 min-w-0 flex-1 rounded-full ps-5 pe-12 shadow-sm focus-visible:-outline-offset-2'
-            : 'min-w-0 flex-1'
-        }
+        className={SEARCH_LOOKS[look].input}
       />
-      <Button
-        type="submit"
-        variant="ghost"
-        size="icon"
-        className={
-          pill ? 'absolute end-0.5 size-11 rounded-full focus-visible:-outline-offset-2' : 'size-11'
-        }
-      >
+      <Button type="submit" variant="ghost" size="icon" className={SEARCH_LOOKS[look].button}>
         <Search aria-hidden="true" className="size-5" />
         <span className="sr-only">{buttonLabel}</span>
       </Button>
@@ -371,6 +425,225 @@ export function InstagramIcon() {
       <circle cx="12" cy="12" r="4" />
       <path d="M17.5 6.5h.01" />
     </svg>
+  );
+}
+
+function BrandIcon({ children, filled = false }: { children: ReactNode; filled?: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill={filled ? 'currentColor' : 'none'}
+      stroke={filled ? 'none' : 'currentColor'}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </svg>
+  );
+}
+
+// Display order of the `stitched` profile icons.
+const SOCIAL_NETWORKS = [
+  {
+    key: 'facebookHref',
+    label: 'Facebook',
+    icon: (
+      <BrandIcon filled>
+        <path d="M14 8.5h3V4.8h-3a4 4 0 0 0-4 4v2.7H7.3v3.7H10V21h3.8v-5.8h2.8l.6-3.7h-3.4V9.2c0-.5.2-.7.2-.7z" />
+      </BrandIcon>
+    ),
+  },
+  { key: 'instagramHref', label: 'Instagram', icon: <InstagramIcon /> },
+  {
+    key: 'youtubeHref',
+    label: 'YouTube',
+    icon: (
+      <BrandIcon filled>
+        <path
+          fillRule="evenodd"
+          d="M6 5.5h12a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4zm4 3.5v6l5.5-3z"
+        />
+      </BrandIcon>
+    ),
+  },
+  {
+    key: 'pinterestHref',
+    label: 'Pinterest',
+    icon: (
+      <BrandIcon>
+        <path d="M8.5 21l3.3-12M7.5 13C5 9 7.5 3.5 12.5 3.5c4 0 6.5 2.8 5.8 6.5-.8 4.5-5 5.8-7.6 3.5" />
+      </BrandIcon>
+    ),
+  },
+  {
+    key: 'tiktokHref',
+    label: 'TikTok',
+    icon: (
+      <BrandIcon>
+        <path d="M13.5 3.5v12a4 4 0 1 1-4-4M13.5 4c.5 3 2.5 5 5.5 5" />
+      </BrandIcon>
+    ),
+  },
+  { key: 'whatsappHref', label: 'WhatsApp', icon: <MessageCircle aria-hidden="true" /> },
+] as const;
+
+type SocialHrefs = Partial<Record<(typeof SOCIAL_NETWORKS)[number]['key'], string | undefined>>;
+
+// Encoded so an address cannot add `?bcc=` or other headers to the mailto link.
+const mailtoHref = (email: string) => `mailto:${encodeURIComponent(email).replace('%40', '@')}`;
+
+function StitchedContact({ email, hrefs }: { email: string | undefined; hrefs: SocialHrefs }) {
+  const networks = SOCIAL_NETWORKS.filter(({ key }) => hrefs[key]);
+  if (!email && networks.length === 0) return null;
+  return (
+    <div className="mx-auto flex w-full max-w-6xl flex-col-reverse items-center gap-x-4 gap-y-0.5 px-4 py-2.5 md:flex-row md:flex-wrap md:px-6 md:pt-4 md:pb-0">
+      {email ? (
+        <a
+          href={mailtoHref(email)}
+          className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-sm text-small wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:gap-3 md:text-body"
+        >
+          <Mail aria-hidden="true" className="size-6 shrink-0 text-primary-soft md:size-10" />
+          {email}
+        </a>
+      ) : null}
+      {networks.length > 0 ? (
+        <ul className="flex flex-wrap justify-center gap-2 md:ml-auto md:gap-2.5">
+          {networks.map(({ key, label, icon }) => (
+            <li key={key}>
+              <a
+                href={hrefs[key]}
+                aria-label={label}
+                className={storefrontStitchedSocialVariants()}
+              >
+                {icon}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+interface StitchedBarsProps {
+  storeName: string;
+  logoSrc: string | undefined;
+  logoImage: StorefrontLogoImage;
+  homeHref: string;
+  menu: readonly StorefrontMenuItem[];
+  search: ReactNode;
+  cart: ReactNode;
+  accountHref: string;
+  accountLabel: string;
+  registerHref: string | undefined;
+  registerLabel: string;
+  contactEmail: string | undefined;
+  mascotImageSrc: string | undefined;
+  socialHrefs: SocialHrefs;
+  renderLink: StorefrontRenderLink;
+  navLabel: string;
+  menuLabel: string;
+}
+
+const STITCHED_PILL = cn(
+  storefrontStitchedRingVariants(),
+  'inline-flex min-w-0 px-3 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:px-7'
+);
+
+// One grid: below `md` the menu, logo and cart share the band; from `xl` the name sits over the actions.
+function StitchedBars(props: StitchedBarsProps) {
+  const { renderLink, logoSrc, storeName, registerHref, mascotImageSrc } = props;
+  return (
+    <>
+      <StitchedContact email={props.contactEmail} hrefs={props.socialHrefs} />
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-[3rem_1fr_1fr_3rem] items-center gap-x-2 gap-y-2.5 px-4 pb-3.5 md:grid-cols-[9rem_1fr_9rem] md:gap-x-8 md:px-6 md:pt-2 md:pb-6 xl:grid-cols-[13rem_1fr_11rem]">
+        <div
+          aria-hidden="true"
+          className="col-span-full row-start-1 -mx-4 self-stretch bg-primary-soft py-1.5 md:hidden"
+        >
+          <div className={cn(storefrontStitchedSeamVariants(), 'h-full')} />
+        </div>
+        <MobileMenu
+          menu={props.menu}
+          renderLink={renderLink}
+          navLabel={props.navLabel}
+          menuLabel={props.menuLabel}
+          className="z-20 col-start-1 row-start-1"
+          triggerClassName="text-primary-soft-foreground focus-visible:outline-primary-soft-foreground"
+          // `top-auto` keeps the panel right under the band, not under the whole header.
+          panelClassName="top-auto mt-6 border-b-0 bg-primary-soft px-0 py-2"
+          listClassName={cn(storefrontStitchedSeamVariants(), 'py-1')}
+          linkClassName={cn(storefrontStitchedNavLinkVariants(), 'px-4')}
+          groupClassName="text-primary-soft-foreground"
+        />
+        {renderLink({
+          href: props.homeHref,
+          className: cn(
+            'z-10 col-span-2 col-start-2 row-start-1 my-3 inline-flex min-h-11 min-w-11 items-center justify-center justify-self-center rounded-full bg-background px-4 py-1.5 text-center font-display text-body-lg font-bold wrap-anywhere text-foreground',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:col-span-1 md:my-0 md:bg-transparent md:p-0',
+            logoSrc
+              ? 'md:col-start-1 xl:row-span-2 [&_img]:h-14 [&_img]:w-auto [&_img]:max-w-full [&_img]:object-contain md:[&_img]:h-28 xl:[&_img]:h-40'
+              : 'md:col-start-2 md:text-title-1'
+          ),
+          children: logoSrc ? (
+            <LogoImage {...props.logoImage} src={logoSrc} alt={storeName} heightRem={[3.5, 10]} />
+          ) : (
+            storeName
+          ),
+        })}
+        <div className="col-span-full row-start-2 flex items-center justify-center gap-1 md:contents">
+          {logoSrc ? (
+            <p className="min-w-0 text-center font-display text-title-2 wrap-break-word md:col-start-2 md:row-start-1 md:text-title-1 xl:self-end">
+              {storeName}
+            </p>
+          ) : null}
+          {mascotImageSrc ? (
+            <img
+              src={safeImageSrc(mascotImageSrc)}
+              alt=""
+              decoding="async"
+              fetchPriority="low"
+              className="w-20 shrink-0 object-contain md:col-start-3 md:row-start-1 md:max-h-40 md:w-full md:justify-self-center xl:row-span-2 xl:max-h-52"
+            />
+          ) : null}
+        </div>
+        <div className="contents md:col-span-full md:row-start-2 md:flex md:flex-wrap md:items-center md:justify-center md:gap-3.5 xl:col-span-1 xl:col-start-2 xl:self-start">
+          {props.search}
+          {registerHref === undefined
+            ? null
+            : renderLink({
+                href: registerHref,
+                className: cn(STITCHED_PILL, 'col-span-2 col-start-1 row-start-4'),
+                children: props.registerLabel,
+              })}
+          {renderLink({
+            href: props.accountHref,
+            className: cn(
+              STITCHED_PILL,
+              'row-start-4 md:max-w-52',
+              registerHref === undefined ? 'col-span-full' : 'col-span-2 col-start-3'
+            ),
+            children: <span className="truncate">{props.accountLabel}</span>,
+          })}
+          {props.cart}
+        </div>
+      </div>
+      <div className="hidden bg-primary-soft py-2 md:block">
+        <div className={storefrontStitchedSeamVariants()}>
+          <DesktopNav
+            menu={props.menu}
+            renderLink={renderLink}
+            label={props.navLabel}
+            centered
+            className="mx-auto w-full max-w-6xl px-4 py-0.5 md:px-6"
+            listClassName="gap-x-3 lg:justify-between lg:gap-x-1"
+            linkClassName={storefrontStitchedNavLinkVariants()}
+          />
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -547,7 +820,15 @@ function IllustratedBars(props: IllustratedBarsProps) {
   );
 }
 
-/** Store header with four styles; menus open on `<details>`, so the server-rendered page works without JS. */
+const SEARCH_LOOKS_BY_VARIANT: Record<StorefrontHeaderVariant, keyof typeof SEARCH_LOOKS> = {
+  classic: 'plain',
+  centered: 'plain',
+  minimal: 'plain',
+  illustrated: 'pill',
+  stitched: 'ringed',
+};
+
+/** Store header with five styles; menus open on `<details>`, so the server-rendered page works without JS. */
 export function StorefrontHeader({
   className,
   variant = 'classic',
@@ -577,6 +858,14 @@ export function StorefrontHeader({
   topBarText = 'Bem-vindo(a)',
   instagramHref,
   whatsappHref,
+  facebookHref,
+  youtubeHref,
+  pinterestHref,
+  tiktokHref,
+  registerHref,
+  registerLabel = 'Cadastre-se',
+  contactEmail,
+  mascotImageSrc,
   patternImageSrc,
   surface = 'background',
   shortcuts = [],
@@ -601,7 +890,7 @@ export function StorefrontHeader({
         onSubmit={onSearchSubmit}
         label={searchLabel}
         buttonLabel={searchButtonLabel}
-        pill={illustrated}
+        look={SEARCH_LOOKS_BY_VARIANT[variant]}
         className={formClassName}
       />
     );
@@ -610,6 +899,55 @@ export function StorefrontHeader({
       {skipLinkLabel}
     </a>
   );
+
+  if (variant === 'stitched') {
+    return (
+      <header
+        data-slot="storefront-header"
+        data-variant={variant}
+        className={cn(storefrontHeaderVariants(), 'border-b-0', className)}
+        {...props}
+      >
+        {skipLink}
+        <StitchedBars
+          storeName={storeName}
+          logoSrc={logoSrc}
+          logoImage={logoImage}
+          homeHref={homeHref}
+          menu={menu}
+          search={search(
+            cn(
+              storefrontStitchedRingVariants(),
+              'col-span-full row-start-3 flex min-w-0 pe-0.5 md:max-w-md md:min-w-56 md:flex-1'
+            )
+          )}
+          cart={cart(
+            cn(
+              'z-10 col-start-4 row-start-1 justify-self-end text-primary-soft-foreground focus-visible:outline-primary-soft-foreground',
+              'md:size-16 md:shrink-0 md:rounded-full md:border-6 md:border-primary-soft md:bg-secondary md:text-secondary-foreground md:inset-ring md:inset-ring-secondary-foreground md:focus-visible:outline-foreground'
+            )
+          )}
+          accountHref={accountHref}
+          accountLabel={account}
+          registerHref={registerHref}
+          registerLabel={registerLabel}
+          contactEmail={contactEmail}
+          mascotImageSrc={mascotImageSrc}
+          socialHrefs={{
+            facebookHref,
+            instagramHref,
+            youtubeHref,
+            pinterestHref,
+            tiktokHref,
+            whatsappHref,
+          }}
+          renderLink={renderLink}
+          navLabel={navLabel}
+          menuLabel={menuLabel}
+        />
+      </header>
+    );
+  }
 
   if (variant === 'illustrated') {
     return (

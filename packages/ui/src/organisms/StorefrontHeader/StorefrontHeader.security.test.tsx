@@ -45,3 +45,35 @@ describe('StorefrontHeader illustrated link hrefs', () => {
     for (const href of hrefs) expect(href).not.toMatch(/alert/i);
   });
 });
+
+describe('StorefrontHeader stitched link hrefs', () => {
+  const header = (
+    <StorefrontHeader
+      variant="stitched"
+      storeName="Ateliê Fio de Seda"
+      homeHref={PAYLOAD}
+      menu={[{ href: ` ${PAYLOAD}`, label: 'Início' }]}
+      accountHref="JaVaScRiPt:alert(1)"
+      registerHref={PAYLOAD}
+      cartHref={PAYLOAD}
+      facebookHref={PAYLOAD}
+      instagramHref={PAYLOAD}
+      youtubeHref={` ${PAYLOAD}`}
+      pinterestHref={`\t${PAYLOAD}`}
+      tiktokHref={'java\nscript:alert(1)'}
+      whatsappHref={PAYLOAD}
+    />
+  );
+
+  it('never renders a caller-supplied javascript: URL, on the client or the server', () => {
+    const { container } = render(header);
+    const server = new DOMParser().parseFromString(renderToString(header), 'text/html');
+
+    for (const root of [container, server]) {
+      const hrefs = hrefsOf(root).filter((href) => href !== '#conteudo');
+      // Home, two menu links, register, account, cart and six profiles.
+      expect(hrefs).toHaveLength(12);
+      for (const href of hrefs) expect(href).not.toMatch(/alert/i);
+    }
+  });
+});
