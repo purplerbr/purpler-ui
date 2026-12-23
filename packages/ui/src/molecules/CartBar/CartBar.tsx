@@ -28,7 +28,7 @@ export function CartBar({
   totalCents,
   href,
   renderLink = renderStorefrontAnchor,
-  label = 'Ver sacola',
+  label = 'Ver carrinho',
   notice,
   ...props
 }: CartBarProps) {
@@ -37,7 +37,7 @@ export function CartBar({
     <>
       {/* Always mounted, so the first item is announced too. */}
       <p role="status" className="sr-only">
-        {count > 0 ? `${units} na sacola. ${notice ?? ''}` : ''}
+        {count > 0 ? `${units} no carrinho. ${notice ?? ''}` : ''}
       </p>
       {count > 0 ? (
         <div data-slot="cart-bar" className={cn(cartBarVariants(), className)} {...props}>

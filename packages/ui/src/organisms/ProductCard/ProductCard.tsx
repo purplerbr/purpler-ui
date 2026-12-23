@@ -242,7 +242,9 @@ export function ProductCard({
           })}
         </Heading>
         {product.description ? (
-          <p className="line-clamp-2 text-small text-muted-foreground">{product.description}</p>
+          <p className="line-clamp-2 text-small wrap-anywhere text-muted-foreground">
+            {product.description}
+          </p>
         ) : null}
         <p className={cn('flex flex-wrap items-baseline gap-x-2', centered && 'justify-center')}>
           {onSale ? (
