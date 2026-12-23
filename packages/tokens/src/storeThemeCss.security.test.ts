@@ -85,6 +85,18 @@ describe('renderStoreThemeCss against forged stored themes (security)', () => {
     );
   });
 
+  it('takes only strict six-digit hex in preset exact colors and in any token', () => {
+    for (const value of ['#fff', '#ffffff\n', '#ffffff;}body{display:none', 'var(--color)']) {
+      const input = { primary: '#0b6aa2', exact: { background: value } };
+      expect(() => buildStoreTheme(input)).toThrow(TypeError);
+      for (const token of SEMANTIC_TOKENS) {
+        const light = { ...BASE.light, [token]: value };
+        const forged = fromJson({ ...BASE, light, exact: [token] });
+        expect(() => renderStoreThemeCss(forged)).toThrow(TypeError);
+      }
+    }
+  });
+
   it('keeps exact accent colors within the six-digit hex contract', () => {
     const primary = '#0b6aa2';
     const theme = buildStoreTheme({ primary, accentSurface: '#FFEAA5' });

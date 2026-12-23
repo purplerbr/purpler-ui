@@ -48,6 +48,7 @@ import {
   storefrontShortcutLabelVariants,
   storefrontShortcutLinkVariants,
   storefrontSocialIconVariants,
+  storefrontStitchedBadgeVariants,
   storefrontStitchedNavLinkVariants,
   storefrontStitchedRingVariants,
   storefrontStitchedSeamVariants,
@@ -328,6 +329,9 @@ function MobileMenu({
 
 const ICON_LINK = cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'relative size-11');
 
+const toCartName = (label: string, count: number | undefined) =>
+  count === undefined ? label : `${label}, ${String(count)} ${count === 1 ? 'item' : 'itens'}`;
+
 function CartLink({
   href,
   label,
@@ -341,12 +345,10 @@ function CartLink({
   renderLink: StorefrontRenderLink;
   className?: string | undefined;
 }) {
-  const name =
-    count === undefined ? label : `${label}, ${String(count)} ${count === 1 ? 'item' : 'itens'}`;
   return renderLink({
     href,
     className: cn(ICON_LINK, className),
-    'aria-label': name,
+    'aria-label': toCartName(label, count),
     children: (
       <>
         <ShoppingBag aria-hidden="true" className="size-5" />
@@ -444,8 +446,8 @@ function BrandIcon({ children, filled = false }: { children: ReactNode; filled?:
   );
 }
 
-// Display order of the `stitched` profile icons.
-const SOCIAL_NETWORKS = [
+// Display order of the profile icons of the `stitched` header and the `wave` footer.
+export const SOCIAL_NETWORKS = [
   {
     key: 'facebookHref',
     label: 'Facebook',
@@ -489,7 +491,9 @@ const SOCIAL_NETWORKS = [
   { key: 'whatsappHref', label: 'WhatsApp', icon: <MessageCircle aria-hidden="true" /> },
 ] as const;
 
-type SocialHrefs = Partial<Record<(typeof SOCIAL_NETWORKS)[number]['key'], string | undefined>>;
+export type SocialHrefs = Partial<
+  Record<(typeof SOCIAL_NETWORKS)[number]['key'], string | undefined>
+>;
 
 // Encoded so an address cannot add `?bcc=` or other headers to the mailto link.
 const mailtoHref = (email: string) => `mailto:${encodeURIComponent(email).replace('%40', '@')}`;
@@ -535,6 +539,9 @@ interface StitchedBarsProps {
   menu: readonly StorefrontMenuItem[];
   search: ReactNode;
   cart: ReactNode;
+  cartHref: string;
+  cartName: string;
+  cartCount: number | undefined;
   accountHref: string;
   accountLabel: string;
   registerHref: string | undefined;
@@ -599,15 +606,30 @@ function StitchedBars(props: StitchedBarsProps) {
               {storeName}
             </p>
           ) : null}
-          {mascotImageSrc ? (
-            <img
-              src={safeImageSrc(mascotImageSrc)}
-              alt=""
-              decoding="async"
-              fetchPriority="low"
-              className="w-20 shrink-0 object-contain md:col-start-3 md:row-start-1 md:max-h-40 md:w-full md:justify-self-center xl:row-span-2 xl:max-h-52"
-            />
-          ) : null}
+          {mascotImageSrc
+            ? renderLink({
+                href: props.cartHref,
+                'aria-label': props.cartName,
+                className:
+                  'relative z-10 w-20 shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:col-start-3 md:row-start-1 md:w-full md:justify-self-center xl:row-span-2',
+                children: (
+                  <>
+                    <img
+                      src={safeImageSrc(mascotImageSrc)}
+                      alt=""
+                      decoding="async"
+                      fetchPriority="low"
+                      className="w-full object-contain md:max-h-40 xl:max-h-52"
+                    />
+                    {props.cartCount ? (
+                      <span aria-hidden="true" className={storefrontStitchedBadgeVariants()}>
+                        {props.cartCount}
+                      </span>
+                    ) : null}
+                  </>
+                ),
+              })
+            : null}
         </div>
         <div className="contents md:col-span-full md:row-start-2 md:flex md:flex-wrap md:items-center md:justify-center md:gap-3.5 xl:col-span-1 xl:col-start-2 xl:self-start">
           {props.search}
@@ -627,7 +649,7 @@ function StitchedBars(props: StitchedBarsProps) {
             ),
             children: <span className="truncate">{props.accountLabel}</span>,
           })}
-          {props.cart}
+          {mascotImageSrc ? null : props.cart}
         </div>
       </div>
       <div className="hidden bg-primary-soft py-2 md:block">
@@ -924,9 +946,12 @@ export function StorefrontHeader({
           cart={cart(
             cn(
               'z-10 col-start-4 row-start-1 justify-self-end text-primary-soft-foreground focus-visible:outline-primary-soft-foreground',
-              'md:size-16 md:shrink-0 md:rounded-full md:border-6 md:border-primary-soft md:bg-secondary md:text-secondary-foreground md:inset-ring md:inset-ring-secondary-foreground md:focus-visible:outline-foreground'
+              'md:size-16 md:shrink-0 md:rounded-full md:border-6 md:border-primary-soft md:bg-secondary md:text-secondary-foreground md:focus-visible:outline-foreground'
             )
           )}
+          cartHref={cartHref}
+          cartName={toCartName(cartLabel, cartCount)}
+          cartCount={cartCount}
           accountHref={accountHref}
           accountLabel={account}
           registerHref={registerHref}

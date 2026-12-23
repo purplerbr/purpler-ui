@@ -197,10 +197,10 @@ export const storefrontStitchedSocialVariants = cva([
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground',
 ]);
 
-// The ringed pills of the search, the account links and the cart; the inner hairline keeps their edge at 3:1.
+// The ringed pills of the search, the account links and the cart.
 export const storefrontStitchedRingVariants = cva([
   'h-14 items-center justify-center rounded-full border-4 border-primary-soft bg-secondary text-body font-semibold',
-  'text-secondary-foreground inset-ring inset-ring-secondary-foreground md:h-16 md:border-6',
+  'text-secondary-foreground md:h-16 md:border-6',
 ]);
 
 export const storefrontStitchedNavLinkVariants = cva([
@@ -208,3 +208,7 @@ export const storefrontStitchedNavLinkVariants = cva([
   'aria-[current=page]:font-extrabold aria-[current=page]:text-primary-soft-foreground aria-[current=page]:no-underline',
   'focus-visible:outline-primary-soft-foreground',
 ]);
+
+export const storefrontStitchedBadgeVariants = cva(
+  'absolute top-0 right-0 grid min-h-6 min-w-6 place-items-center rounded-full bg-primary px-1 text-caption text-primary-foreground'
+);

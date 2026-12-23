@@ -1,11 +1,12 @@
-import { ArrowRight, MessageCircle } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import { DecorativeEdge } from '../../atoms/DecorativeEdge/DecorativeEdge';
 import { Logo } from '../../atoms/Logo/Logo';
 import { cn } from '../../utils/cn';
 import {
-  InstagramIcon,
   renderStorefrontAnchor,
+  SOCIAL_NETWORKS,
+  type SocialHrefs,
   type StorefrontLink,
   type StorefrontRenderLink,
 } from '../StorefrontHeader/StorefrontHeader';
@@ -26,6 +27,8 @@ export interface StorefrontFooterColumn {
 export type StorefrontFooterProps = ComponentProps<'footer'> &
   StorefrontLogoImage & {
     variant?: StorefrontFooterVariant;
+    /** `primary-soft` paints the footer like a `stitched` header. */
+    surface?: 'secondary' | 'primary-soft';
     storeName: string;
     logoSrc?: string;
     homeHref: string;
@@ -41,7 +44,11 @@ export type StorefrontFooterProps = ComponentProps<'footer'> &
     /** Accessible name of the nav landmark. */
     navLabel?: string;
     /** `wave`: profile links, built by the app; each round button shows only when given. */
+    facebookHref?: string;
     instagramHref?: string;
+    youtubeHref?: string;
+    pinterestHref?: string;
+    tiktokHref?: string;
     whatsappHref?: string;
   };
 
@@ -129,19 +136,24 @@ interface WaveContentProps {
   socialTitle: string;
   renderLink: StorefrontRenderLink;
   navLabel: string;
-  instagramHref: string | undefined;
-  whatsappHref: string | undefined;
+  socialHrefs: SocialHrefs;
+  /** White pill behind the logo, as the `stitched` header does on its band. */
+  logoDisc: boolean;
 }
 
 function WaveContent(props: WaveContentProps) {
-  const { instagramHref, whatsappHref, socialLinks } = props;
+  const { socialHrefs, socialLinks } = props;
+  const networks = SOCIAL_NETWORKS.filter(({ key }) => socialHrefs[key]);
   return (
     <div className={storefrontFooterInnerVariants({ variant: 'wave' })}>
       {props.renderLink({
         href: props.homeHref,
         className: cn(
           storefrontFooterLinkVariants(),
-          'w-fit font-display text-title-2 font-bold md:self-center [&_img]:h-28 [&_img]:w-auto md:[&_img]:h-36'
+          'w-fit font-display text-title-2 font-bold md:self-center [&_img]:h-28 [&_img]:w-auto md:[&_img]:h-36',
+          props.logoDisc &&
+            props.logoSrc &&
+            'justify-center rounded-full bg-primary-soft-foreground px-6 py-2 [&_img]:h-20 md:[&_img]:h-24'
         ),
         children: props.logoSrc ? (
           <LogoImage
@@ -163,20 +175,15 @@ function WaveContent(props: WaveContentProps) {
           </div>
         ))}
       </nav>
-      {instagramHref || whatsappHref || socialLinks.length > 0 ? (
+      {networks.length > 0 || socialLinks.length > 0 ? (
         <div className="grid content-start justify-items-start gap-3 md:justify-items-center">
           <h2 className="text-body-lg font-semibold">{props.socialTitle}</h2>
-          <div className="flex gap-2">
-            {instagramHref ? (
-              <a href={instagramHref} aria-label="Instagram" className={SOCIAL_BUTTON}>
-                <InstagramIcon />
+          <div className="flex flex-wrap gap-2 md:justify-center">
+            {networks.map(({ key, label, icon }) => (
+              <a key={key} href={socialHrefs[key]} aria-label={label} className={SOCIAL_BUTTON}>
+                {icon}
               </a>
-            ) : null}
-            {whatsappHref ? (
-              <a href={whatsappHref} aria-label="WhatsApp" className={SOCIAL_BUTTON}>
-                <MessageCircle aria-hidden="true" />
-              </a>
-            ) : null}
+            ))}
           </div>
           {socialLinks.length > 0 ? <LinkList links={socialLinks} inline={false} /> : null}
         </div>
@@ -185,11 +192,19 @@ function WaveContent(props: WaveContentProps) {
   );
 }
 
+// Remaps the pairs the footer reads, so social buttons and arrows follow the surface too.
+const SURFACES = {
+  secondary: '',
+  'primary-soft':
+    '[--secondary:var(--primary-soft)] [--secondary-foreground:var(--primary-soft-foreground)] [--primary:var(--primary-soft-foreground)] [--foreground:var(--primary-soft-foreground)] [--background:var(--primary-soft)]',
+};
+
 /** Store footer with four styles, all from props and readable without JS.
  * Every style ends with the “Feito com Purpler” credit on a white band the store theme never changes (user rule). */
 export function StorefrontFooter({
   className,
   variant = 'columns',
+  surface = 'secondary',
   storeName,
   logoSrc,
   logoSrcSet,
@@ -203,7 +218,11 @@ export function StorefrontFooter({
   note,
   renderLink = renderStorefrontAnchor,
   navLabel = 'Rodapé',
+  facebookHref,
   instagramHref,
+  youtubeHref,
+  pinterestHref,
+  tiktokHref,
   whatsappHref,
   ...props
 }: StorefrontFooterProps) {
@@ -216,7 +235,12 @@ export function StorefrontFooter({
       <footer
         data-slot="storefront-footer"
         data-variant={variant}
-        className={cn(storefrontFooterVariants(), 'border-t-0 bg-transparent', className)}
+        className={cn(
+          storefrontFooterVariants(),
+          'border-t-0 bg-transparent',
+          SURFACES[surface],
+          className
+        )}
         {...props}
       >
         <DecorativeEdge variant="wave" className="text-secondary" />
@@ -231,8 +255,15 @@ export function StorefrontFooter({
             socialTitle={socialTitle}
             renderLink={renderLink}
             navLabel={navLabel}
-            instagramHref={instagramHref}
-            whatsappHref={whatsappHref}
+            socialHrefs={{
+              facebookHref,
+              instagramHref,
+              youtubeHref,
+              pinterestHref,
+              tiktokHref,
+              whatsappHref,
+            }}
+            logoDisc={surface === 'primary-soft'}
           />
           {note ? (
             <p className="bg-accent px-4 py-2 text-center text-small text-accent-foreground uppercase">
