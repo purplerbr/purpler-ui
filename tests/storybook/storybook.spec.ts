@@ -96,6 +96,7 @@ const STOREFRONT_STORIES = [
   'organisms-storefrontheader--stitched',
   'organisms-storefrontheader--stitched-phone',
   'organisms-storefrontheader--stitched-plain',
+  'organisms-storefrontheader--subcategories',
   'atoms-decorativeedge--all-variants',
   'organisms-storefrontfooter--all-variants',
   'organisms-storefrontfooter--wave',
