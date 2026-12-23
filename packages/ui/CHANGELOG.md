@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.50.0
+
+### Minor Changes
+
+- 8ea3935: `StorefrontHeader`: a link of a menu group (`StorefrontGroupLink`) takes `links` (subcategories), opened by an arrow button beside it, named by `subcategoriesLabel`. Standalone links of the bar take no children. `Accordion`: the chevron of a nested closed item no longer turns with its open parent.
+
 ## 0.49.0
 
 ### Minor Changes
