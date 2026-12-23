@@ -391,8 +391,11 @@ export function DashboardLayout({
             kind: 'home',
             href: homeHref,
             end: false,
-            className:
+            className: cn(
               'inline-flex min-h-11 shrink-0 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring',
+              // The symbol alone is narrower than the 24px target.
+              collapsed && 'lg:min-w-11 lg:justify-center'
+            ),
             // `display: none` hides one of the two, from screen readers too.
             children: collapsed ? (
               <>

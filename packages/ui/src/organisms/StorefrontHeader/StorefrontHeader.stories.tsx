@@ -240,7 +240,6 @@ export const StitchedSecondaryLogoPhone: Story = {
   globals: { store: 'coruja', viewport: { value: 'phone360', isRotated: false } },
 };
 
-// No mascot, e-mail, profiles, sign-up or logo, and a signed-in buyer.
 export const StitchedWithoutStitching: Story = {
   args: { ...STITCHED, headerStitching: false },
 };
@@ -249,6 +248,7 @@ export const IllustratedWithoutStitching: Story = {
   args: { ...ILLUSTRATED, headerStitching: false, buttonStitching: false },
 };
 
+// No mascot, e-mail, profiles, sign-up or logo, and a signed-in buyer.
 export const StitchedPlain: Story = { args: { variant: 'stitched', accountLabel: 'Ana Souza' } };
 
 // Logo with srcset, ratio and sizes: the 240x120 art stands in for a pipeline file.
