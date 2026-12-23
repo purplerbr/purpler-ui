@@ -643,4 +643,79 @@ describe('StorefrontHeader', () => {
 
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it.each(STOREFRONT_HEADER_VARIANTS)(
+    'opens the subcategories from an arrow beside the category link (%s)',
+    async (variant) => {
+      const user = userEvent.setup();
+      const menu: StorefrontHeaderProps['menu'] = [
+        {
+          label: 'Categorias',
+          links: [
+            {
+              href: '/categoria/infantil',
+              label: 'Infantil',
+              links: [
+                {
+                  href: '/categoria/bichinhos',
+                  label: 'Bichinhos',
+                  links: [{ href: '/terceiro', label: 'Terceiro nível' }],
+                },
+              ],
+            },
+            { href: '/categoria/florais', label: 'Florais', links: [] },
+          ],
+        },
+      ];
+      const { container } = render(<StorefrontHeader {...PROPS} variant={variant} menu={menu} />);
+      // The phone sheet and the desktop dropdown each render the whole menu.
+      const arrows = container.querySelectorAll('[aria-label="Ver subcategorias de Infantil"]');
+      expect(arrows).toHaveLength(2);
+
+      for (const arrow of arrows) {
+        const item = arrow.closest('details') as HTMLDetailsElement;
+        const row = item.parentElement as HTMLElement;
+        expect(row.querySelector('a')).toHaveAttribute('href', '/categoria/infantil');
+        await user.click(arrow);
+        expect(item).toHaveAttribute('open');
+        expect(item.querySelector('a')).toHaveAttribute('href', '/categoria/bichinhos');
+      }
+      expect(
+        container.querySelector('[aria-label="Ver subcategorias de Florais"]')
+      ).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Terceiro nível' })).not.toBeInTheDocument();
+      expect(await axe(container)).toHaveNoViolations();
+    }
+  );
+
+  it('closes only the subcategories on Escape and every menu on a subcategory click', async () => {
+    const user = userEvent.setup();
+    const menu: StorefrontHeaderProps['menu'] = [
+      {
+        label: 'Categorias',
+        links: [
+          {
+            href: '/categoria/infantil',
+            label: 'Infantil',
+            links: [{ href: '#bichinhos', label: 'Bichinhos' }],
+          },
+        ],
+      },
+    ];
+    render(<StorefrontHeader {...PROPS} menu={menu} />);
+    const sheet = screen.getByText('Menu').closest('details') as HTMLDetailsElement;
+    const [arrow] = screen.getAllByLabelText('Ver subcategorias de Infantil');
+    const item = (arrow as HTMLElement).closest('details') as HTMLDetailsElement;
+
+    await user.click(screen.getByText('Menu'));
+    await user.click(arrow as HTMLElement);
+    await user.keyboard('{Escape}');
+    expect(item).not.toHaveAttribute('open');
+    expect(sheet).toHaveAttribute('open');
+    expect(arrow).toHaveFocus();
+
+    await user.click(arrow as HTMLElement);
+    await user.click(within(item).getByRole('link', { name: 'Bichinhos' }));
+    expect(sheet).not.toHaveAttribute('open');
+  });
 });

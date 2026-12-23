@@ -65,6 +65,8 @@ export interface StorefrontLink {
   label: string;
   /** The link of the page being shown; it gets `aria-current="page"`. */
   current?: boolean;
+  /** Subcategories of a menu link, behind its own arrow button; one level only. */
+  links?: readonly StorefrontLink[];
 }
 
 /** A menu entry is a link or a group, such as "Loja" with the categories. */
@@ -177,20 +179,45 @@ function MenuLinks({
   layout: 'bar' | 'sheet';
   className?: string | undefined;
 }) {
-  return links.map(({ href, label, current }) => (
-    <li key={href}>
-      {renderLink({
-        href,
-        // tailwind-merge would drop text-small from the sheet layout, so merge only for a caller class.
-        className: className
-          ? cn(marketingNavLinkVariants({ layout }), className)
-          : marketingNavLinkVariants({ layout }),
-        'aria-current': current ? 'page' : undefined,
-        onClick: closeMenus,
-        children: label,
-      })}
-    </li>
-  ));
+  return links.map(({ href, label, current, links: children }) => {
+    const base = marketingNavLinkVariants({ layout });
+    const link = renderLink({
+      href,
+      // tailwind-merge would drop text-small from the sheet layout, so merge only for a caller class.
+      className: className ? cn(base, className) : base,
+      'aria-current': current ? 'page' : undefined,
+      onClick: closeMenus,
+      children: label,
+    });
+    if (!children?.length) return <li key={href}>{link}</li>;
+    return (
+      <li key={href} className="relative">
+        <div className="pr-11">{link}</div>
+        <AccordionItem className="border-b-0" onKeyDown={closeOnEscape}>
+          <AccordionTrigger
+            aria-label={`Ver subcategorias de ${label}`}
+            className={cn(
+              base,
+              className,
+              'absolute top-0 right-0 size-11 items-center justify-center px-0 py-0',
+              '[&>svg]:mt-0 [&>svg]:text-current'
+            )}
+          />
+          <AccordionContent className="pb-0">
+            <ul className="pl-4">
+              <MenuLinks
+                // Dropping `links` here keeps the menu at two levels.
+                links={children.map((child) => ({ ...child, links: [] }))}
+                renderLink={renderLink}
+                layout="sheet"
+                className={className}
+              />
+            </ul>
+          </AccordionContent>
+        </AccordionItem>
+      </li>
+    );
+  });
 }
 
 function DesktopNav({
@@ -220,7 +247,7 @@ function DesktopNav({
         )}
       >
         {menu.map((item) =>
-          'links' in item ? (
+          !('href' in item) ? (
             <li key={item.label}>
               <AccordionItem className="relative border-b-0" onKeyDown={closeOnEscape}>
                 <AccordionTrigger
@@ -291,7 +318,7 @@ function MobileMenu({
         <nav aria-label={navLabel}>
           <ul className={cn('grid', listClassName)}>
             {menu.map((item) =>
-              'links' in item ? (
+              !('href' in item) ? (
                 <li key={item.label}>
                   <p
                     className={cn(
