@@ -54,6 +54,21 @@ const ILLUSTRATED: StorefrontHeaderProps = {
   shortcuts: SHORTCUTS,
 };
 
+const STITCHED: StorefrontHeaderProps = {
+  ...PROPS,
+  variant: 'stitched',
+  logoSrc: '/logo.webp',
+  mascotImageSrc: '/mascote.webp',
+  contactEmail: 'contato@fiodeseda.example',
+  registerHref: '/cadastro',
+  facebookHref: '/Facebook',
+  instagramHref: '/Instagram',
+  youtubeHref: '/YouTube',
+  pinterestHref: '/Pinterest',
+  tiktokHref: '/TikTok',
+  whatsappHref: '/WhatsApp',
+};
+
 // jsdom ignores the md: classes, so the bar nav and the mobile menu nav are both in the tree.
 const barNav = () => screen.getAllByRole('navigation', { name: 'Principal' })[1] as HTMLElement;
 
@@ -66,7 +81,13 @@ describe('StorefrontHeader', () => {
   });
 
   it('lists the variants the API validates against', () => {
-    expect(STOREFRONT_HEADER_VARIANTS).toEqual(['classic', 'centered', 'minimal', 'illustrated']);
+    expect(STOREFRONT_HEADER_VARIANTS).toEqual([
+      'classic',
+      'centered',
+      'minimal',
+      'illustrated',
+      'stitched',
+    ]);
   });
 
   it('classic shows the contact strip, the store link, a GET search and the menu', () => {
@@ -494,6 +515,51 @@ describe('StorefrontHeader', () => {
     const { container } = render(<StorefrontHeader {...ILLUSTRATED} cartCount={2} />);
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('stitched shows the e-mail, every profile, the sign-up and account pills and the mascot', async () => {
+    const { container } = render(<StorefrontHeader {...STITCHED} />);
+
+    expect(screen.getByRole('link', { name: 'contato@fiodeseda.example' })).toHaveAttribute(
+      'href',
+      'mailto:contato@fiodeseda.example'
+    );
+    for (const name of ['Facebook', 'Instagram', 'YouTube', 'Pinterest', 'TikTok', 'WhatsApp'])
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', `/${name}`);
+    expect(screen.getByRole('link', { name: 'Cadastre-se' })).toHaveAttribute('href', '/cadastro');
+    expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/minha-conta');
+    expect(screen.getByRole('search')).toBeInTheDocument();
+    expect(container.querySelector('img[src="/mascote.webp"]')).toHaveAttribute('alt', '');
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('stitched leaves out what is not given and shows the signed-in name', () => {
+    const { container } = render(
+      <StorefrontHeader {...PROPS} variant="stitched" accountLabel="Ana" />
+    );
+
+    expect(screen.getByRole('link', { name: 'Ana' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Cadastre-se' })).not.toBeInTheDocument();
+    expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
+    expect(container.querySelector('img')).toBeNull();
+    // Without a logo the name shows once, as the home link.
+    expect(screen.getByText('Ateliê Fio de Seda')).toHaveAttribute('href', '/');
+  });
+
+  it('stitched names the home link by the logo and keeps the store name visible', () => {
+    render(<StorefrontHeader {...STITCHED} />);
+
+    expect(screen.getByRole('link', { name: 'Ateliê Fio de Seda' })).toHaveAttribute('href', '/');
+    expect(screen.getByText('Ateliê Fio de Seda', { selector: 'p' })).toBeInTheDocument();
+  });
+
+  it('stitched keeps the e-mail from adding headers to the mailto link', () => {
+    render(<StorefrontHeader {...STITCHED} contactEmail="a@b.example?bcc=c@d.example" />);
+
+    expect(screen.getByRole('link', { name: /bcc/ })).toHaveAttribute(
+      'href',
+      'mailto:a@b.example%3Fbcc%3Dc%40d.example'
+    );
   });
 
   // illustrated must not restyle the others: these links keep the exact classes they had before it.
