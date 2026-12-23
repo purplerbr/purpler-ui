@@ -1,5 +1,6 @@
 export { StorefrontHeader, renderStorefrontAnchor } from './StorefrontHeader';
 export type {
+  StorefrontGroupLink,
   StorefrontHeaderProps,
   StorefrontLink,
   StorefrontLinkProps,

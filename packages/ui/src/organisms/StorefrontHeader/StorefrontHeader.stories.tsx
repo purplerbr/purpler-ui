@@ -294,6 +294,29 @@ export const IllustratedPatternOnSurface: Story = {
   globals: { store: 'algodao' },
 };
 
+const SUBCATEGORIES: readonly StorefrontMenuItem[] = [
+  { href: '#inicio', label: 'Início', current: true },
+  {
+    label: 'Categorias',
+    links: [
+      {
+        href: '#infantil',
+        label: 'Matrizes infantis',
+        links: [
+          { href: '#bichinhos', label: 'Bichinhos' },
+          { href: '#princesas', label: 'Princesas' },
+        ],
+      },
+      { href: '#florais', label: 'Florais e delicados' },
+    ],
+  },
+  { href: '#contato', label: 'Contato' },
+];
+
+export const Subcategories: Story = {
+  args: { ...STITCHED, menu: SUBCATEGORIES },
+};
+
 export const AllVariants: Story = {
   parameters: { controls: { disable: true } },
   render: (args) => (

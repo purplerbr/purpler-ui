@@ -25,6 +25,8 @@ const FORM_STORIES = [
   'atoms-textarea--all-variants',
   'atoms-label--all-variants',
   'atoms-radiogroup--all-variants',
+  'atoms-ratinginput--all-variants',
+  'atoms-starrating--all-variants',
   'molecules-formfield--all-variants',
   'molecules-passwordinput--all-variants',
   'molecules-select--all-variants',
@@ -94,6 +96,7 @@ const STOREFRONT_STORIES = [
   'organisms-storefrontheader--stitched',
   'organisms-storefrontheader--stitched-phone',
   'organisms-storefrontheader--stitched-plain',
+  'organisms-storefrontheader--subcategories',
   'atoms-decorativeedge--all-variants',
   'organisms-storefrontfooter--all-variants',
   'organisms-storefrontfooter--wave',
@@ -439,6 +442,24 @@ test('a link-variant button lines up with the text next to it', async ({ page },
   await page.screenshot({
     path: `test-results/screens/${info.project.name}/button-link-in-text.png`,
   });
+});
+
+test('the rating keeps its focus outline while the arrows move, and not on click', async ({
+  page,
+  browserName,
+}) => {
+  await openStory(page, 'atoms-ratinginput--default', 'scheme:light');
+  const option = (stars: number) => page.locator('label').nth(stars - 1);
+
+  await page.keyboard.press(tabKey(browserName));
+  await page.keyboard.press('ArrowRight');
+
+  await expect(page.getByRole('radio', { name: '2 de 5 estrelas' })).toBeFocused();
+  await expect(option(2)).toHaveCSS('outline-style', 'solid');
+
+  await option(4).click();
+
+  await expect(option(4)).toHaveCSS('outline-style', 'none');
 });
 
 test('the checkbox is reachable with Tab, toggles with Space and shows the focus outline', async ({
@@ -1255,6 +1276,8 @@ for (const id of [
   'atoms-textarea--all-variants',
   'molecules-select--all-variants',
   'atoms-radiogroup--all-variants',
+  'atoms-ratinginput--all-variants',
+  'atoms-starrating--all-variants',
   'organisms-datatable--with-filters',
   'organisms-imageuploader--all-variants',
   'organisms-fileuploader--all-variants',
