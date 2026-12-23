@@ -1,5 +1,13 @@
 # @purplerbr/ui
 
+## 0.46.0
+
+### Minor Changes
+
+- 348165c: Loja regional (ADR 0051): `StoreStatus`, `CategoryNav`, `MenuSection`, `CartBar`, `ItemSheet` e
+  `AddonGroupsEditor`. `ProductCard` aceita `product.description` e o `searchHref` do
+  `StorefrontHeader` passa a ser opcional (sem ele o cabeçalho não tem busca).
+
 ## 0.45.0
 
 ### Minor Changes
