@@ -78,6 +78,17 @@ export const PriorityImage: Story = { args: { imagePriority: true } };
 
 export const Horizontal: Story = { args: { layout: 'horizontal' } };
 
+export const HorizontalWithDescription: Story = {
+  args: {
+    layout: 'horizontal',
+    product: {
+      ...PRODUCT,
+      description:
+        'Pão brioche, dois hambúrgueres de 90 g, cheddar, cebola caramelizada, picles e molho da casa.',
+    },
+  },
+};
+
 export const FullPrice: Story = {
   args: { product: { ...PRODUCT, compareAtPriceCents: 1490 } },
 };

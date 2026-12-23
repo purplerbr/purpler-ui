@@ -5,7 +5,7 @@ const meta = {
   title: 'Molecules/CartBar',
   component: CartBar,
   tags: ['autodocs'],
-  args: { count: 2, totalCents: 4390, href: '#sacola' },
+  args: { count: 2, totalCents: 4390, href: '#carrinho' },
   argTypes: {
     count: { control: 'number', description: 'Com zero a barra não aparece' },
     totalCents: { control: 'number' },
@@ -17,7 +17,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Atalho para a sacola, grudado no pé da tela (`sticky`): coloque como último filho do conteúdo da página, assim não cobre o rodapé.',
+          'Atalho para o carrinho, grudado no pé da tela (`sticky`): coloque como último filho do conteúdo da página, assim não cobre o rodapé.',
       },
     },
   },
