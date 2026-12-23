@@ -40,7 +40,7 @@ export function AccordionTrigger({ className, children, ...props }: AccordionTri
       {children}
       <ChevronDown
         aria-hidden="true"
-        className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+        className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform in-[details[open]>summary]:rotate-180 motion-reduce:transition-none"
       />
     </summary>
   );
