@@ -48,6 +48,8 @@ export interface StoreThemeInput {
   foreground?: string | undefined;
   radius?: StoreRadius | undefined;
   font?: StoreFont | undefined;
+  /** Six-digit colors a preset takes literally in the light scheme, without the AA fit. */
+  exact?: Partial<Record<SemanticToken, string>> | undefined;
 }
 
 export type StoreColors = Readonly<Record<SemanticToken, string>>;
@@ -59,6 +61,8 @@ export interface StoreTheme {
   buttonRadius: string;
   fontBody: string;
   fontHeading: string;
+  /** Light tokens taken literally from a preset; the CSS renderer does not check their contrast. */
+  exact?: readonly string[] | undefined;
 }
 
 type Direction = -1 | 1;
@@ -267,6 +271,7 @@ export function buildStoreTheme({
   foreground,
   radius = 'lg',
   font = 'figtree',
+  exact = {},
 }: StoreThemeInput): StoreTheme {
   // Input may come from stored JSON, so the unions are checked at runtime too.
   if (!Object.hasOwn(STORE_RADIUS, radius)) throw new TypeError(`Unknown store radius: ${radius}`);
@@ -274,6 +279,8 @@ export function buildStoreTheme({
   const exactAccent = accentSurface === undefined ? undefined : parseHexColor(accentSurface);
   if (exactAccent === null)
     throw new TypeError('Store accent surface must be a six-digit hex color');
+  if (Object.values(exact).some((color) => parseHexColor(color) === null))
+    throw new TypeError('Store exact colors must be six-digit hex colors');
   const brand = toOklch(primary);
   const highlight = accent === undefined ? brand : toOklch(accent);
   const surface = secondary === undefined ? brand : toOklch(secondary);
@@ -296,12 +303,13 @@ export function buildStoreTheme({
           ]),
         };
   return {
-    light: { ...light, ...accentOverride },
+    light: { ...light, ...accentOverride, ...exact },
     dark: { ...dark, ...accentOverride },
     radius: shape.base,
     buttonRadius: shape.button,
     fontBody: family,
     fontHeading: family,
+    ...(Object.keys(exact).length > 0 && { exact: Object.keys(exact) }),
   };
 }
 
@@ -373,6 +381,30 @@ export const STORE_THEME_PRESETS: readonly StoreThemePreset[] = [
       foreground: '#61321e',
       radius: 'full',
       font: 'nunito',
+    },
+  },
+  {
+    id: 'coruja',
+    name: 'Coruja',
+    description: 'Rosa e canela',
+    input: {
+      primary: '#f5b3ae',
+      accent: '#e0a94e',
+      accentSurface: '#f6d98c',
+      foreground: '#a67c52',
+      radius: 'full',
+      font: 'nunito',
+      // The client's palette as drawn; these pairs are below WCAG AA by their choice.
+      exact: {
+        background: '#ffffff',
+        foreground: '#a67c52',
+        'card-foreground': '#a67c52',
+        'popover-foreground': '#a67c52',
+        'primary-soft': '#f5b3ae',
+        'primary-soft-foreground': '#ffffff',
+        secondary: '#fbe1e0',
+        'secondary-foreground': '#a67c52',
+      },
     },
   },
 ];

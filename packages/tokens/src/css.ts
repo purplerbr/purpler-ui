@@ -159,7 +159,7 @@ function snapshotColors(colors: unknown): ColorSnapshot {
   if (typeof colors !== 'object' || colors === null) throw new TypeError(COLORS_ERROR);
   const entries = SEMANTIC_TOKENS.map((token): [SemanticToken, string] => {
     const value: unknown = Reflect.get(colors, token);
-    const hex = token === 'accent' ? parseHexColor(value) : null;
+    const hex = parseHexColor(value);
     if (hex !== null) return [token, hex];
     const parsed = parseOklch(value);
     if (parsed === null) throw new TypeError(COLORS_ERROR);
@@ -169,9 +169,15 @@ function snapshotColors(colors: unknown): ColorSnapshot {
   return Object.fromEntries(entries) as Record<SemanticToken, string>;
 }
 
-function failingPairs(scheme: string, colors: ColorSnapshot): string[] {
+function failingPairs(
+  scheme: string,
+  colors: ColorSnapshot,
+  exempt: ReadonlySet<unknown> = new Set()
+): string[] {
   return SEMANTIC_PAIRS.filter(
     ({ background, foreground, level }) =>
+      !exempt.has(background) &&
+      !exempt.has(foreground) &&
       contrastRatio(colors[background], colors[foreground]) < CONTRAST_MINIMUM[level]
   ).map(({ background, foreground }) => `${scheme} ${background} × ${foreground}`);
 }
@@ -179,7 +185,7 @@ function failingPairs(scheme: string, colors: ColorSnapshot): string[] {
 const isOneOf = (allowed: ReadonlySet<string>, value: unknown): value is string =>
   typeof value === 'string' && allowed.has(value);
 
-/** CSS for a `<style>` tag over `tokens.css`; rejects foreign values and pairs below WCAG AA. */
+/** CSS for a `<style>` tag over `tokens.css`; rejects foreign values and, outside a preset's exact colors, pairs below WCAG AA. */
 export function renderStoreThemeCss(theme: StoreTheme): string {
   // Every field is read once and only the copies are validated and written.
   const { radius: base, buttonRadius, fontBody, fontHeading } = theme;
@@ -191,7 +197,10 @@ export function renderStoreThemeCss(theme: StoreTheme): string {
   if (!isOneOf(ALLOWED_FONTS, fontBody) || !isOneOf(ALLOWED_FONTS, fontHeading)) {
     throw new TypeError('Store theme font is not one of STORE_FONTS');
   }
-  const failing = [...failingPairs('light', light), ...failingPairs('dark', dark)];
+  const failing = [
+    ...failingPairs('light', light, new Set(theme.exact)),
+    ...failingPairs('dark', dark),
+  ];
   if (failing.length > 0) {
     throw new TypeError(`Store theme fails WCAG AA: ${failing.join(', ')}`);
   }

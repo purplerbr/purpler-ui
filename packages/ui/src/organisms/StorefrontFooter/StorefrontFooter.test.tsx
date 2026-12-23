@@ -301,3 +301,31 @@ describe('StorefrontFooter', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+it('puts the logo on a pill only on the primary-soft wave footer', () => {
+  const props = {
+    variant: 'wave',
+    storeName: 'Loja',
+    logoSrc: '/logo.png',
+    homeHref: '/',
+  } as const;
+  const { rerender } = render(<StorefrontFooter {...props} columns={[]} />);
+  const home = () => screen.getByRole('link', { name: 'Loja' });
+  expect(home()).not.toHaveClass('rounded-full');
+  rerender(<StorefrontFooter {...props} columns={[]} surface="primary-soft" />);
+  expect(home()).toHaveClass('rounded-full', 'bg-primary-soft-foreground');
+});
+
+it('shows every profile of the header on the wave footer', () => {
+  const hrefs = {
+    facebookHref: 'https://facebook.com/loja',
+    instagramHref: 'https://instagram.com/loja',
+    youtubeHref: 'https://youtube.com/@loja',
+    pinterestHref: 'https://pinterest.com/loja',
+    tiktokHref: 'https://tiktok.com/@loja',
+    whatsappHref: 'https://wa.me/5511999999999',
+  };
+  render(<StorefrontFooter variant="wave" storeName="Loja" homeHref="/" columns={[]} {...hrefs} />);
+  for (const name of ['Facebook', 'Instagram', 'YouTube', 'Pinterest', 'TikTok', 'WhatsApp'])
+    expect(screen.getByRole('link', { name })).toBeInTheDocument();
+});

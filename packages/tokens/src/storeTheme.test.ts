@@ -66,14 +66,17 @@ describe('STORE_THEME_PRESETS', () => {
     expect(new Set(STORE_THEME_PRESETS.map(({ id }) => id)).size).toBe(STORE_THEME_PRESETS.length);
   });
 
-  it.each(STORE_THEME_PRESETS)('$name meets WCAG AA on every pair, light and dark', ({ input }) => {
-    const theme = buildStoreTheme(input);
+  it.each(STORE_THEME_PRESETS.filter(({ input }) => !input.exact))(
+    '$name meets WCAG AA on every pair, light and dark',
+    ({ input }) => {
+      const theme = buildStoreTheme(input);
 
-    expect(failingPairs(theme)).toEqual([]);
-    expect(invalidColors(theme)).toEqual([]);
-  });
+      expect(failingPairs(theme)).toEqual([]);
+      expect(invalidColors(theme)).toEqual([]);
+    }
+  );
 
-  it.each(STORE_THEME_PRESETS)(
+  it.each(STORE_THEME_PRESETS.filter(({ input }) => !input.exact))(
     '$name keeps its brand color unchanged in the light theme',
     ({ input }) => {
       const theme = buildStoreTheme(input);
@@ -81,6 +84,20 @@ describe('STORE_THEME_PRESETS', () => {
       expect(contrastRatio(theme.light.primary, input.primary)).toBeLessThan(1.02);
     }
   );
+
+  it('takes the Coruja colors exactly as the client drew them, in the light scheme only', () => {
+    const preset = STORE_THEME_PRESETS.find(({ id }) => id === 'coruja');
+    const theme = buildStoreTheme(preset?.input ?? { primary: '#000000' });
+    expect(theme.light).toMatchObject({ ...preset?.input.exact });
+    expect(theme.dark['primary-soft']).not.toBe('#f5b3ae');
+  });
+
+  it('renders the Coruja CSS, and checks contrast again without its exact list', () => {
+    const preset = STORE_THEME_PRESETS.find(({ id }) => id === 'coruja');
+    const theme = buildStoreTheme(preset?.input ?? { primary: '#000000' });
+    expect(renderStoreThemeCss(theme)).toContain('--primary-soft: #f5b3ae;');
+    expect(() => renderStoreThemeCss({ ...theme, exact: undefined })).toThrow(/WCAG AA/);
+  });
 
   it('uses the exact Algodão accent while preserving the rest of the palette', () => {
     const preset = STORE_THEME_PRESETS.find(({ id }) => id === 'algodao');

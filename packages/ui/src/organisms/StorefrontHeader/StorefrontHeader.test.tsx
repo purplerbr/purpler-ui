@@ -533,6 +533,14 @@ describe('StorefrontHeader', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('stitched turns the mascot into the only cart link, with its item count', () => {
+    render(<StorefrontHeader {...STITCHED} cartCount={2} />);
+    const links = screen.getAllByRole('link', { name: 'Carrinho, 2 itens' });
+    expect(links).toHaveLength(1);
+    expect(links[0]?.querySelector('img')).not.toBeNull();
+    expect(links[0]).toHaveTextContent('2');
+  });
+
   it('stitched leaves out what is not given and shows the signed-in name', () => {
     const { container } = render(
       <StorefrontHeader {...PROPS} variant="stitched" accountLabel="Ana" />
