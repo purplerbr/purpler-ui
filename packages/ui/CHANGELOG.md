@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.44.0
+
+### Minor Changes
+
+- 045b54c: `DayHours` ganha `extra` (até 2 turnos a mais no dia, ADR 0051). `BusinessHoursEditor` adiciona e remove turnos, e ele e o `BusinessHoursList` avisam quando um turno termina no dia seguinte.
+
 ## 0.43.1
 
 ### Patch Changes
