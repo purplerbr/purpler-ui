@@ -14,7 +14,12 @@ export type WizardActionBarProps = Omit<ComponentProps<'div'>, 'children'> &
   VariantProps<typeof wizardActionBarVariants> & {
     onBack?: () => void;
     backLabel?: string;
-    primary: WizardActionBarAction & { loading?: boolean };
+    /** `describedBy` points to the text that explains the action, such as why it is disabled. */
+    primary: WizardActionBarAction & {
+      loading?: boolean;
+      disabled?: boolean;
+      describedBy?: string;
+    };
     secondary?: WizardActionBarAction;
     /** A quiet note, such as “Rascunho salvo”; it is announced when it changes. */
     status?: ReactNode;
@@ -64,7 +69,13 @@ export function WizardActionBar({
             {secondary.label}
           </Button>
         ) : null}
-        <Button size="lg" loading={primary.loading ?? false} onClick={primary.onClick}>
+        <Button
+          size="lg"
+          loading={primary.loading ?? false}
+          disabled={primary.disabled}
+          aria-describedby={primary.describedBy}
+          onClick={primary.onClick}
+        >
           {primary.label}
         </Button>
       </div>

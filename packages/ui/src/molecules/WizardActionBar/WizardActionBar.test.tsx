@@ -51,6 +51,27 @@ describe('WizardActionBar', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it('disables the primary action and describes why', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const { container } = render(
+      <>
+        <p id="why">Resolva os avisos.</p>
+        <WizardActionBar
+          primary={{ label: 'Confirmar', onClick, disabled: true, describedBy: 'why' }}
+        />
+      </>
+    );
+    const button = screen.getByRole('button', { name: 'Confirmar' });
+
+    await user.click(button);
+
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription('Resolva os avisos.');
+    expect(onClick).not.toHaveBeenCalled();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it('announces the status and takes custom labels', () => {
     render(
       <WizardActionBar

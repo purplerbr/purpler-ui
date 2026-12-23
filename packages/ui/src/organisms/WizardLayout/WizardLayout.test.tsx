@@ -66,6 +66,14 @@ describe('WizardLayout', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('passes the disabled state and its description to the primary action', () => {
+    setup({ primary: { onClick: vi.fn(), disabled: true, describedBy: 'why' } });
+    const button = screen.getByRole('button', { name: 'Concluir' });
+
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-describedby', 'why');
+  });
+
   it('takes the labels and the secondary action of the app', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();

@@ -20,7 +20,10 @@ const meta = {
     label: 'Ações do passo',
   },
   argTypes: {
-    primary: { control: 'object', description: 'Ação principal: label, onClick e loading' },
+    primary: {
+      control: 'object',
+      description: 'Ação principal: label, onClick, loading, disabled e describedBy',
+    },
     secondary: { control: 'object', description: 'Ação secundária, como “Salvar rascunho”' },
     status: { control: 'text', description: 'Nota discreta, anunciada quando muda' },
     backLabel: { control: 'text' },
@@ -39,6 +42,10 @@ export const Default: Story = {};
 
 export const Loading: Story = {
   args: { primary: { label: 'Publicar', onClick: fn(), loading: true } },
+};
+
+export const Disabled: Story = {
+  args: { primary: { label: 'Confirmar', onClick: fn(), disabled: true } },
 };
 
 export const FirstStep: Story = { args: { onBack: undefined as never } };
@@ -68,6 +75,10 @@ export const AllVariants: Story = {
       <WizardActionBar
         onBack={fn()}
         primary={{ label: 'Publicar', onClick: fn(), loading: true }}
+      />
+      <WizardActionBar
+        onBack={fn()}
+        primary={{ label: 'Confirmar', onClick: fn(), disabled: true }}
       />
       <WizardActionBar
         position="static"
