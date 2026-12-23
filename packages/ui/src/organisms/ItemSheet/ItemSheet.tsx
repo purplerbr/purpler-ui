@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../atoms/Button/Button';
 import { Text } from '../../atoms/Text/Text';
 import { Textarea } from '../../atoms/Textarea/Textarea';
@@ -78,12 +78,14 @@ export function ItemSheet({
   const content = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement>(null);
   const firstInvalid = groups.find((group) => errors?.[group.id])?.id;
-  const focusInvalid = () => {
-    content.current?.querySelector<HTMLElement>('[data-invalid] button:not(:disabled)')?.focus();
-  };
+  // Focus moves only after an add attempt, never while the buyer is choosing.
+  const attempted = useRef(false);
+  const [, setAttempts] = useState(0);
   useEffect(() => {
-    if (firstInvalid !== undefined) focusInvalid();
-  }, [firstInvalid]);
+    if (!attempted.current || firstInvalid === undefined) return;
+    attempted.current = false;
+    content.current?.querySelector<HTMLElement>('[data-invalid] button:not(:disabled)')?.focus();
+  });
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -127,6 +129,7 @@ export function ItemSheet({
               selected={selected[group.id] ?? []}
               error={errors?.[group.id]}
               onChange={(ids) => {
+                attempted.current = false;
                 onSelectedChange?.({ ...selected, [group.id]: ids });
               }}
             />
@@ -158,8 +161,9 @@ export function ItemSheet({
             className="flex-1"
             disabled={unavailableLabel !== undefined}
             onClick={() => {
+              attempted.current = true;
+              setAttempts((count) => count + 1);
               onAdd();
-              focusInvalid();
             }}
           >
             {unavailableLabel ?? `${addLabel} ${formatMoney(totalCents)}`}

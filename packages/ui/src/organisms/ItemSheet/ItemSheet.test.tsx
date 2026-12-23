@@ -138,6 +138,36 @@ describe('ItemSheet', () => {
     expect(screen.getByRole('radio', { name: 'rare' })).toHaveFocus();
   });
 
+  it('does not move the focus while the buyer fixes the groups', async () => {
+    function Validating() {
+      const [selected, setSelected] = useState<Record<string, readonly string[]>>({});
+      const [tried, setTried] = useState(false);
+      const missing = (id: string) => (tried && !selected[id]?.length ? 'Escolha.' : undefined);
+      return (
+        <ItemSheet
+          open
+          onOpenChange={vi.fn()}
+          item={{ name: 'X-Bacon', priceCents: 3290 }}
+          groups={GROUPS}
+          selected={selected}
+          onSelectedChange={setSelected}
+          errors={{ point: missing('point'), sauce: missing('sauce') }}
+          totalCents={3290}
+          onAdd={() => {
+            setTried(true);
+          }}
+        />
+      );
+    }
+    render(<Validating />);
+    await userEvent.click(screen.getByRole('button', { name: /^Adicionar R/ }));
+    expect(screen.getByRole('radio', { name: 'rare' })).toHaveFocus();
+
+    await userEvent.click(screen.getByRole('radio', { name: 'well' }));
+
+    expect(screen.getByRole('radio', { name: 'well' })).toHaveFocus();
+  });
+
   it('turns the button off when unavailable and drops the optional parts', async () => {
     await openSheet({
       item: { name: 'Água', priceCents: 400 },
