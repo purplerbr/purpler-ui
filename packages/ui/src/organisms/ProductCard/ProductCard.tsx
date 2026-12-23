@@ -129,7 +129,7 @@ function CardAction({
       'aria-label': `${chooseOptionLabel} de ${product.name}`,
       className: cn(
         buttonVariants({
-          variant: solidAction ? 'default' : 'outline',
+          variant: solidAction ? 'primary' : 'outline',
           size: stacked ? 'md' : 'sm',
         }),
         // Same slot as the cart button, above the stretched name link.
@@ -149,10 +149,10 @@ function CardAction({
         'relative px-3 wrap-normal',
         stacked ? 'mt-auto w-full' : HORIZONTAL_TARGET,
         // `centered`: a dashed label, like a stitched tag; a pill under the `full` radius.
-        centered && 'w-auto self-center px-5',
         centered &&
-          !solidAction &&
-          'border border-dashed border-accent-foreground bg-accent text-accent-foreground hover:bg-accent hover:underline'
+          (solidAction
+            ? 'w-auto self-center px-5'
+            : 'w-auto self-center border border-dashed border-accent-foreground bg-accent px-5 text-accent-foreground hover:bg-accent hover:underline')
       )}
       size={stacked ? 'md' : 'sm'}
       aria-describedby={describedBy}
