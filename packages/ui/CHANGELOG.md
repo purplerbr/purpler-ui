@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.47.0
+
+### Minor Changes
+
+- 72de60b: Add `CopyField`, `ConfirmDialog` and `LoadingBlock`; `PricingCard` takes `action` and `badge`, and `cta` is optional; `List` gains the `check`, `plus` and `minus` markers; `Stepper` gains the `responsive` variant.
+
 ## 0.46.1
 
 ### Patch Changes
