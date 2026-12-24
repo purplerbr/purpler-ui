@@ -31,6 +31,10 @@ export type StoreRadius = keyof typeof STORE_RADIUS;
 export const STORE_FONT_SIZES = { default: '100%', large: '112.5%', extraLarge: '125%' } as const;
 export type StoreFontSize = keyof typeof STORE_FONT_SIZES;
 
+/** Scale of the store name and of the product title, picked apart from the root font size. */
+export const STORE_TITLE_SIZES = { small: '0.75', default: '1', large: '1.25' } as const;
+export type StoreTitleSize = keyof typeof STORE_TITLE_SIZES;
+
 /** Curated list of the families a merchant can choose (all self-hosted in `fonts.css`). */
 export const STORE_FONTS = [
   'figtree',
@@ -68,6 +72,8 @@ export interface StoreThemeInput {
   radius?: StoreRadius | undefined;
   font?: StoreFont | undefined;
   fontSize?: StoreFontSize | undefined;
+  titleSize?: StoreTitleSize | undefined;
+  productTitleSize?: StoreTitleSize | undefined;
   /** Six-digit colors a preset takes literally in the light scheme, without the AA fit. */
   exact?: Partial<Record<SemanticToken, string>> | undefined;
   /** Six-digit colors picked by the merchant, taken literally in the light scheme over the preset. */
@@ -85,6 +91,9 @@ export interface StoreTheme {
   fontHeading: string;
   /** Root `font-size`; absent at the default size. */
   fontSize?: string | undefined;
+  /** Title scales; absent at the default size. */
+  titleScale?: string | undefined;
+  productTitleScale?: string | undefined;
   /** Light tokens taken literally from a preset or the merchant; the CSS renderer does not check their contrast. */
   exact?: readonly string[] | undefined;
 }
@@ -369,6 +378,15 @@ function customOverrides(base: StoreColors, colors: StoreCustomColors): TokenOve
   return out;
 }
 
+function titleScales(title: StoreTitleSize, product: StoreTitleSize) {
+  if (![title, product].every((size) => Object.hasOwn(STORE_TITLE_SIZES, size)))
+    throw new TypeError('Unknown store title size');
+  return {
+    ...(title !== 'default' && { titleScale: STORE_TITLE_SIZES[title] }),
+    ...(product !== 'default' && { productTitleScale: STORE_TITLE_SIZES[product] }),
+  };
+}
+
 /**
  * Derives every semantic token of a store from the merchant's choices; all pairs meet WCAG AA, except literal ones.
  * Colors are validated and normalized, so raw input never reaches the CSS.
@@ -382,6 +400,8 @@ export function buildStoreTheme({
   radius = 'lg',
   font = 'figtree',
   fontSize = 'default',
+  titleSize = 'default',
+  productTitleSize = 'default',
   exact = {},
   colors = {},
 }: StoreThemeInput): StoreTheme {
@@ -395,6 +415,7 @@ export function buildStoreTheme({
     throw new TypeError('Store accent surface must be a six-digit hex color');
   if (Object.values(exact).some((color) => parseHexColor(color) === null))
     throw new TypeError('Store exact colors must be six-digit hex colors');
+  const titles = titleScales(titleSize, productTitleSize);
   const brand = toOklch(primary);
   const highlight = accent === undefined ? brand : toOklch(accent);
   const surface = secondary === undefined ? brand : toOklch(secondary);
@@ -427,6 +448,7 @@ export function buildStoreTheme({
     fontBody: family,
     fontHeading: family,
     ...(fontSize !== 'default' && { fontSize: STORE_FONT_SIZES[fontSize] }),
+    ...titles,
     ...(literal.length > 0 && { exact: literal }),
   };
 }

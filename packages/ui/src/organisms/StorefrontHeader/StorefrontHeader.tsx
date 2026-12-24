@@ -614,6 +614,9 @@ interface StitchedBarsProps {
   subcategoriesLabel: string;
 }
 
+// Set by the store theme (`titleSize`); 1 when the merchant did not pick one.
+const STORE_NAME_SCALE = '[zoom:var(--store-title-scale,1)]';
+
 const STITCHED_PILL = cn(
   storefrontStitchedRingVariants(),
   'inline-flex min-w-0 px-3 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:px-7'
@@ -658,7 +661,7 @@ function StitchedBars(props: StitchedBarsProps) {
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:col-span-1 md:my-0 md:bg-transparent md:p-0',
             logoSrc
               ? 'md:col-start-1 xl:row-span-2 [&_img]:h-14 [&_img]:w-auto [&_img]:max-w-full [&_img]:object-contain md:[&_img]:h-28 xl:[&_img]:h-40'
-              : 'md:col-start-2 md:text-title-1',
+              : cn('md:col-start-2 md:text-title-1', STORE_NAME_SCALE),
             phoneLogo &&
               'max-md:my-1.5 max-md:rounded-md max-md:bg-transparent max-md:p-0 max-md:focus-visible:outline-primary-soft-foreground max-md:[&_img]:h-20'
           ),
@@ -676,7 +679,12 @@ function StitchedBars(props: StitchedBarsProps) {
         })}
         <div className="col-span-full row-start-2 flex items-center justify-center gap-1 md:contents">
           {logoSrc ? (
-            <p className="min-w-0 text-center font-display text-title-2 wrap-break-word md:col-start-2 md:row-start-1 md:text-title-1 xl:self-end">
+            <p
+              className={cn(
+                'min-w-0 text-center font-display text-title-2 wrap-break-word md:col-start-2 md:row-start-1 md:text-title-1 xl:self-end',
+                STORE_NAME_SCALE
+              )}
+            >
               {storeName}
             </p>
           ) : null}
@@ -844,9 +852,12 @@ function IllustratedBars(props: IllustratedBarsProps) {
           {props.search}
           {renderLink({
             href: props.homeHref,
-            className: storefrontIllustratedLogoVariants({
-              surface: props.patternImageSrc && !props.logoSrc ? 'pattern' : 'plain',
-            }),
+            className: cn(
+              storefrontIllustratedLogoVariants({
+                surface: props.patternImageSrc && !props.logoSrc ? 'pattern' : 'plain',
+              }),
+              !props.logoSrc && STORE_NAME_SCALE
+            ),
             children: props.logoSrc ? (
               <LogoImage
                 {...props.logoImage}
@@ -1144,7 +1155,7 @@ export function StorefrontHeader({
         />
         {renderLink({
           href: homeHref,
-          className: storefrontHomeLinkVariants({ variant }),
+          className: cn(storefrontHomeLinkVariants({ variant }), !logoSrc && STORE_NAME_SCALE),
           children: logoSrc ? (
             <LogoImage {...logoImage} src={logoSrc} alt={storeName} heightRem={[2.5, 3]} />
           ) : (

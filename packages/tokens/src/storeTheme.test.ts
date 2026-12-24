@@ -115,6 +115,20 @@ describe('STORE_THEME_PRESETS', () => {
     expect(() => renderStoreThemeCss({ ...theme, fontSize: '1%}body{' })).toThrow(TypeError);
   });
 
+  it('writes each title scale only away from the default, from the allowlist', () => {
+    const theme = buildStoreTheme({ primary: '#262626' });
+    expect(renderStoreThemeCss(theme)).not.toContain('title-scale');
+    const css = renderStoreThemeCss(
+      buildStoreTheme({ primary: '#262626', titleSize: 'small', productTitleSize: 'large' })
+    );
+    expect(css).toContain('--store-title-scale: 0.75;');
+    expect(css).toContain('--store-product-title-scale: 1.25;');
+    expect(() => buildStoreTheme({ primary: '#262626', titleSize: 'huge' as 'large' })).toThrow(
+      'Unknown store title size'
+    );
+    expect(() => renderStoreThemeCss({ ...theme, titleScale: '1}body{' })).toThrow(TypeError);
+  });
+
   it('uses the exact Algodão accent while preserving the rest of the palette', () => {
     const preset = STORE_THEME_PRESETS.find(({ id }) => id === 'algodao');
     if (preset === undefined) throw new Error('Algodão preset is missing');

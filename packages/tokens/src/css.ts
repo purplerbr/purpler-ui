@@ -15,7 +15,13 @@ import {
 } from './semantic';
 import { shadow, type ShadowStep } from './shadow';
 import { spacing } from './spacing';
-import { STORE_FONT_SIZES, STORE_FONTS, STORE_RADIUS, type StoreTheme } from './storeTheme';
+import {
+  STORE_FONT_SIZES,
+  STORE_FONTS,
+  STORE_RADIUS,
+  STORE_TITLE_SIZES,
+  type StoreTheme,
+} from './storeTheme';
 import { typography } from './typography';
 
 type Declarations = Readonly<Record<string, string>>;
@@ -151,6 +157,19 @@ const ALLOWED_RADII = new Set<string>(
 const ALLOWED_FONTS = new Set<string>(STORE_FONTS.map(fontStack));
 const ALLOWED_FONT_SIZES = new Set<string>(Object.values(STORE_FONT_SIZES));
 
+const ALLOWED_TITLE_SCALES = new Set<string>(Object.values(STORE_TITLE_SIZES));
+
+function titleVariables({ titleScale, productTitleScale }: StoreTheme): Record<string, string> {
+  const scales = Object.entries({
+    '--store-title-scale': titleScale,
+    '--store-product-title-scale': productTitleScale,
+  }).filter((entry): entry is [string, string] => entry[1] !== undefined);
+  if (!scales.every(([, scale]) => isOneOf(ALLOWED_TITLE_SCALES, scale))) {
+    throw new TypeError('Store theme title scale is not one of STORE_TITLE_SIZES');
+  }
+  return Object.fromEntries(scales);
+}
+
 type ColorSnapshot = Readonly<Record<SemanticToken, string>>;
 
 const COLORS_ERROR = 'Store theme colors must be values built by buildStoreTheme';
@@ -190,6 +209,7 @@ const isOneOf = (allowed: ReadonlySet<string>, value: unknown): value is string 
 export function renderStoreThemeCss(theme: StoreTheme): string {
   // Every field is read once and only the copies are validated and written.
   const { radius: base, buttonRadius, fontBody, fontHeading, fontSize } = theme;
+  const titles = titleVariables(theme);
   const light = snapshotColors(theme.light);
   const dark = snapshotColors(theme.dark);
   if (!isOneOf(ALLOWED_RADII, base) || !isOneOf(ALLOWED_RADII, buttonRadius)) {
@@ -216,6 +236,7 @@ export function renderStoreThemeCss(theme: StoreTheme): string {
     '--font-heading': fontHeading,
     ...(fontSize !== undefined &&
       fontSize !== STORE_FONT_SIZES.default && { 'font-size': fontSize }),
+    ...titles,
   };
   return `${block(':root', lightBlock)}${block(
     DARK_SELECTOR,
