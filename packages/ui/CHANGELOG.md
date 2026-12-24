@@ -1,5 +1,27 @@
 # @purplerbr/ui
 
+## 0.52.0
+
+### Minor Changes
+
+- 710f8d7: `DashboardLayout` ganha `collapsed` e `onCollapsedChange`: a partir de `lg`, o menu lateral pode ficar só com ícones, com dica no hover e no foco. A variável CSS `--dashboard-sidebar-width` informa a largura do menu (0 abaixo de `lg`), para barras fixas da página.
+  
+  `Logo` ganha `symbol` (só o símbolo) e `TooltipTrigger` ganha `action`, para gatilhos com ação própria, em que o toque não pode ser cancelado.
+  
+  No `WizardLayout` em edição, o menu de passos passa a ter largura fixa e o conteúdo ocupa o resto.
+- 710f8d7: - `StorefrontHeader` (`stitched`): `secondaryLogoSrc` e `secondaryLogoImage` mostram outro logo na faixa do celular, sem a pílula branca.
+  - `StorefrontHeader`: `buttonStitching={false}` deixa sólidas as etiquetas dos atalhos (`illustrated`); `headerStitching={false}` esconde a costura (`illustrated` e `stitched`). Padrão ligado.
+  - `StorefrontFooter` (`wave` em `primary-soft`): `logoOnSurface` tira a pílula branca do logo.
+  - `ColorField` e `Switch`: novos componentes.
+  - Tema de loja: `fontSize` (`default`, `large`, `extraLarge`) e `STORE_FONT_SIZES`.
+  - Tema de loja: `colors` (cores próprias do lojista, só no claro, sem bloqueio por contraste), `STORE_COLOR_TOKENS` e `storeColorWarnings()`.
+- 710f8d7: Add `solidAction` to ProductCard and ProductShowcase: a solid primary button in the `centered` layout.
+
+### Patch Changes
+
+- Updated dependencies [710f8d7]
+  - @purplerbr/tokens@0.8.0
+
 ## 0.51.0
 
 ### Minor Changes
