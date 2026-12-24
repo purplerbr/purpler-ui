@@ -1,5 +1,16 @@
 # @purplerbr/ui
 
+## 0.53.0
+
+### Minor Changes
+
+- 402ce96: Store theme: `titleSize` and `productTitleSize` scale the store name and the product title apart from the root font size.
+
+### Patch Changes
+
+- Updated dependencies [402ce96]
+  - @purplerbr/tokens@0.9.0
+
 ## 0.52.0
 
 ### Minor Changes
