@@ -561,6 +561,37 @@ describe('StorefrontHeader', () => {
     expect(screen.getByText('Ateliê Fio de Seda', { selector: 'p' })).toBeInTheDocument();
   });
 
+  it('stitched swaps the logo below md through a picture source and drops the pill', () => {
+    const { container } = render(
+      <StorefrontHeader
+        {...STITCHED}
+        secondaryLogoSrc="/claro.webp"
+        secondaryLogoImage={{ logoSrcSet: '/claro-320.webp 320w', logoWidth: 100, logoHeight: 100 }}
+      />
+    );
+
+    const source = container.querySelector('picture > source');
+    expect(source).toHaveAttribute('media', '(max-width: 47.999rem)');
+    expect(source).toHaveAttribute('srcset', '/claro-320.webp 320w');
+    expect(source).toHaveAttribute('sizes', '5rem');
+    const home = screen.getByRole('link', { name: 'Ateliê Fio de Seda' });
+    expect(home.querySelector('img')).toHaveAttribute('src', '/logo.webp');
+    expect(home).toHaveClass('max-md:bg-transparent', 'max-md:p-0');
+  });
+
+  it('stitched uses the secondary file alone and ignores an unsafe one', () => {
+    const { container, rerender } = render(
+      <StorefrontHeader {...STITCHED} secondaryLogoSrc="/claro.webp" />
+    );
+    expect(container.querySelector('source')).toHaveAttribute('srcset', '/claro.webp');
+
+    rerender(<StorefrontHeader {...STITCHED} secondaryLogoSrc="javascript:alert(1)" />);
+    expect(container.querySelector('source')).toBeNull();
+
+    rerender(<StorefrontHeader {...STITCHED} />);
+    expect(container.querySelector('picture')).toBeNull();
+  });
+
   it('stitched keeps the e-mail from adding headers to the mailto link', () => {
     render(<StorefrontHeader {...STITCHED} contactEmail="a@b.example?bcc=c@d.example" />);
 
@@ -731,5 +762,37 @@ describe('StorefrontHeader', () => {
     await user.click(arrow as HTMLElement);
     await user.click(within(item).getByRole('link', { name: 'Bichinhos' }));
     expect(sheet).not.toHaveAttribute('open');
+  });
+});
+
+describe('StorefrontHeader stitching', () => {
+  const markup = (props: Partial<StorefrontHeaderProps>) =>
+    renderToString(<StorefrontHeader {...PROPS} shortcuts={SHORTCUTS} {...props} />).replace(
+      /_R_\w*_/g,
+      'id'
+    );
+
+  it.each(STOREFRONT_HEADER_VARIANTS)('keeps the %s markup unless turned off', (variant) => {
+    const initial = markup({ variant });
+
+    expect(markup({ variant, buttonStitching: true, headerStitching: true })).toBe(initial);
+    expect(initial).not.toContain('border-transparent');
+  });
+
+  it.each(['illustrated', 'stitched'] as const)('hides the seams of %s', (variant) => {
+    const html = markup({ variant, headerStitching: false });
+    const seams = html.match(/class="[^"]*border-dotted[^"]*"/g) ?? [];
+
+    expect(seams.length).toBeGreaterThan(0);
+    expect(seams.every((seam) => seam.includes('border-transparent'))).toBe(true);
+  });
+
+  it('makes only the illustrated shortcut labels solid', () => {
+    const html = markup({ variant: 'illustrated', buttonStitching: false });
+    const labels = html.match(/class="[^"]*border-dashed[^"]*"/g) ?? [];
+
+    expect(labels).toHaveLength(3);
+    expect(labels.every((label) => label.includes('border-transparent'))).toBe(true);
+    expect(html.match(/border-transparent/g)).toHaveLength(3);
   });
 });

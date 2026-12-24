@@ -126,6 +126,15 @@ const meta = {
     },
     storeName: { control: 'text', description: 'Nome da loja; vira o texto alternativo do logo' },
     logoSrc: { control: 'text', description: 'Logo da loja; sem ele, o nome aparece em texto' },
+    secondaryLogoSrc: {
+      control: 'text',
+      description:
+        '`stitched`: logo da faixa no celular, sem a pílula branca; precisa de `logoSrc`',
+    },
+    secondaryLogoImage: {
+      control: 'object',
+      description: '`logoSrcSet`, `logoWidth`, `logoHeight` e `logoSizes` do `secondaryLogoSrc`',
+    },
     logoSrcSet: {
       control: 'text',
       description:
@@ -173,6 +182,14 @@ const meta = {
       options: STOREFRONT_HEADER_SURFACES,
       description: '`illustrated`: cor do fundo atrás do logo, embaixo do ladrilho quando houver',
     },
+    buttonStitching: {
+      control: 'boolean',
+      description: 'Ilustrado: etiquetas dos atalhos com tracejado (padrão) ou sólidas',
+    },
+    headerStitching: {
+      control: 'boolean',
+      description: 'Ilustrado e costurado: linha pontilhada da faixa do menu',
+    },
     shortcuts: {
       control: 'object',
       description: '`illustrated`: até 3 botões com foto `{ href, label, imageSrc }`',
@@ -209,6 +226,26 @@ export const StitchedPhone: Story = {
   args: STITCHED,
   parameters: PHONE_360,
   globals: { viewport: { value: 'phone360', isRotated: false } },
+};
+
+// A light logo for the phone band; `md` and up keep the main one on the page background.
+export const StitchedSecondaryLogo: Story = {
+  args: { ...STITCHED, secondaryLogoSrc: art(palette.brand[500].hex) },
+  globals: { store: 'coruja' },
+};
+
+export const StitchedSecondaryLogoPhone: Story = {
+  ...StitchedSecondaryLogo,
+  parameters: PHONE_360,
+  globals: { store: 'coruja', viewport: { value: 'phone360', isRotated: false } },
+};
+
+export const StitchedWithoutStitching: Story = {
+  args: { ...STITCHED, headerStitching: false },
+};
+
+export const IllustratedWithoutStitching: Story = {
+  args: { ...ILLUSTRATED, headerStitching: false, buttonStitching: false },
 };
 
 // No mascot, e-mail, profiles, sign-up or logo, and a signed-in buyer.

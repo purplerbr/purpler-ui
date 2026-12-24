@@ -29,6 +29,8 @@ export type ProductShowcaseProps = Omit<ComponentProps<'section'>, 'title'> & {
   soldOutLabel?: string | undefined;
   addToCartLabel?: string | undefined;
   chooseOptionLabel?: string | undefined;
+  /** `centered` only: a solid primary button instead of the dashed label. */
+  solidAction?: boolean | undefined;
   /** First N photos load at once; use it when the showcase is above the fold. The rest stay lazy. */
   priorityCount?: number;
 };
@@ -66,6 +68,7 @@ export function ProductShowcase({
   soldOutLabel,
   addToCartLabel,
   chooseOptionLabel,
+  solidAction,
   priorityCount = 0,
   ...props
 }: ProductShowcaseProps) {
@@ -123,6 +126,7 @@ export function ProductShowcase({
               soldOutLabel={soldOutLabel}
               addToCartLabel={addToCartLabel}
               chooseOptionLabel={chooseOptionLabel}
+              solidAction={solidAction}
             />
           </li>
         ))}

@@ -7,7 +7,7 @@ export const logoVariants = cva('w-auto shrink-0', {
     // `credit`: the light logo in both modes, for the fixed white band of the store footer.
     tone: {
       brand: '',
-      credit: '[&>path:first-child]:fill-credit-mark [&>path:last-child]:fill-credit-foreground',
+      credit: '[&>path:first-child]:fill-credit-mark [&>path:nth-child(2)]:fill-credit-foreground',
     },
   },
   defaultVariants: { size: 'md', tone: 'brand' },

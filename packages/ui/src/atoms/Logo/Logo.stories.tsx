@@ -17,6 +17,7 @@ const meta = {
       description:
         'Cores do logo. `credit` mantém o logo claro também no modo escuro, para a faixa branca do “Feito com Purpler”',
     },
+    symbol: { control: 'boolean', description: 'Só o símbolo, sem o nome' },
     'aria-label': {
       control: 'text',
       description:
@@ -42,6 +43,8 @@ export const Small: Story = { args: { size: 'sm' } };
 
 export const Large: Story = { args: { size: 'lg' } };
 
+export const SymbolOnly: Story = { args: { symbol: true } };
+
 export const Credit: Story = {
   args: { tone: 'credit' },
   decorators: [
@@ -60,6 +63,7 @@ export const AllVariants: Story = {
       {SIZES.map((size) => (
         <Logo key={size} size={size} />
       ))}
+      <Logo symbol />
       <div className="bg-credit-surface p-4">
         <Logo tone="credit" />
       </div>

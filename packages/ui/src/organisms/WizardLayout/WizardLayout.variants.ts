@@ -4,13 +4,15 @@ import { cva } from 'class-variance-authority';
 export const wizardLayoutVariants = cva('flex flex-col gap-6 pb-24');
 
 export const wizardLayoutBodyVariants = cva('', {
-  variants: { editing: { true: 'grid gap-6 md:grid-cols-4', false: 'contents' } },
+  variants: {
+    editing: { true: 'grid gap-6 md:grid-cols-[--spacing(56)_minmax(0,1fr)]', false: 'contents' },
+  },
   defaultVariants: { editing: false },
 });
 
-export const wizardLayoutMenuVariants = cva('flex flex-wrap gap-1 md:col-span-1 md:flex-col');
+export const wizardLayoutMenuVariants = cva('flex flex-wrap gap-1 md:flex-col');
 
 export const wizardLayoutContentVariants = cva('', {
-  variants: { editing: { true: 'min-w-0 md:col-span-3', false: '' } },
+  variants: { editing: { true: 'min-w-0', false: '' } },
   defaultVariants: { editing: false },
 });

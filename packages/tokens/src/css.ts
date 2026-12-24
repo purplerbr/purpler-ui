@@ -15,7 +15,7 @@ import {
 } from './semantic';
 import { shadow, type ShadowStep } from './shadow';
 import { spacing } from './spacing';
-import { STORE_FONTS, STORE_RADIUS, type StoreTheme } from './storeTheme';
+import { STORE_FONT_SIZES, STORE_FONTS, STORE_RADIUS, type StoreTheme } from './storeTheme';
 import { typography } from './typography';
 
 type Declarations = Readonly<Record<string, string>>;
@@ -149,6 +149,7 @@ const ALLOWED_RADII = new Set<string>(
   Object.values(STORE_RADIUS).flatMap((r) => [r.base, r.button])
 );
 const ALLOWED_FONTS = new Set<string>(STORE_FONTS.map(fontStack));
+const ALLOWED_FONT_SIZES = new Set<string>(Object.values(STORE_FONT_SIZES));
 
 type ColorSnapshot = Readonly<Record<SemanticToken, string>>;
 
@@ -185,10 +186,10 @@ function failingPairs(
 const isOneOf = (allowed: ReadonlySet<string>, value: unknown): value is string =>
   typeof value === 'string' && allowed.has(value);
 
-/** CSS for a `<style>` tag over `tokens.css`; rejects foreign values and, outside a preset's exact colors, pairs below WCAG AA. */
+/** CSS for a `<style>` tag over `tokens.css`; rejects foreign values and, outside literal colors, pairs below WCAG AA. */
 export function renderStoreThemeCss(theme: StoreTheme): string {
   // Every field is read once and only the copies are validated and written.
-  const { radius: base, buttonRadius, fontBody, fontHeading } = theme;
+  const { radius: base, buttonRadius, fontBody, fontHeading, fontSize } = theme;
   const light = snapshotColors(theme.light);
   const dark = snapshotColors(theme.dark);
   if (!isOneOf(ALLOWED_RADII, base) || !isOneOf(ALLOWED_RADII, buttonRadius)) {
@@ -196,6 +197,9 @@ export function renderStoreThemeCss(theme: StoreTheme): string {
   }
   if (!isOneOf(ALLOWED_FONTS, fontBody) || !isOneOf(ALLOWED_FONTS, fontHeading)) {
     throw new TypeError('Store theme font is not one of STORE_FONTS');
+  }
+  if (fontSize !== undefined && !isOneOf(ALLOWED_FONT_SIZES, fontSize)) {
+    throw new TypeError('Store theme font size is not one of STORE_FONT_SIZES');
   }
   const failing = [
     ...failingPairs('light', light, new Set(theme.exact)),
@@ -210,6 +214,8 @@ export function renderStoreThemeCss(theme: StoreTheme): string {
     '--button-radius': buttonRadius,
     '--font-body': fontBody,
     '--font-heading': fontHeading,
+    ...(fontSize !== undefined &&
+      fontSize !== STORE_FONT_SIZES.default && { 'font-size': fontSize }),
   };
   return `${block(':root', lightBlock)}${block(
     DARK_SELECTOR,

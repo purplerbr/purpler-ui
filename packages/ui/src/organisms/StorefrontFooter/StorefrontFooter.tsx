@@ -31,6 +31,8 @@ export type StorefrontFooterProps = ComponentProps<'footer'> &
     surface?: 'secondary' | 'primary-soft';
     storeName: string;
     logoSrc?: string;
+    /** `wave` on `primary-soft`: the logo reads on the band itself, so it gets no white pill. */
+    logoOnSurface?: boolean | undefined;
     homeHref: string;
     /** Store pages, such as "Páginas" and "Ajuda"; `centered` and `minimal` show the links in one row. */
     columns: readonly StorefrontFooterColumn[];
@@ -211,6 +213,7 @@ export function StorefrontFooter({
   logoWidth,
   logoHeight,
   logoSizes,
+  logoOnSurface = false,
   homeHref,
   columns,
   socialLinks = [],
@@ -263,7 +266,7 @@ export function StorefrontFooter({
               tiktokHref,
               whatsappHref,
             }}
-            logoDisc={surface === 'primary-soft'}
+            logoDisc={surface === 'primary-soft' && !logoOnSurface}
           />
           {note ? (
             <p className="bg-accent px-4 py-2 text-center text-small text-accent-foreground uppercase">
