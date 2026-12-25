@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.53.1
+
+### Patch Changes
+
+- 38af5f4: TabsList no longer drags vertically on touch screens.
+
 ## 0.53.0
 
 ### Minor Changes
