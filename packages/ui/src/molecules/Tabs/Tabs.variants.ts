@@ -2,13 +2,13 @@ import { cva } from 'class-variance-authority';
 
 export const tabsVariants = cva('w-full font-sans text-foreground');
 
-// Scrolls sideways on narrow screens; the scrollbar is hidden, the tabs stay reachable by keyboard.
+// Sideways scroll only: the divider is an inset shadow, so no trigger overflows it by a pixel.
 export const tabsListVariants = cva(
-  'flex w-full items-center gap-1 overflow-x-auto border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+  'flex w-full items-center gap-1 overflow-x-auto overflow-y-hidden inset-shadow-[0_-1px_0_0] inset-shadow-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 );
 
 export const tabsTriggerVariants = cva([
-  'relative -mb-px inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap',
+  'relative inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap',
   // Square bottom: a rounded border-b curves into a "smile" under the label.
   'rounded-t-sm rounded-b-none border-b-2 border-transparent px-3 text-small font-semibold text-muted-foreground',
   'transition-colors motion-reduce:transition-none hover:text-foreground',
