@@ -83,6 +83,7 @@ export const AllVariants: Story = {
   render: (args) => (
     <div className="flex flex-wrap gap-3">
       <Demo {...args} trigger="Com grupos" />
+      <Demo {...args} trigger="A partir de" item={{ ...args.item, priceFrom: true }} />
       <Demo {...args} trigger="Loja fechada" unavailableLabel="Fechado agora" />
       <Demo {...args} trigger="Com erro" errors={{ point: 'Escolha o ponto da carne.' }} />
     </div>

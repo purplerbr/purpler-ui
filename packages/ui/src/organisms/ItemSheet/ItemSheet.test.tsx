@@ -182,6 +182,16 @@ describe('ItemSheet', () => {
     expect(screen.queryByRole('button', { name: /Aumentar/ })).not.toBeInTheDocument();
   });
 
+  it('writes “A partir de” before the price only with priceFrom', () => {
+    const props = { open: true, onOpenChange: vi.fn(), onAdd: vi.fn(), totalCents: 400 };
+    const item = { name: 'Água', priceCents: 400 };
+    const { rerender } = render(<ItemSheet {...props} item={item} />);
+    expect(screen.queryByText('A partir de')).not.toBeInTheDocument();
+
+    rerender(<ItemSheet {...props} item={{ ...item, priceFrom: true }} />);
+    expect(screen.getByText('A partir de')).toBeInTheDocument();
+  });
+
   it('closes on Escape and gives the focus back to the opener', async () => {
     await openSheet();
     await userEvent.keyboard('{Escape}');
