@@ -47,6 +47,8 @@ export interface ProductCardProduct {
   href: string;
   /** Subscription period, such as `mês` or `3 meses`: “A partir de R$ X/mês”, no offer, no cart button. */
   pricePeriod?: string | undefined;
+  /** Variants differ in price and `priceCents` is the lowest: “A partir de R$ X”, without the offer. */
+  priceFrom?: boolean | undefined;
   /** Out of stock: shows the sold-out tag, no offer seal and no cart button; the link still opens the product. */
   soldOut?: boolean | undefined;
   /** Has options (size, color…): the card shows “Escolher opção”, a link to the product, in place of the cart button. */
@@ -79,12 +81,15 @@ export type ProductCardProps = Omit<ComponentProps<'article'>, 'children'> &
     nowLabel?: string;
     /** Shown instead of the price when the product costs nothing. */
     freeLabel?: string;
-    /** Read before the price of a product with `pricePeriod`. */
+    /** Read before the price of a product with `pricePeriod` or `priceFrom`. */
     fromLabel?: string;
   };
 
-function formatPrice({ priceCents, pricePeriod }: ProductCardProduct, freeLabel: string) {
-  if (!pricePeriod) return priceCents === 0 ? freeLabel : formatMoney(priceCents);
+function formatPrice(
+  { priceCents, pricePeriod, priceFrom }: ProductCardProduct,
+  freeLabel: string
+) {
+  if (!pricePeriod) return priceCents === 0 && !priceFrom ? freeLabel : formatMoney(priceCents);
   // In a narrow card the period moves to the next line whole, instead of splitting “3 meses”.
   return (
     <>
@@ -216,8 +221,9 @@ export function ProductCard({
   const nameId = useId();
   const { compareAtPriceCents: was, priceCents, pricePeriod } = product;
   const soldOut = product.soldOut === true;
-  const onSale =
-    !soldOut && !pricePeriod && priceCents > 0 && was !== undefined && was > priceCents;
+  // The old price belongs to one variant, so it is never struck beside a “from” price.
+  const fromPrice = Boolean(pricePeriod) || product.priceFrom === true;
+  const onSale = !soldOut && !fromPrice && priceCents > 0 && was !== undefined && was > priceCents;
   const centered = layout === 'centered';
   const stacked = layout !== 'horizontal';
   const addToCart = pricePeriod || soldOut ? undefined : onAddToCart;
@@ -265,9 +271,7 @@ export function ProductCard({
               <span className="sr-only">{nowLabel}</span>
             </>
           ) : null}
-          {pricePeriod ? (
-            <span className="text-small text-muted-foreground">{fromLabel}</span>
-          ) : null}
+          {fromPrice ? <span className="text-small text-muted-foreground">{fromLabel}</span> : null}
           <span className={`${centered ? 'text-title-3' : 'text-body-lg'} font-bold text-primary`}>
             {formatPrice(product, freeLabel)}
           </span>

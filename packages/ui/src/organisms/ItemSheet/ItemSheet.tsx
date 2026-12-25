@@ -19,6 +19,8 @@ import { ItemSheetGroup, type ItemSheetOptionGroup } from './ItemSheetGroup';
 export interface ItemSheetItem {
   name: string;
   priceCents: number;
+  /** `priceCents` is the lowest of the variants: “A partir de” goes before it. */
+  priceFrom?: boolean | undefined;
   description?: string | undefined;
   imageSrc?: string | undefined;
   imageSrcSet?: string | undefined;
@@ -50,6 +52,8 @@ export type ItemSheetProps = {
   /** Such as “Fechado agora”: turns the button off and takes its text. */
   unavailableLabel?: string | undefined;
   closeLabel?: string;
+  /** Read before the price of an item with `priceFrom`. */
+  fromLabel?: string;
 };
 
 const NO_GROUPS: readonly ItemSheetOptionGroup[] = [];
@@ -74,6 +78,7 @@ export function ItemSheet({
   addLabel = 'Adicionar',
   unavailableLabel,
   closeLabel,
+  fromLabel = 'A partir de',
 }: ItemSheetProps) {
   const content = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement>(null);
@@ -118,6 +123,9 @@ export function ItemSheet({
           <SheetTitle>{item.name}</SheetTitle>
           {item.description ? <SheetDescription>{item.description}</SheetDescription> : null}
           <Text as="p" className="font-bold text-primary">
+            {item.priceFrom ? (
+              <span className="text-small font-normal text-muted-foreground">{fromLabel} </span>
+            ) : null}
             {formatMoney(item.priceCents)}
           </Text>
         </SheetHeader>

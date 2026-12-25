@@ -75,6 +75,24 @@ describe('ProductCard', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('priceFrom shows “A partir de” without the offer, keeping the cart button', () => {
+    render(<ProductCard product={{ ...PRODUCT, priceFrom: true }} onAddToCart={vi.fn()} />);
+
+    expect(screen.getByRole('article').querySelector('p')?.textContent).toBe(
+      `A partir deR$${NBSP}14,90`
+    );
+    expect(screen.queryByText('Oferta!')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Adicionar ao carrinho' })).toBeInTheDocument();
+  });
+
+  it('priceFrom writes a zero lowest price as money, never “A partir de Grátis”', () => {
+    render(<ProductCard product={{ ...FULL_PRICE, priceCents: 0, priceFrom: true }} />);
+
+    expect(screen.getByRole('article').querySelector('p')?.textContent).toBe(
+      `A partir deR$${NBSP}0,00`
+    );
+  });
+
   it('gives the photo the pipeline widths and leaves its name to the link', () => {
     render(<ProductCard product={PRODUCT} />);
     const img = screen.getByRole('article').querySelector('img');
