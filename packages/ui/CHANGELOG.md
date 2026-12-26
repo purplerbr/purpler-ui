@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.54.0
+
+### Minor Changes
+
+- 9a22076: ProductCard and ItemSheet accept `priceFrom`: "A partir de" before the lowest variant price.
+
 ## 0.53.1
 
 ### Patch Changes
