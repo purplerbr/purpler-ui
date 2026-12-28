@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.54.1
+
+### Patch Changes
+
+- 149bdd8: StoreBanner: the carousel arrows hide below md, where they covered the banner art.
+
 ## 0.54.0
 
 ### Minor Changes
