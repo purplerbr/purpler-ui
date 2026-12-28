@@ -37,10 +37,10 @@ export const storeBannerLinkVariants = cva(
 );
 
 // Arrows sit on the image as background chips: the icon takes the AA pair background × foreground.
-// Without JS (scripting: none) they hide and the track scrolls by swipe, wheel or keyboard.
+// Hidden below md, where they cover the art, and without JS; swipe still moves the track.
 export const storeBannerArrowVariants = cva([
   'absolute top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full',
-  'border border-border bg-background text-foreground shadow-md noscript:hidden',
+  'border border-border bg-background text-foreground shadow-md max-md:hidden noscript:hidden',
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
   'disabled:pointer-events-none disabled:opacity-50',
 ]);
