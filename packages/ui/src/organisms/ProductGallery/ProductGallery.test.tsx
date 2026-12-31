@@ -770,3 +770,42 @@ describe('ProductGallery accessibility', () => {
     expect(await axe(document.body)).toHaveNoViolations();
   });
 });
+
+describe('ProductGallery variants', () => {
+  it('swaps the thumbnails for one dot per photo', async () => {
+    const user = userEvent.setup();
+    const { container } = renderGallery(gallery(7, { variant: 'dots' }));
+
+    const dots = screen.getAllByRole('link', { name: /^Ver foto \d/ });
+    expect(dots).toHaveLength(7);
+    expect(container.querySelector('img[data-kind="thumb"]')).toBeNull();
+    await user.click(screen.getByRole('link', { name: /^Ver foto 3/ }));
+    expect(scrollTo).toHaveBeenCalled();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('keeps every mosaic photo reachable and opens the hidden ones', async () => {
+    const user = userEvent.setup();
+    const { container } = renderGallery(gallery(5, { variant: 'mosaic' }));
+
+    expect(container.querySelectorAll('a[data-gallery-link][tabindex="-1"]')).toHaveLength(0);
+    expect(container.querySelector('img[data-kind="thumb"]')).toBeNull();
+    await user.click(screen.getByRole('button', { name: /5 fotos/ }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('shows the grid as plain tiles, without carousel or thumbnails', async () => {
+    const { container } = renderGallery(gallery(4, { variant: 'grid' }));
+
+    expect(container.querySelector('[aria-roledescription]')).toBeNull();
+    expect(screen.queryByRole('link', { name: /^Ver foto \d/ })).not.toBeInTheDocument();
+    expect(container.querySelectorAll('a[data-gallery-link]')).toHaveLength(4);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('keeps the thumbnails in the rail', () => {
+    const { container } = renderGallery(gallery(3, { variant: 'rail' }));
+
+    expect(container.querySelectorAll('img[data-kind="thumb"]')).toHaveLength(3);
+  });
+});

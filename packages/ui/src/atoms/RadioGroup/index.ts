@@ -7,6 +7,7 @@ export {
   radioGroupItemVariants,
   radioGroupLabelVariants,
   radioGroupLockLinkVariants,
+  radioGroupMediaVariants,
   radioGroupTextVariants,
   radioGroupVariants,
 } from './RadioGroup.variants';

@@ -67,6 +67,12 @@ const meta = {
     placeholderSrc: PLACEHOLDER,
   },
   argTypes: {
+    variant: {
+      control: 'select',
+      options: ['default', 'mosaic', 'dots', 'rail', 'grid'],
+      description:
+        '`mosaic`: fotos grandes; `dots`: pontos no lugar das miniaturas; `rail`: miniaturas à esquerda; `grid`: todas as fotos abrindo o visualizador',
+    },
     name: { control: 'text', description: 'Nome do produto: nomeia a galeria e é o alt da capa' },
     images: {
       control: 'object',
@@ -148,4 +154,19 @@ export const AllVariants: Story = {
     </div>
   ),
   parameters: { layout: 'padded' },
+};
+
+export const Variants: Story = {
+  render: (args) => (
+    <div className="grid gap-8">
+      {(['mosaic', 'dots', 'rail', 'grid'] as const).map((variant) => (
+        <ProductGallery
+          key={variant}
+          {...args}
+          variant={variant}
+          name={`${args.name} ${variant}`}
+        />
+      ))}
+    </div>
+  ),
 };

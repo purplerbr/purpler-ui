@@ -84,4 +84,6 @@ export const radioGroupLabelVariants = cva('cursor-pointer after:absolute after:
 
 export const radioGroupDescriptionVariants = cva('text-small text-muted-foreground');
 
+export const radioGroupMediaVariants = cva('col-span-full mb-3');
+
 export type RadioGroupVariants = VariantProps<typeof radioGroupVariants>;

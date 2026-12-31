@@ -1,5 +1,6 @@
 import { palette } from '@purplerbr/tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button } from '../../atoms/Button/Button';
 import { ClubProductList, type ClubProductListItem } from './ClubProductList';
 
 // Stand-in photo drawn from the palette; fictional products, since this Storybook is public.
@@ -7,8 +8,21 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><defs><li
 const imageSrc = `data:image/svg+xml,${encodeURIComponent(svg)}`;
 
 const PRODUCTS: ClubProductListItem[] = [
-  { id: '1', name: 'Matriz Ursinho com Balões', typeLabel: 'Digital', imageSrc },
-  { id: '2', name: 'Curso de Matriz do Zero', typeLabel: 'Curso', imageSrc },
+  {
+    id: '1',
+    name: 'Matriz Ursinho com Balões',
+    typeLabel: 'Digital',
+    description: 'Três tamanhos, nos formatos mais usados.',
+    imageSrc,
+  },
+  {
+    id: '2',
+    name: 'Curso de Matriz do Zero',
+    typeLabel: 'Curso',
+    description: 'Do primeiro traço à peça bordada.',
+    detail: '12 aulas',
+    imageSrc,
+  },
   { id: '3', name: 'Kit de Moldes Exclusivos da Estação', typeLabel: 'Digital', imageSrc },
 ];
 
@@ -20,15 +34,17 @@ const meta = {
   argTypes: {
     products: {
       control: 'object',
-      description: '`{ id, name, typeLabel, imageSrc, imageSrcSet? }`; o tipo já vem em pt-BR',
+      description:
+        '`{ id, name, typeLabel, description?, detail?, imageSrc, imageSrcSet?, action? }`; textos em pt-BR',
     },
     label: { control: 'text', description: 'Nome da lista para leitores de tela' },
+    variant: { control: 'select', options: ['list', 'grid'] },
   },
   parameters: {
     docs: {
       description: {
         component:
-          'Produtos vinculados a um plano do clube, na página de detalhe do plano: miniatura, nome e tipo, sem galeria.',
+          'Produtos vinculados a um plano do clube, na página de detalhe do plano: miniatura, nome, tipo, descrição curta e número de aulas, sem galeria.',
       },
     },
   },
@@ -54,6 +70,15 @@ export const AllVariants: Story = {
     <div className="grid gap-6">
       <ClubProductList {...args} />
       <ClubProductList {...args} products={PRODUCTS.slice(0, 1)} label="Um produto" />
+      <ClubProductList
+        {...args}
+        variant="grid"
+        label="Seu conteúdo"
+        products={PRODUCTS.map((product) => ({
+          ...product,
+          action: <Button variant="outline">Baixar PDF</Button>,
+        }))}
+      />
     </div>
   ),
 };
