@@ -1,5 +1,11 @@
 # @purplerbr/ui
 
+## 0.55.1
+
+### Patch Changes
+
+- 9d82f9c: RichTextEditor: the focus ring goes around the whole box, and inserting a table is told apart from editing one.
+
 ## 0.55.0
 
 ### Minor Changes
