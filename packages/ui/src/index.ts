@@ -504,3 +504,11 @@ export { Switch, switchFieldVariants, switchThumbVariants, switchVariants } from
 export type { SwitchProps } from './atoms/Switch';
 export { ColorField, colorFieldSwatchVariants, colorFieldVariants } from './molecules/ColorField';
 export type { ColorFieldProps } from './molecules/ColorField';
+export {
+  RichTextEditor,
+  richTextEditorContentVariants,
+  richTextEditorPanelVariants,
+  richTextEditorToolbarVariants,
+  richTextEditorVariants,
+} from './organisms/RichTextEditor';
+export type { RichTextEditorProps } from './organisms/RichTextEditor';

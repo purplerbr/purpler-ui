@@ -304,6 +304,10 @@
       "types": "./dist/organisms/ProductShowcase/index.d.ts",
       "import": "./dist/organisms/ProductShowcase/index.js"
     },
+    "./rich-text-editor": {
+      "types": "./dist/organisms/RichTextEditor/index.d.ts",
+      "import": "./dist/organisms/RichTextEditor/index.js"
+    },
     "./single-image-uploader": {
       "types": "./dist/organisms/SingleImageUploader/index.d.ts",
       "import": "./dist/organisms/SingleImageUploader/index.js"
@@ -357,6 +361,12 @@
   },
   "dependencies": {
     "@purplerbr/tokens": "workspace:*",
+    "@tiptap/core": "3.35.4",
+    "@tiptap/extension-table": "3.35.4",
+    "@tiptap/extension-text-style": "3.35.4",
+    "@tiptap/pm": "3.35.4",
+    "@tiptap/react": "3.35.4",
+    "@tiptap/starter-kit": "3.35.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "hls.js": "1.7.4",
