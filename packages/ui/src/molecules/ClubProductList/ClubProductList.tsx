@@ -54,10 +54,13 @@ export function ClubProductList({
     >
       {products.map((product) => {
         const info = (
-          <span className={cn('flex min-w-0 flex-col', variant === 'list' && 'flex-1')}>
-            <span className="text-body font-semibold text-pretty wrap-anywhere">
-              {product.name}
-            </span>
+          <span
+            className={cn(
+              'flex min-w-0 flex-col wrap-anywhere',
+              variant === 'list' ? 'flex-1' : 'w-full'
+            )}
+          >
+            <span className="text-body font-semibold text-pretty">{product.name}</span>
             {product.description ? (
               <span className="line-clamp-3 text-small text-muted-foreground">
                 {product.description}

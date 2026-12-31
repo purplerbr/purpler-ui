@@ -8,11 +8,11 @@ const focusOnPrimary =
 export const salesHeroVariants = cva(`w-full py-8 font-sans md:py-14 ${onPrimary}`);
 
 export const salesHeroContentVariants = cva(
-  'mx-auto grid max-w-6xl items-center gap-6 px-4 md:grid-cols-[minmax(0,1fr)_22.5rem] md:gap-10 md:px-6'
+  'mx-auto grid max-w-6xl items-center gap-6 px-4 wrap-anywhere md:gap-10 md:px-6 md:has-[>:nth-child(2)]:grid-cols-[minmax(0,1fr)_22.5rem]'
 );
 
 export const salesHeroActionVariants = cva(
-  `flex w-full flex-col items-start gap-4 ${focusOnPrimary}`
+  `flex w-full flex-col items-start gap-4 *:w-full md:*:w-auto ${focusOnPrimary}`
 );
 
 export const salesCtaActionVariants = cva('flex w-full flex-col items-center gap-4', {
@@ -26,11 +26,11 @@ export const salesChecklistVariants = cva('grid gap-3', {
 });
 
 export const salesChecklistItemVariants = cva(
-  'flex gap-3 rounded-lg border border-border bg-card p-4 text-card-foreground'
+  'flex gap-3 rounded-lg border border-border bg-card p-4 wrap-anywhere text-card-foreground'
 );
 
 export const salesCtaBandVariants = cva(
-  'flex flex-col items-center gap-4 rounded-lg p-8 text-center font-sans',
+  'flex flex-col items-center gap-4 rounded-lg p-8 text-center font-sans wrap-anywhere',
   {
     variants: { tone: { soft: 'bg-secondary text-secondary-foreground', primary: onPrimary } },
     defaultVariants: { tone: 'soft' },

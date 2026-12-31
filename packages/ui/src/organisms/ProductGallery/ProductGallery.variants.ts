@@ -26,6 +26,8 @@ export const productGalleryStripVariants = cva(
       tiles: { one: '', two: '', many: '' },
     },
     compoundVariants: [
+      // A lone photo in the wide box stays whole instead of being cropped.
+      { layout: 'mosaic', tiles: 'one', className: 'md:[&_img]:object-contain' },
       { layout: 'mosaic', tiles: 'two', className: 'md:grid-cols-2 md:grid-rows-1' },
       {
         layout: 'mosaic',
