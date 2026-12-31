@@ -2,16 +2,53 @@ import { cva } from 'class-variance-authority';
 
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
-export const productGalleryVariants = cva('flex min-w-0 flex-col gap-2 self-start font-sans');
+export const productGalleryVariants = cva('flex min-w-0 flex-col gap-2 self-start font-sans', {
+  variants: {
+    // `rail` puts the thumbnails in a column at the left from `md` up.
+    variant: { default: '', mosaic: '', dots: '', grid: '', rail: 'md:flex-row-reverse' },
+  },
+  defaultVariants: { variant: 'default' },
+});
 
 // Relative: the absolute sr-only text of a failed photo must not widen the page.
 // The ring is inset because the strip clips an outline that sits outside it.
 export const productGalleryStripVariants = cva(
   'relative flex snap-x snap-mandatory overflow-x-auto rounded-md bg-muted scroll-smooth motion-reduce:scroll-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-  { variants: { hydrated: { true: '[scrollbar-width:none]', false: '' } } }
+  {
+    variants: {
+      hydrated: { true: '[scrollbar-width:none]', false: '' },
+      layout: {
+        carousel: '',
+        // Swipeable below `md`, a fixed mosaic from there up.
+        mosaic: 'gap-2 md:grid md:aspect-[2/1] md:overflow-hidden',
+        grid: 'grid grid-cols-4 gap-2 overflow-visible bg-transparent',
+      },
+      tiles: { one: '', two: '', many: '' },
+    },
+    compoundVariants: [
+      { layout: 'mosaic', tiles: 'two', className: 'md:grid-cols-2 md:grid-rows-1' },
+      {
+        layout: 'mosaic',
+        tiles: 'many',
+        className:
+          'md:grid-cols-3 md:grid-rows-2 md:[&>li:first-child]:col-span-2 md:[&>li:first-child]:row-span-2',
+      },
+    ],
+    defaultVariants: { layout: 'carousel' },
+  }
 );
 
-export const productGallerySlideVariants = cva('aspect-square w-full shrink-0 snap-center');
+export const productGallerySlideVariants = cva('', {
+  variants: {
+    layout: {
+      carousel: 'aspect-square w-full shrink-0 snap-center',
+      mosaic:
+        'aspect-[4/5] w-[86%] shrink-0 snap-start only:w-full md:aspect-auto md:min-h-0 md:w-auto md:[&:nth-child(n+4)]:hidden',
+      grid: 'aspect-square min-w-0',
+    },
+  },
+  defaultVariants: { layout: 'carousel' },
+});
 
 export const productGalleryLinkVariants = cva(
   'relative block size-full rounded-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
@@ -27,7 +64,28 @@ export const productGalleryCounterVariants = cva(
   'absolute right-2 bottom-2 rounded-full border border-border bg-background px-2 py-0.5 text-small text-foreground'
 );
 
-export const productGalleryThumbsVariants = cva('grid grid-cols-5 gap-2');
+export const productGalleryThumbsVariants = cva('grid grid-cols-5 gap-2', {
+  variants: { rail: { true: 'md:w-18 md:shrink-0 md:grid-cols-1 md:self-start', false: '' } },
+  defaultVariants: { rail: false },
+});
+
+export const productGalleryDotsVariants = cva('flex flex-wrap justify-center');
+
+// A 24px target around the 8px dot (WCAG 2.5.8).
+export const productGalleryDotVariants = cva(
+  `group flex h-6 min-w-6 items-center justify-center rounded-full px-1 ${focus}`
+);
+
+export const productGalleryDotMarkVariants = cva('h-2 rounded-full', {
+  variants: {
+    active: { true: 'w-6 bg-primary', false: 'w-2 bg-input group-hover:bg-muted-foreground' },
+  },
+  defaultVariants: { active: false },
+});
+
+export const productGalleryAllPhotosVariants = cva(
+  `absolute right-2 bottom-2 hidden min-h-11 cursor-pointer items-center rounded-full border border-border bg-background px-4 text-small font-semibold text-foreground md:inline-flex ${focus}`
+);
 
 export const productGalleryThumbVariants = cva(
   `relative block aspect-square overflow-hidden rounded-md ${focus}`,

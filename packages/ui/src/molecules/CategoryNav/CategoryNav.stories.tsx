@@ -17,6 +17,7 @@ const meta = {
     value: { control: 'text' },
     onValueChange: { control: false, description: 'Com ele vira filtro; sem ele, âncoras' },
     label: { control: 'text' },
+    variant: { control: 'select', options: ['outline', 'underline'] },
   },
 } satisfies Meta<typeof CategoryNav>;
 
@@ -36,6 +37,7 @@ export const AllVariants: Story = {
     <div className="flex flex-col gap-4">
       <CategoryNav items={items} label="Seções" />
       <Filter items={items} />
+      <CategoryNav items={items} label="Partes da página" variant="underline" />
     </div>
   ),
 };

@@ -76,6 +76,10 @@
       "types": "./dist/atoms/Logo/index.d.ts",
       "import": "./dist/atoms/Logo/index.js"
     },
+    "./product-page-layout-thumbnail": {
+      "types": "./dist/atoms/ProductPageLayoutThumbnail/index.d.ts",
+      "import": "./dist/atoms/ProductPageLayoutThumbnail/index.js"
+    },
     "./progress": {
       "types": "./dist/atoms/Progress/index.d.ts",
       "import": "./dist/atoms/Progress/index.js"
@@ -139,6 +143,10 @@
     "./business-hours-list": {
       "types": "./dist/molecules/BusinessHoursList/index.d.ts",
       "import": "./dist/molecules/BusinessHoursList/index.js"
+    },
+    "./buy-bar": {
+      "types": "./dist/molecules/BuyBar/index.d.ts",
+      "import": "./dist/molecules/BuyBar/index.js"
     },
     "./card": {
       "types": "./dist/molecules/Card/index.d.ts",
@@ -311,6 +319,10 @@
     "./rich-text-editor": {
       "types": "./dist/organisms/RichTextEditor/index.d.ts",
       "import": "./dist/organisms/RichTextEditor/index.js"
+    },
+    "./sales-page": {
+      "types": "./dist/organisms/SalesPage/index.d.ts",
+      "import": "./dist/organisms/SalesPage/index.js"
     },
     "./single-image-uploader": {
       "types": "./dist/organisms/SingleImageUploader/index.d.ts",

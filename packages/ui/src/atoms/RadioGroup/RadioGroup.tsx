@@ -20,6 +20,7 @@ import {
   radioGroupItemVariants,
   radioGroupLabelVariants,
   radioGroupLockLinkVariants,
+  radioGroupMediaVariants,
   radioGroupTextVariants,
   radioGroupVariants,
   type RadioGroupVariants,
@@ -57,6 +58,8 @@ export type RadioGroupItemProps = Omit<
   badge?: ReactNode;
   /** `card` only: a decorative icon, such as a lucide one, above the label. */
   icon?: ReactNode;
+  /** `card` only: a decorative picture across the top of the card, such as a layout thumbnail. */
+  media?: ReactNode;
   /** `card` only: a muted example line, such as “Ex.: e-book, planilha”. */
   example?: ReactNode;
   /** `card` only: a short name, such as “Plano Profissional”, that locks the item: it cannot be chosen. */
@@ -72,6 +75,7 @@ export function RadioGroupItem({
   description,
   badge,
   icon,
+  media,
   example,
   lockedLabel,
   upgradeHref,
@@ -110,6 +114,11 @@ export function RadioGroupItem({
         className
       )}
     >
+      {isCard && media !== undefined && (
+        <div aria-hidden="true" className={radioGroupMediaVariants()}>
+          {media}
+        </div>
+      )}
       <RadioGroupPrimitive.unstable_ItemProvider value={value} disabled={disabled || locked}>
         <RadioGroupPrimitive.unstable_ItemTrigger
           data-slot="radio-group-item"

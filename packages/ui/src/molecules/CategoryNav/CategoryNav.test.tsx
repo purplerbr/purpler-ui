@@ -31,4 +31,10 @@ describe('CategoryNav', () => {
     expect(screen.getByRole('group', { name: 'Categorias' })).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it('keeps the anchor links in the underline variant', () => {
+    render(<CategoryNav variant="underline" items={[{ id: 'desc', label: 'Descrição' }]} />);
+
+    expect(screen.getByRole('link', { name: 'Descrição' })).toHaveAttribute('href', '#desc');
+  });
 });

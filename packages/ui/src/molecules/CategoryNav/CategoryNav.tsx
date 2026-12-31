@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 import { Button } from '../../atoms/Button/Button';
 import { buttonVariants } from '../../atoms/Button/Button.variants';
 import { cn } from '../../utils/cn';
+import { tabsListVariants, tabsTriggerVariants } from '../Tabs/Tabs.variants';
 import { categoryNavVariants } from './CategoryNav.variants';
 
 export interface CategoryNavItem {
@@ -17,6 +18,8 @@ export type CategoryNavProps = Omit<ComponentProps<'div'>, 'children' | 'onChang
   /** Given: filter buttons. Missing: anchor links to the sections. */
   onValueChange?: ((id: string) => void) | undefined;
   label?: string;
+  /** Anchor links only: `underline` draws them as a row of page sections. */
+  variant?: 'outline' | 'underline';
 };
 
 /** A row of categories that scrolls sideways: jumps to menu sections, or filters a grid. */
@@ -26,6 +29,7 @@ export function CategoryNav({
   value,
   onValueChange,
   label = 'Categorias',
+  variant = 'outline',
   ...props
 }: CategoryNavProps) {
   const shared = {
@@ -35,12 +39,20 @@ export function CategoryNav({
   };
   if (!onValueChange)
     return (
-      <nav {...shared} {...props}>
+      <nav
+        {...shared}
+        {...(variant === 'underline' && { className: cn(tabsListVariants(), className) })}
+        {...props}
+      >
         {items.map((item) => (
           <a
             key={item.id}
             href={`#${item.id}`}
-            className={cn(buttonVariants({ variant: 'outline' }), 'shrink-0')}
+            className={
+              variant === 'underline'
+                ? tabsTriggerVariants()
+                : cn(buttonVariants({ variant: 'outline' }), 'shrink-0')
+            }
           >
             {item.label}
           </a>
