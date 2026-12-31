@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Button } from '../../atoms/Button/Button';
+import { Text } from '../../atoms/Text/Text';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../atoms/Tooltip/Tooltip';
 import { Select } from '../../molecules/Select/Select';
 import { ColorPanel } from './ColorPanel';
@@ -60,7 +61,14 @@ function TablePanel({ editor }: { editor: Editor }) {
     { label: 'Excluir tabela', run: () => chain().deleteTable().run() },
   ];
   return (
-    <div role="group" aria-label="Tabela" className="flex flex-wrap gap-2 border-t p-2">
+    <div
+      role="group"
+      aria-label="Editar tabela"
+      className="flex flex-wrap items-center gap-2 border-t p-2"
+    >
+      <Text as="span" size="small" tone="muted" aria-hidden="true">
+        Editar tabela:
+      </Text>
       {actions.map(({ label, run }) => (
         <Button key={label} size="sm" variant="outline" onClick={run}>
           {label}
@@ -180,9 +188,12 @@ export function Toolbar({ editor }: { editor: Editor }) {
           {panelButton('color', Palette, 'Cor')}
           {panelButton('link', Link, 'Link')}
           <Button
-            variant="ghost"
-            disabled={active.table}
-            onClick={() => chain().insertTable({ rows: 3, cols: 3 }).run()}
+            variant={active.table ? 'secondary' : 'ghost'}
+            aria-pressed={active.table}
+            onClick={() => {
+              // Inside a table it only shows where the cursor is: no table within a table.
+              if (!active.table) chain().insertTable({ rows: 3, cols: 3 }).run();
+            }}
           >
             <Table aria-hidden="true" />
             Tabela
