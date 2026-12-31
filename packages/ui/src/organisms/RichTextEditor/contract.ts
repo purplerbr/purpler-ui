@@ -37,7 +37,8 @@ export function toHttpsUrl(text: string): string | null {
   try {
     const { protocol, hostname } = new URL(address);
     const isDomain = /^(?:[a-z\d-]+\.)+(?:[a-z]{2,}|xn--[a-z\d-]+)$/i.test(hostname);
-    return protocol === 'https:' && isDomain ? address : null;
+    const isFull = /^https:\/\/[^/]/i.test(address);
+    return protocol === 'https:' && isDomain && isFull ? address : null;
   } catch {
     return null;
   }

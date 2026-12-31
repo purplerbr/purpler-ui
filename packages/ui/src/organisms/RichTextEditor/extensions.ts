@@ -65,6 +65,7 @@ export const EXTENSIONS = [
     link: {
       autolink: false,
       openOnClick: false,
+      linkOnPaste: false,
       isAllowedUri: (url) => /^https:\/\//i.test(url),
     },
   }),

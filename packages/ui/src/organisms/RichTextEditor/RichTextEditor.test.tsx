@@ -83,6 +83,9 @@ describe('rich text editor value', () => {
     ['https://exemplo.com', 'https://exemplo.com'],
     ['javascript:alert(1)', null],
     ['https://localhost', null],
+    ['https:exemplo.com', null],
+    ['https:/exemplo.com', null],
+    ['//exemplo.com', null],
     ['https://', null],
   ])('reads the address %s', (typed, url) => {
     expect(toHttpsUrl(typed)).toBe(url);
