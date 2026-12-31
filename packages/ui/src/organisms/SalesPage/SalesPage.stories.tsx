@@ -49,6 +49,11 @@ export const AllVariants: Story = {
           { title: 'Acesso em Minha conta' },
         ]}
       />
+      <SalesChecklist
+        numbered
+        title="Como funciona"
+        items={[{ title: 'Escolha o período' }, { title: 'Pague no cartão' }]}
+      />
       <SalesCtaBand title="Comece quando quiser" action={<Button size="lg">Assinar</Button>} />
       <SalesCtaBand
         tone="primary"

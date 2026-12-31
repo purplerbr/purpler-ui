@@ -22,10 +22,13 @@ describe('ProductPageLayoutThumbnail', () => {
   });
 
   it('draws a different wireframe for each layout', () => {
-    const drawings = (['standard', 'showcase', 'focused', 'sales', 'catalog'] as const).map(
-      (layout) => render(<ProductPageLayoutThumbnail layout={layout} />).container.innerHTML
+    const drawings = (['product', 'club'] as const).flatMap((page) =>
+      (['standard', 'showcase', 'focused', 'sales', 'catalog'] as const).map(
+        (layout) =>
+          render(<ProductPageLayoutThumbnail page={page} layout={layout} />).container.innerHTML
+      )
     );
 
-    expect(new Set(drawings).size).toBe(5);
+    expect(new Set(drawings).size).toBe(10);
   });
 });

@@ -58,14 +58,83 @@ const BLOCKS: Record<ProductPageLayout, readonly Block[]> = {
   ],
 };
 
-export type ProductPageLayoutThumbnailProps = Omit<ComponentProps<'svg'>, 'children'> & {
-  layout: ProductPageLayout;
+const CLUB_BLOCKS: Record<ProductPageLayout, readonly Block[]> = {
+  standard: [
+    [8, 8, 68, 56],
+    [84, 8, 68, 8],
+    [84, 22, 68, 5],
+    [84, 32, 50, 16],
+    [84, 52, 40, 10, 'P'],
+    [8, 72, 9, 9],
+    [21, 74, 131, 5],
+    [8, 86, 9, 9],
+    [21, 88, 131, 5],
+  ],
+  showcase: [
+    [0, 0, 25, 25],
+    [27, 0, 25, 25],
+    [54, 0, 25, 25],
+    [81, 0, 25, 25],
+    [108, 0, 25, 25],
+    [135, 0, 25, 25],
+    [8, 32, 80, 8],
+    [108, 30, 44, 30, 'S'],
+    [114, 48, 32, 8, 'P'],
+    [8, 68, 33, 28],
+    [45, 68, 33, 28],
+    [82, 68, 33, 28],
+    [119, 68, 33, 28],
+  ],
+  focused: [
+    [62, 6, 36, 30],
+    [45, 40, 70, 6],
+    [40, 50, 80, 8],
+    [40, 61, 80, 11, 'P'],
+    [40, 76, 80, 9],
+    [40, 88, 80, 9],
+  ],
+  sales: [
+    [0, 0, 160, 48, 'P'],
+    [10, 9, 70, 8, 'I'],
+    [10, 22, 55, 5, 'I'],
+    [10, 32, 45, 10, 'I'],
+    [108, 8, 42, 36],
+    [8, 56, 92, 11],
+    [8, 70, 92, 11],
+    [8, 84, 92, 11],
+    [108, 56, 44, 40, 'S'],
+    [113, 83, 34, 9, 'P'],
+  ],
+  catalog: [
+    [8, 6, 90, 8],
+    [8, 22, 30, 8, 'S'],
+    [8, 34, 30, 6],
+    [8, 44, 30, 6],
+    [46, 22, 9, 9],
+    [59, 24, 49, 5],
+    [46, 36, 9, 9],
+    [59, 38, 49, 5],
+    [46, 50, 9, 9],
+    [59, 52, 49, 5],
+    [46, 64, 9, 9],
+    [59, 66, 49, 5],
+    [116, 22, 36, 36],
+    [116, 62, 36, 12],
+    [116, 78, 36, 10, 'P'],
+  ],
 };
 
-/** A wireframe of a product page layout; decorative, so name the choice beside it. */
+export type ProductPageLayoutThumbnailProps = Omit<ComponentProps<'svg'>, 'children'> & {
+  layout: ProductPageLayout;
+  /** Which page the wireframe draws. */
+  page?: 'product' | 'club';
+};
+
+/** A wireframe of a product or club page layout; decorative, so name the choice beside it. */
 export function ProductPageLayoutThumbnail({
   className,
   layout,
+  page = 'product',
   ...props
 }: ProductPageLayoutThumbnailProps) {
   return (
@@ -76,7 +145,7 @@ export function ProductPageLayoutThumbnail({
       className={cn(productPageLayoutThumbnailVariants(), className)}
       {...props}
     >
-      {BLOCKS[layout].map(([x, y, width, height, tone]) => (
+      {(page === 'club' ? CLUB_BLOCKS : BLOCKS)[layout].map(([x, y, width, height, tone]) => (
         <rect
           key={`${x}-${y}`}
           x={x}

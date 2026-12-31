@@ -30,6 +30,38 @@ describe('SalesPage blocks', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('whitens the focus outline only around the buttons on the primary color', () => {
+    render(
+      <>
+        <SalesHero
+          title="Bolsa"
+          meta={<a href="#reviews">Avaliações</a>}
+          action={<button type="button">Assinar</button>}
+          media={<button type="button">Ampliar</button>}
+        />
+        <SalesCtaBand tone="primary" title="Bolsa" action={<a href="#buy">Comprar</a>} />
+        <SalesCtaBand title="Bolsa" action={<a href="#soft">Ver</a>} />
+      </>
+    );
+    const whitened = (name: string) =>
+      screen.getByText(name).closest('[class*="outline-primary-foreground"]');
+
+    expect(whitened('Assinar')).not.toBeNull();
+    expect(whitened('Comprar')).not.toBeNull();
+    expect(whitened('Avaliações')).toBeNull();
+    expect(whitened('Ampliar')).toBeNull();
+    expect(whitened('Ver')).toBeNull();
+  });
+
+  it('numbers the steps of how it works', async () => {
+    const { container } = render(
+      <SalesChecklist numbered title="Como funciona" items={[{ title: 'Escolha o período' }]} />
+    );
+
+    expect(container.querySelector('ol')).toHaveTextContent('1Escolha o período');
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it('leaves out the empty parts', () => {
     const { container } = render(
       <>

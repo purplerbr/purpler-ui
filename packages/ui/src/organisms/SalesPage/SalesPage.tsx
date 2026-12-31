@@ -6,7 +6,9 @@ import { cn } from '../../utils/cn';
 import {
   salesChecklistItemVariants,
   salesChecklistVariants,
+  salesCtaActionVariants,
   salesCtaBandVariants,
+  salesHeroActionVariants,
   salesHeroContentVariants,
   salesHeroVariants,
 } from './SalesPage.variants';
@@ -22,7 +24,7 @@ export type SalesHeroProps = Omit<ComponentProps<'div'>, 'children' | 'title'> &
   /** The buy button; use `variant="outline"`, which stays readable on the primary color. */
   action: ReactNode;
   /** The photo or gallery, beside the text from `md` up. */
-  media: ReactNode;
+  media?: ReactNode;
 };
 
 export function SalesHero({
@@ -47,9 +49,11 @@ export function SalesHero({
           {meta ? (
             <div className="rounded-full bg-background px-3 py-1 text-foreground">{meta}</div>
           ) : null}
-          {action}
+          <div className={salesHeroActionVariants()}>{action}</div>
         </div>
-        <div className="min-w-0 rounded-lg bg-background text-foreground">{media}</div>
+        {media ? (
+          <div className="min-w-0 rounded-lg bg-background text-foreground">{media}</div>
+        ) : null}
       </div>
     </div>
   );
@@ -60,16 +64,20 @@ export type SalesChecklistItem = { title: string; text?: string | undefined };
 export type SalesChecklistProps = Omit<ComponentProps<'section'>, 'children' | 'title'> & {
   items: readonly SalesChecklistItem[];
   title?: string;
+  /** Steps in order, such as “Como funciona”: a numbered list in one column. */
+  numbered?: boolean;
 };
 
 export function SalesChecklist({
   className,
   items,
   title = 'O que você recebe',
+  numbered = false,
   ...props
 }: SalesChecklistProps) {
   const titleId = useId();
   if (items.length === 0) return null;
+  const Items = numbered ? 'ol' : 'ul';
   return (
     <section
       data-slot="sales-checklist"
@@ -80,10 +88,16 @@ export function SalesChecklist({
       <Heading level={2} size="title-3" id={titleId}>
         {title}
       </Heading>
-      <ul role="list" className={salesChecklistVariants()}>
-        {items.map((item) => (
+      <Items role="list" className={salesChecklistVariants({ numbered })}>
+        {items.map((item, index) => (
           <li key={item.title} className={salesChecklistItemVariants()}>
-            <Check aria-hidden="true" className="size-5 shrink-0 text-primary" />
+            {numbered ? (
+              <span aria-hidden="true" className="shrink-0 font-bold text-primary">
+                {index + 1}
+              </span>
+            ) : (
+              <Check aria-hidden="true" className="size-5 shrink-0 text-primary" />
+            )}
             <span className="min-w-0">
               <strong className="block">{item.title}</strong>
               {item.text ? (
@@ -92,7 +106,7 @@ export function SalesChecklist({
             </span>
           </li>
         ))}
-      </ul>
+      </Items>
     </section>
   );
 }
@@ -124,7 +138,7 @@ export function SalesCtaBand({
         {title}
       </Heading>
       {price ? <p className="text-title-2 font-bold">{price}</p> : null}
-      {action}
+      <div className={salesCtaActionVariants({ tone })}>{action}</div>
     </div>
   );
 }

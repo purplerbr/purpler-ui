@@ -26,6 +26,22 @@ describe('ClubProductList', () => {
     expect(items[1]).toHaveTextContent('Curso de MatrizCurso');
   });
 
+  it.each(['list', 'grid'] as const)('shows the description and lessons in the %s', (variant) => {
+    render(
+      <ClubProductList
+        variant={variant}
+        products={PRODUCTS.map((product) => ({
+          ...product,
+          description: 'Ponto a ponto.',
+          detail: '12 aulas',
+        }))}
+      />
+    );
+
+    expect(screen.getAllByText('Ponto a ponto.')).toHaveLength(2);
+    expect(screen.getAllByText('12 aulas')).toHaveLength(2);
+  });
+
   it('gives the thumbnails the pipeline widths and no alt', () => {
     render(<ClubProductList products={PRODUCTS} />);
     const img = screen.getAllByRole('listitem')[1]?.querySelector('img');
@@ -38,6 +54,21 @@ describe('ClubProductList', () => {
   it('takes the list label from props', () => {
     render(<ClubProductList products={PRODUCTS} label="Incluídos" />);
     expect(screen.getByRole('list', { name: 'Incluídos' })).toBeInTheDocument();
+  });
+
+  it.each(['list', 'grid'] as const)('shows the subscriber action in the %s', async (variant) => {
+    const { container } = render(
+      <ClubProductList
+        variant={variant}
+        products={PRODUCTS.map((product) => ({
+          ...product,
+          action: <button type="button">{`Abrir ${product.name}`}</button>,
+        }))}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Abrir Matriz Ursinho' })).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
   });
 
   it('has no accessibility violations', async () => {

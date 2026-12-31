@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Box, FileDown, GraduationCap } from 'lucide-react';
 import { fn } from 'storybook/test';
+import { ProductPageLayoutThumbnail } from '../ProductPageLayoutThumbnail/ProductPageLayoutThumbnail';
 import { RadioGroup, RadioGroupItem } from './RadioGroup';
 
 // Sample copy only: the real plans come from the app (§1.3), never from the lib.
@@ -131,5 +132,24 @@ export const AllVariants: Story = {
         <ProductTypes />
       </div>
     </div>
+  ),
+};
+
+/** `media` is a `RadioGroupItem` prop: a decorative picture above the card. */
+export const Media: Story = {
+  args: { variant: 'card', defaultValue: 'sales' },
+  render: (args) => (
+    <RadioGroup {...args} aria-label="Página do clube" className="grid-cols-2">
+      <RadioGroupItem
+        value="standard"
+        label="Padrão"
+        media={<ProductPageLayoutThumbnail page="club" layout="standard" />}
+      />
+      <RadioGroupItem
+        value="sales"
+        label="Página de vendas"
+        media={<ProductPageLayoutThumbnail page="club" layout="sales" />}
+      />
+    </RadioGroup>
   ),
 };
