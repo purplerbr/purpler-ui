@@ -169,6 +169,9 @@ describe('RichTextEditor', () => {
     await user.click(button('Tabela'));
     const cells = () => last()?.match(/<t[dh][ >]/g)?.length;
     expect(cells()).toBe(9);
+    expect(button('Tabela')).toHaveAttribute('aria-pressed', 'true');
+    await user.click(button('Tabela'));
+    expect(last()?.match(/<table/g)).toHaveLength(1);
     await user.click(button('Adicionar linha'));
     await user.click(button('Adicionar coluna'));
     expect(cells()).toBe(16);
