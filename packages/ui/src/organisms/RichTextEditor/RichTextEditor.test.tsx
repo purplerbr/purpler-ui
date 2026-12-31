@@ -131,6 +131,10 @@ describe('RichTextEditor', () => {
     expect(last()).toContain('color: rgb(198, 40, 40)');
     await user.click(button('Padrão'));
     expect(last()).toBe('<p>oi</p>');
+    // The editor takes the focus back a frame after the click; typing before that lands in the text.
+    await waitFor(() => {
+      expect(document.activeElement?.getAttribute('contenteditable')).toBe('true');
+    });
     await user.type(
       screen.getByLabelText('Outra cor: código da cor'),
       '{Control>}a{/Control}#112233'
