@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{t}from"./jsx-runtime-MKhVqBIO.js";var n,r;function i(){return(i=e((()=>{n=t(),r=({children:e,...t})=>(0,n.jsx)(`a`,{...t,children:e}),r.__docgenInfo={description:``,methods:[],displayName:`renderAnchor`}})))()}export{r as n,i as t};
