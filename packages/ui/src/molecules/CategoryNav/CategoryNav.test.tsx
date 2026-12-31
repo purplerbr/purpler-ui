@@ -37,4 +37,20 @@ describe('CategoryNav', () => {
 
     expect(screen.getByRole('link', { name: 'Descrição' })).toHaveAttribute('href', '#desc');
   });
+
+  it('shows how many things each section holds in the index variant', async () => {
+    const { container } = render(
+      <CategoryNav
+        variant="index"
+        items={[
+          { id: 'courses', label: 'Cursos', count: 3 },
+          { id: 'files', label: 'Arquivos' },
+        ]}
+      />
+    );
+
+    expect(screen.getByRole('link', { name: /^Cursos\s*3$/ })).toHaveAttribute('href', '#courses');
+    expect(screen.getByRole('link', { name: 'Arquivos' })).toHaveAttribute('href', '#files');
+    expect(await axe(container)).toHaveNoViolations();
+  });
 });
