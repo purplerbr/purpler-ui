@@ -81,3 +81,18 @@
     caret-color: transparent;
   }
 }
+
+/* A wide table scrolls sideways: a shadow marks the side with more, and the covers hide it at the ends. */
+@layer components {
+  .rich-text-scroll,
+  .ProseMirror {
+    --rich-text-shadow: color-mix(in oklab, var(--foreground) 22%, transparent);
+    background:
+      linear-gradient(to right, var(--background) 40%, transparent) left / 3rem 100% no-repeat local,
+      linear-gradient(to left, var(--background) 40%, transparent) right / 3rem 100% no-repeat local,
+      radial-gradient(farthest-side at left, var(--rich-text-shadow), transparent) left / 1rem 100%
+        no-repeat scroll,
+      radial-gradient(farthest-side at right, var(--rich-text-shadow), transparent) right / 1rem
+        100% no-repeat scroll;
+  }
+}

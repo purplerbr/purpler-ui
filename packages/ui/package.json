@@ -88,6 +88,10 @@
       "types": "./dist/atoms/RatingInput/index.d.ts",
       "import": "./dist/atoms/RatingInput/index.js"
     },
+    "./rich-text-content": {
+      "types": "./dist/atoms/RichTextContent/index.d.ts",
+      "import": "./dist/atoms/RichTextContent/index.js"
+    },
     "./skeleton": {
       "types": "./dist/atoms/Skeleton/index.d.ts",
       "import": "./dist/atoms/Skeleton/index.js"

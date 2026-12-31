@@ -1,5 +1,6 @@
 import { EditorContent, useEditor } from '@tiptap/react';
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
+import { richTextContentVariants } from '../../atoms/RichTextContent/RichTextContent.variants';
 import { cn } from '../../utils/cn';
 import { fromEditorHtml, toEditorHtml } from './contract';
 import { EXTENSIONS } from './extensions';
@@ -49,7 +50,7 @@ export function RichTextEditor({
       attributes: {
         role: 'textbox',
         'aria-multiline': 'true',
-        class: richTextEditorContentVariants(),
+        class: cn(richTextContentVariants(), richTextEditorContentVariants()),
         ...(id && { id }),
         ...(label && { 'aria-label': label }),
         ...(labelledBy && { 'aria-labelledby': labelledBy }),

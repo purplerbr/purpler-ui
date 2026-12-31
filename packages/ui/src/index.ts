@@ -512,3 +512,9 @@ export {
   richTextEditorVariants,
 } from './organisms/RichTextEditor';
 export type { RichTextEditorProps } from './organisms/RichTextEditor';
+export {
+  RichTextContent,
+  richTextContentTableVariants,
+  richTextContentVariants,
+} from './atoms/RichTextContent';
+export type { RichTextContentProps } from './atoms/RichTextContent';
