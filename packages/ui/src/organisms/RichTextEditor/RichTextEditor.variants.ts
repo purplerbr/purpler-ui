@@ -6,6 +6,7 @@ export const richTextEditorVariants = cva([
   // The ring goes around the whole box: around the text alone it crossed the border.
   'has-[[contenteditable]:focus-visible]:outline-2 has-[[contenteditable]:focus-visible]:-outline-offset-1',
   'has-[[contenteditable]:focus-visible]:outline-ring',
+  'has-[[contenteditable][aria-invalid=true]:focus-visible]:outline-destructive',
 ]);
 
 // The look comes from richTextContentVariants; here the whole box scrolls to a wide table.
